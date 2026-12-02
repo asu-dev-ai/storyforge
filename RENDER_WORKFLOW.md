@@ -6,11 +6,12 @@ This repo includes `.github/workflows/storyforge-render.yml` for rendering the n
 - Installs ffmpeg + Python deps on `ubuntu-latest`
 - Runs `scripts/setup_gate.sh`
 - Optionally generates voice lines via Fish Audio (`FISH_API_KEY` secret)
-- Builds `timeline.json` with `scripts/time_fit.py`
-- Lints with `scripts/lint_shots.py`
-- Renders shots with `driver.py all`
-- Builds voice track, generates bed/SFX, mixes/master to `-14 LUFS`
-- Uploads `out/final.mp4` as artifact
+- Runs `scripts/render_pipeline.py --parallel 2` (timeline, lint, bed, voice track, parallel shot render, mix/master, QC)
+- Uploads `out/final.mp4` and `out/qc.json` artifacts
+
+## Optional future provider secrets (not required)
+- `SEEDANCE_API_KEY`, `GOOGLE_API_KEY`, `KLING_API_KEY`, `RUNWAY_API_KEY`
+- `pipeline.config.json` keeps external providers disabled by default; local `storyforge` renderer is used.
 
 ## Required repo contents (project dir)
 Default project dir: `.opencode/skills/storyforge`

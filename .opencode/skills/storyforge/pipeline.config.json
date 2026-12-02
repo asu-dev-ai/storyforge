@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "provider": "storyforge",
+  "providers": {
+    "storyforge": { "type": "local_skia", "enabled": true },
+    "seedance": { "type": "external_api", "enabled": false, "env": "SEEDANCE_API_KEY", "model": "seedance-pro" },
+    "veo": { "type": "external_api", "enabled": false, "env": "GOOGLE_API_KEY", "model": "veo-3" },
+    "kling": { "type": "external_api", "enabled": false, "env": "KLING_API_KEY", "model": "kling" },
+    "runway": { "type": "external_api", "enabled": false, "env": "RUNWAY_API_KEY", "model": "gen-3" }
+  },
+  "render": {
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "audio_first": true,
+    "keyframe_first": true,
+    "parallel_shots": 2,
+    "shot_rerender_on_fail": true
+  },
+  "qc": {
+    "loudness_lufs": -14,
+    "black_frame_check": true,
+    "silence_check": true
+  },
+  "paths": {
+    "assets_dir": "assets",
+    "cache_dir": "cache",
+    "out_dir": "out"
+  }
+}

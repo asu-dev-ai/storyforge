@@ -23,6 +23,10 @@ jobs:
       STORYFORGE_PROFILE: ${{ inputs.project_dir }}/style_profile.json
       FISH_REFERENCE_ID: 536d3a5e000945adb7038665781a4aca
       FISH_MODEL: s2.1-pro-free
+      SEEDANCE_API_KEY: ${{ secrets.SEEDANCE_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      KLING_API_KEY: ${{ secrets.KLING_API_KEY }}
+      RUNWAY_API_KEY: ${{ secrets.RUNWAY_API_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -84,62 +88,16 @@ jobs:
           print('DONE')
           PY
 
-      - name: Build timeline
+      - name: Render + QA pipeline
         working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          python scripts/time_fit.py script.json voices timeline.json
+        run: python scripts/render_pipeline.py --parallel 2
 
-      - name: Lint
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          python scripts/lint_shots.py shots.json --timeline timeline.json --voices-dir voices --script script.txt
-
-      - name: Render shots
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          mkdir -p out
-          python driver.py all
-
-      - name: Build voice track
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          python - <<'PY'
-          import json,os,numpy as np,soundfile as sf
-          tl=json.load(open('timeline.json',encoding='utf-8'))
-          sr=48000; total=tl['total_s']+1.0
-          buf=np.zeros(int(total*sr)+1,dtype=np.float32)
-          for L in tl['lines']:
-              if L.get('speaker')=='__CARD__' or not L.get('wav_path'): continue
-              p=L['wav_path']
-              if not os.path.isabs(p): p=os.path.abspath(p)
-              if not os.path.exists(p):
-                  # try voices dir
-                  p=os.path.abspath(os.path.join('voices',os.path.basename(p)))
-              audio,asr=sf.read(p,dtype='float32')
-              if audio.ndim>1: audio=audio.mean(axis=1)
-              if asr!=sr:
-                  x_old=np.linspace(0,len(audio)/asr,len(audio),endpoint=False)
-                  x_new=np.linspace(0,len(audio)/asr,int(len(audio)*sr/asr),endpoint=False)
-                  audio=np.interp(x_new,x_old,audio).astype(np.float32)
-              start=int(L['start_s']*sr); end=start+len(audio)
-              if end>len(buf): buf=np.pad(buf,(0,end-len(buf)))
-              buf[start:end]+=audio
-          peak=np.max(np.abs(buf)) if len(buf) else 1.0
-          if peak>0.99: buf=buf/(peak/0.99)
-          os.makedirs('out',exist_ok=True)
-          sf.write('out/voice.wav',buf,sr)
-          print('ok')
-          PY
-
-      - name: Generate bed/SFX
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          python scripts/audio_score.py cues.json out/bed.wav
-
-      - name: Mix master
-        working-directory: ${{ env.PROJECT_DIR }}
-        run: |
-          bash scripts/mix_master.sh out/video.mp4 out/voice.wav out/bed.wav out/final.mp4
+      - name: Upload QC report
+        uses: actions/upload-artifact@v4
+        with:
+          name: storyforge-qc
+          path: ${{ env.PROJECT_DIR }}/out/qc.json
+          if-no-files-found: ignore
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
