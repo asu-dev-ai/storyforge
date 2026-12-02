@@ -29,3 +29,13 @@ out_gh_v2/
 
 docs/documentary-factory/part2/benchmarks/outputs/*_frames/
 
+
+documentary_factory/**/__pycache__/
+documentary_factory/**/__pycache__/*
+docs/documentary-factory/part2/benchmarks/outputs/*_frames/
+
+
+docs/documentary-factory/part2/benchmarks/manim_media/
+docs/documentary-factory/part2/benchmarks/manim_*.log
+docs/documentary-factory/part2/benchmarks/__pycache__/
+

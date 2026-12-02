@@ -1,0 +1,46 @@
+name: Documentary Factory Demo
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "documentary_factory/**"
+      - "docs/documentary-factory/**"
+      - ".github/workflows/documentary-factory-demo.yml"
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install skia-python pillow numpy soundfile opencv-python-headless
+
+      - name: Run factory integration demo
+        run: |
+          python -m documentary_factory.integration.render_project \
+            --project documentary_factory/examples/sample_project.json \
+            --output-dir documentary_factory/examples/output \
+            --report documentary_factory/examples/output/factory_demo_report.json
+
+      - name: Upload demo artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentary-factory-demo
+          path: documentary_factory/examples/output/
+          if-no-files-found: error

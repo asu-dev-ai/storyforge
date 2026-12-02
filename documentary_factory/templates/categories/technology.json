@@ -1,0 +1,128 @@
+{
+  "id": "technology",
+  "name": "Technology",
+  "description": "Technology documentaries explaining systems, inventions, and digital change.",
+  "story_structure": {
+    "format": "problem_explainer",
+    "beats": [
+      "future_or_problem_hook",
+      "what_it_is",
+      "how_it_works",
+      "why_it_matters",
+      "risks_and_limits",
+      "what_comes_next"
+    ],
+    "narration": "clear, curious, precise without jargon overload"
+  },
+  "opening_style": {
+    "hook_types": ["surprising_capability", "big_question", "before_after_contrast"],
+    "duration_seconds": [6, 15],
+    "voice": "energetic and confident",
+    "visuals": "device close-up, UI animation, or abstract network"
+  },
+  "chapter_patterns": [
+    {
+      "name": "The Breakthrough",
+      "purpose": "Introduce the technology and promise",
+      "typical_length_seconds": [40, 75]
+    },
+    {
+      "name": "Under the Hood",
+      "purpose": "Explain mechanism simply",
+      "typical_length_seconds": [75, 150]
+    },
+    {
+      "name": "Real World Impact",
+      "purpose": "Show applications and consequences",
+      "typical_length_seconds": [60, 120]
+    },
+    {
+      "name": "Road Ahead",
+      "purpose": "Risks, tradeoffs, and future direction",
+      "typical_length_seconds": [40, 80]
+    }
+  ],
+  "pacing": {
+    "overall": "brisk_and_structured",
+    "words_per_minute": [140, 165],
+    "cut_frequency": "medium_fast",
+    "tension_curve": "hook_fast_then_steady_explanation"
+  },
+  "visual_language": {
+    "palette": ["deep_blue", "cyan", "graphite", "white"],
+    "textures": ["clean_grid", "glass", "subtle_glow"],
+    "motifs": ["circuits", "nodes", "interfaces", "diagrams"],
+    "typography": "modern_sans_with_mono_accents"
+  },
+  "motion_presets": [
+    "ui_slide_in",
+    "node_network_pulse",
+    "zoom_through_layers",
+    "diagram_build",
+    "glitch_accent"
+  ],
+  "camera_movements": [
+    "push_in",
+    "pull_out",
+    "digital_pan",
+    "orbit_diagram",
+    "track_left_to_right"
+  ],
+  "transitions": [
+    "clean_cut",
+    "light_wipe",
+    "match_zoom",
+    "digital_glitch",
+    "cross_dissolve"
+  ],
+  "sound_design": {
+    "music": "electronic_pulse_with_ambient_bed",
+    "sfx": ["ui_click", "soft_beep", "whoosh", "data_ping"],
+    "ambience": "subtle_digital_room_tone",
+    "mix_notes": "tight low end; keep sfx subtle under narration"
+  },
+  "infographic_styles": [
+    "system_diagram_animation",
+    "comparison_matrix",
+    "metric_counter",
+    "process_flow_steps"
+  ],
+  "thumbnail_style": {
+    "composition": "product/interface hero with big bold claim",
+    "text": "2-4 words, heavy sans",
+    "imagery": "device, robot, chip, or UI glow",
+    "colors": "dark background with cyan/electric accent"
+  },
+  "visual_template_variants": [
+    {
+      "id": "tech_explainer",
+      "name": "Clean Explainer",
+      "story_structure": "problem_explainer",
+      "opening_style": "big_question",
+      "chapter_patterns": ["The Breakthrough", "Under the Hood", "Real World Impact", "Road Ahead"],
+      "pacing": "brisk_and_structured",
+      "visual_language": "minimal_diagrams_and_ui",
+      "motion_presets": ["diagram_build", "ui_slide_in", "zoom_through_layers"],
+      "camera_movements": ["digital_pan", "push_in", "track_left_to_right"],
+      "transitions": ["clean_cut", "light_wipe", "cross_dissolve"],
+      "sound_design": "soft_electronic_bed_with_ui_fx",
+      "infographic_styles": ["system_diagram_animation", "process_flow_steps"],
+      "thumbnail_style": "clean_ui_mock_with_bold_sans"
+    },
+    {
+      "id": "tech_future",
+      "name": "Future Signal",
+      "story_structure": "trend_and_implications",
+      "opening_style": "surprising_capability",
+      "chapter_patterns": ["Hook", "How It Works", "Impact", "Future Risks"],
+      "pacing": "fast_hook_then_measured",
+      "visual_language": "neon_networks_and_dark_glass",
+      "motion_presets": ["node_network_pulse", "glitch_accent", "zoom_through_layers"],
+      "camera_movements": ["orbit_diagram", "push_in", "pull_out"],
+      "transitions": ["digital_glitch", "match_zoom", "clean_cut"],
+      "sound_design": "cinematic_electronic_with_data_pings",
+      "infographic_styles": ["metric_counter", "comparison_matrix"],
+      "thumbnail_style": "neon_tech_subject_with_high_contrast_text"
+    }
+  ]
+}

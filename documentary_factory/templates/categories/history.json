@@ -1,0 +1,129 @@
+{
+  "id": "history",
+  "name": "History",
+  "description": "Historical documentaries focused on events, eras, causes, and consequences.",
+  "story_structure": {
+    "format": "chronological_narrative",
+    "beats": [
+      "cold_open_hook",
+      "historical_context",
+      "inciting_event",
+      "rising_tension",
+      "turning_point",
+      "aftermath",
+      "legacy_and_takeaway"
+    ],
+    "narration": "authoritative, evidence-aware, clear cause-and-effect"
+  },
+  "opening_style": {
+    "hook_types": ["provocative_question", "dramatic_moment", "myth_vs_reality"],
+    "duration_seconds": [8, 20],
+    "voice": "measured but gripping",
+    "visuals": "archival motif, map, or dramatic reenactment still"
+  },
+  "chapter_patterns": [
+    {
+      "name": "Context",
+      "purpose": "Establish time, place, and stakes",
+      "typical_length_seconds": [45, 90]
+    },
+    {
+      "name": "Conflict",
+      "purpose": "Show pressures, decisions, and escalation",
+      "typical_length_seconds": [90, 180]
+    },
+    {
+      "name": "Turning Point",
+      "purpose": "Reveal the decisive event or decision",
+      "typical_length_seconds": [60, 120]
+    },
+    {
+      "name": "Legacy",
+      "purpose": "Explain consequences and modern relevance",
+      "typical_length_seconds": [45, 90]
+    }
+  ],
+  "pacing": {
+    "overall": "deliberate_with_spikes",
+    "words_per_minute": [120, 150],
+    "cut_frequency": "medium",
+    "tension_curve": "slow_build_to_peak_then_reflective"
+  },
+  "visual_language": {
+    "palette": ["parchment", "sepia", "charcoal", "muted_red"],
+    "textures": ["paper_grain", "film_scratches", "archival_edges"],
+    "motifs": ["maps", "timelines", "documents", "portraits"],
+    "typography": "serif_titles_with_clean_sans_body"
+  },
+  "motion_presets": [
+    "slow_push_in",
+    "parallax_layers",
+    "document_reveal",
+    "timeline_slide",
+    "fade_through_archive"
+  ],
+  "camera_movements": [
+    "slow_zoom_in",
+    "slow_zoom_out",
+    "pan_across_map",
+    "tilt_over_document",
+    "static_locked_off"
+  ],
+  "transitions": [
+    "cross_dissolve",
+    "sepia_wipe",
+    "match_cut",
+    "fade_to_black",
+    "page_turn"
+  ],
+  "sound_design": {
+    "music": "orchestral_ambient_with_low_percussion",
+    "sfx": ["paper_rustle", "distant_crowd", "clock_tick", "subtle_whoosh"],
+    "ambience": "low_room_tone_or_period_texture",
+    "mix_notes": "keep narration forward; use swells at turning points"
+  },
+  "infographic_styles": [
+    "animated_timeline",
+    "map_arrow_movement",
+    "before_after_comparison",
+    "stat_callout_cards"
+  ],
+  "thumbnail_style": {
+    "composition": "high-contrast subject with era cue and bold title",
+    "text": "3-5 words, large serif or strong sans",
+    "imagery": "portrait, artifact, or map fragment",
+    "colors": "sepia/black with one accent color"
+  },
+  "visual_template_variants": [
+    {
+      "id": "history_archive",
+      "name": "Archive Chronicle",
+      "story_structure": "chronological_narrative",
+      "opening_style": "dramatic_moment",
+      "chapter_patterns": ["Context", "Conflict", "Turning Point", "Legacy"],
+      "pacing": "deliberate_with_spikes",
+      "visual_language": "archival_documents_and_maps",
+      "motion_presets": ["document_reveal", "slow_push_in", "timeline_slide"],
+      "camera_movements": ["tilt_over_document", "slow_zoom_in", "pan_across_map"],
+      "transitions": ["page_turn", "cross_dissolve", "fade_to_black"],
+      "sound_design": "orchestral_ambient_with_paper_fx",
+      "infographic_styles": ["animated_timeline", "map_arrow_movement"],
+      "thumbnail_style": "artifact_closeup_with_bold_serif"
+    },
+    {
+      "id": "history_cinematic",
+      "name": "Cinematic Recount",
+      "story_structure": "character_led_historical_drama",
+      "opening_style": "provocative_question",
+      "chapter_patterns": ["Hook", "Stakes", "Decision", "Consequence"],
+      "pacing": "cinematic_rise_and_fall",
+      "visual_language": "high_contrast_reenactment_stills",
+      "motion_presets": ["parallax_layers", "fade_through_archive", "slow_push_in"],
+      "camera_movements": ["slow_zoom_in", "static_locked_off", "slow_zoom_out"],
+      "transitions": ["match_cut", "fade_to_black", "cross_dissolve"],
+      "sound_design": "cinematic_drums_with_sparse_strings",
+      "infographic_styles": ["before_after_comparison", "stat_callout_cards"],
+      "thumbnail_style": "dramatic_face_or_scene_with_accent_text"
+    }
+  ]
+}

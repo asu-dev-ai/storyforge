@@ -1,0 +1,39 @@
+{
+  "name": "b7_manim_explainer",
+  "tool": "Manim Community",
+  "version": "0.22.1",
+  "ffmpeg_version": "ffmpeg version 9.1-full_build-www.gyan.dev",
+  "command": "python -m manim -r 1280,720 --fps 30 --media_dir docs/documentary-factory/part2/benchmarks/manim_media -o b7_manim_explainer.mp4 -v WARNING docs/documentary-factory/part2/benchmarks/manim_bench.py ManimBench",
+  "render_seconds": 28.527,
+  "resolution": [1280, 720],
+  "fps": 30,
+  "duration_seconds": 3.0,
+  "frames": 90,
+  "ffprobe": {
+    "streams": [
+      {
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "30/1",
+        "duration": "3.000000",
+        "nb_frames": "90"
+      }
+    ],
+    "format": {
+      "duration": "3.000000",
+      "size": "114376"
+    }
+  },
+  "outputs": {
+    "mp4": "docs/documentary-factory/part2/benchmarks/outputs/b7_manim_explainer.mp4",
+    "png": "docs/documentary-factory/part2/benchmarks/outputs/b7_manim_explainer.png",
+    "script": "docs/documentary-factory/part2/benchmarks/manim_bench.py"
+  },
+  "limitations": [
+    "Single simple deterministic scene; not a production explainer template.",
+    "No audio, voiceover, captions, or data-driven input pipeline tested.",
+    "Render time is wall-clock for one CLI invocation on this machine; includes Manim startup/TeX/font initialization overhead.",
+    "Only default Manim text/vector primitives used; no LaTeX-heavy equations, 3D, or complex camera choreography tested.",
+    "No comparison against other Manim quality flags or render backends."
+  ]
+}

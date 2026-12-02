@@ -1,0 +1,2 @@
+file 'D:/New folder (2)/documentary_factory/examples/output/_segment_00_scene_01_office.mp4'
+file 'D:/New folder (2)/documentary_factory/examples/output/_segment_01_scene_02_metrics.mp4'

@@ -1,0 +1,99 @@
+{
+  "project_id": "factory_demo_001",
+  "title": "Model-Free Documentary Factory Demo",
+  "description": "Minimal two-scene integration demo rendered by documentary_factory.visual and ffmpeg.",
+  "visual_style": {
+    "palette": "documentary",
+    "width": 1280,
+    "height": 720,
+    "fps": 30
+  },
+  "render_settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "crf": 18,
+    "preset": "veryfast"
+  },
+  "metadata": {
+    "author": "documentary_factory integration demo",
+    "model_free": true
+  },
+  "scenes": [
+    {
+      "scene_id": "scene_01_office",
+      "duration_s": 9.0,
+      "narration": "In a small office, a team reviews the plan before production begins.",
+      "environment": "office",
+      "background": "office",
+      "characters": [
+        {
+          "id": "host",
+          "role": "presenter",
+          "pose": "presenting",
+          "expression": "happy",
+          "x": 430,
+          "y": 430,
+          "facing": 1
+        },
+        {
+          "id": "analyst",
+          "role": "listener",
+          "pose": "standing",
+          "expression": "neutral",
+          "x": 760,
+          "y": 435,
+          "facing": -1
+        }
+      ],
+      "camera": {
+        "start": {"x": 0, "y": 0, "zoom": 1.0},
+        "end": {"x": 50, "y": -8, "zoom": 1.04}
+      },
+      "lighting": "soft_daylight",
+      "motion_effects": ["camera_pan", "subtle_character_motion"],
+      "objects": [
+        {
+          "type": "label",
+          "text": "Planning the documentary pipeline",
+          "x": 70,
+          "y": 340
+        }
+      ],
+      "sfx_cues": [{"t": 0.2, "type": "whoosh"}]
+    },
+    {
+      "scene_id": "scene_02_metrics",
+      "duration_s": 8.0,
+      "narration": "A simple infographic shows how deterministic stages move from script to final render.",
+      "environment": "infographic",
+      "background": "infographic",
+      "characters": [],
+      "camera": {
+        "start": {"x": 0, "y": 0, "zoom": 1.0},
+        "end": {"x": 0, "y": 0, "zoom": 1.02}
+      },
+      "lighting": "clean",
+      "motion_effects": ["chart_reveal"],
+      "objects": [
+        {
+          "type": "bar_chart",
+          "title": "Pipeline Progress",
+          "labels": ["Script", "Visuals", "Audio", "Render"],
+          "values": [100, 80, 60, 90],
+          "x": 90,
+          "y": 110,
+          "w": 520,
+          "h": 320
+        },
+        {
+          "type": "label",
+          "text": "Model-free, deterministic output",
+          "x": 90,
+          "y": 470
+        }
+      ],
+      "sfx_cues": [{"t": 0.5, "type": "pop"}]
+    }
+  ]
+}

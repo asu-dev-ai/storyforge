@@ -1,0 +1,128 @@
+{
+  "id": "science",
+  "name": "Science",
+  "description": "Science documentaries that explain natural phenomena, discoveries, and evidence.",
+  "story_structure": {
+    "format": "curiosity_to_understanding",
+    "beats": [
+      "wonder_hook",
+      "question_and_observation",
+      "evidence_and_method",
+      "core_explanation",
+      "implications",
+      "open_questions"
+    ],
+    "narration": "curious, clear, evidence-led, approachable"
+  },
+  "opening_style": {
+    "hook_types": ["mind_bending_fact", "visual_wonder", "mystery_question"],
+    "duration_seconds": [6, 15],
+    "voice": "warm and inquisitive",
+    "visuals": "macro nature, space, or lab visualization"
+  },
+  "chapter_patterns": [
+    {
+      "name": "The Mystery",
+      "purpose": "Pose the question and spark curiosity",
+      "typical_length_seconds": [40, 75]
+    },
+    {
+      "name": "The Evidence",
+      "purpose": "Show observations, experiments, or data",
+      "typical_length_seconds": [75, 140]
+    },
+    {
+      "name": "The Explanation",
+      "purpose": "Explain the mechanism clearly",
+      "typical_length_seconds": [75, 140]
+    },
+    {
+      "name": "Why It Matters",
+      "purpose": "Connect to real world or future research",
+      "typical_length_seconds": [40, 80]
+    }
+  ],
+  "pacing": {
+    "overall": "measured_and_wonder_driven",
+    "words_per_minute": [125, 150],
+    "cut_frequency": "medium",
+    "tension_curve": "curiosity_build_to_reveal"
+  },
+  "visual_language": {
+    "palette": ["teal", "deep_navy", "white", "soft_lime_accent"],
+    "textures": ["clean_gradients", "microscopic_detail", "starfield"],
+    "motifs": ["molecules", "diagrams", "nature_closeups", "lab_equipment"],
+    "typography": "clean_sans_with_scientific_labels"
+  },
+  "motion_presets": [
+    "slow_zoom_macro",
+    "diagram_build",
+    "particle_float",
+    "cross_section_reveal",
+    "scale_transition"
+  ],
+  "camera_movements": [
+    "slow_push_in",
+    "macro_drift",
+    "orbit_subject",
+    "pull_back_reveal",
+    "static_observation"
+  ],
+  "transitions": [
+    "cross_dissolve",
+    "light_wipe",
+    "zoom_match",
+    "fade_through_white",
+    "cut_on_motion"
+  ],
+  "sound_design": {
+    "music": "ambient_orchestral_electronic_hybrid",
+    "sfx": ["soft_whoosh", "subtle_ping", "air_texture", "low_rumble"],
+    "ambience": "nature_or_lab_bed_low",
+    "mix_notes": "preserve sense of space; avoid harsh transients"
+  },
+  "infographic_styles": [
+    "labeled_diagram",
+    "scale_comparison",
+    "process_animation",
+    "data_overlay"
+  ],
+  "thumbnail_style": {
+    "composition": "striking natural or microscopic subject with clear question",
+    "text": "2-5 words, clean bold sans",
+    "imagery": "planet, cell, animal, experiment, or phenomenon",
+    "colors": "deep blue/teal with bright accent"
+  },
+  "visual_template_variants": [
+    {
+      "id": "science_wonder",
+      "name": "Natural Wonder",
+      "story_structure": "curiosity_to_understanding",
+      "opening_style": "visual_wonder",
+      "chapter_patterns": ["The Mystery", "The Evidence", "The Explanation", "Why It Matters"],
+      "pacing": "measured_and_wonder_driven",
+      "visual_language": "nature_macro_and_cosmic_scale",
+      "motion_presets": ["slow_zoom_macro", "scale_transition", "particle_float"],
+      "camera_movements": ["slow_push_in", "pull_back_reveal", "macro_drift"],
+      "transitions": ["cross_dissolve", "fade_through_white", "zoom_match"],
+      "sound_design": "ambient_hybrid_with_spacious_fx",
+      "infographic_styles": ["scale_comparison", "data_overlay"],
+      "thumbnail_style": "vivid_nature_subject_with_short_question"
+    },
+    {
+      "id": "science_lab",
+      "name": "Lab Breakdown",
+      "story_structure": "experiment_and_explanation",
+      "opening_style": "mystery_question",
+      "chapter_patterns": ["Question", "Method", "Result", "Implication"],
+      "pacing": "structured_and_clear",
+      "visual_language": "clean_diagrams_and_lab_visuals",
+      "motion_presets": ["diagram_build", "cross_section_reveal", "particle_float"],
+      "camera_movements": ["static_observation", "orbit_subject", "slow_push_in"],
+      "transitions": ["light_wipe", "cut_on_motion", "cross_dissolve"],
+      "sound_design": "precise_ambient_with_subtle_pings",
+      "infographic_styles": ["labeled_diagram", "process_animation"],
+      "thumbnail_style": "diagram_or_lab_visual_with_crisp_title"
+    }
+  ]
+}

@@ -12,8 +12,10 @@ Status: **Benchmark evidence captured (local Skia/PIL/ffmpeg)**. Continuing from
 - Python 3.14, `skia-python 144.1`, Pillow, numpy, scipy, soundfile — available.
 - `ffmpeg 9.1-full_build` — available.
 - Node v24.19.0 / npm 11.17.0 — available.
-- OpenCV (`cv2`) — **not installed** in current env.
-- Blender — **not installed**.
+- OpenCV (`cv2 5.1.0`) — **installed**; used for QA benchmark.
+- Manim (`0.22.1`) — **installed**; benchmark in progress.
+- Blender — **not installed** (large dependency; not benchmarked here).
+- Motion Canvas / HyperFrames — **not runtime-benchmarked** in this pass (Node/browser/toolchain setup not completed).
 
 ## Deliverables
 - [00-repo-evaluation.md](00-repo-evaluation.md)

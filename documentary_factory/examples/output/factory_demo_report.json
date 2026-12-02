@@ -1,0 +1,745 @@
+{
+  "project_path": "D:\\New folder (2)\\documentary_factory\\examples\\sample_project.json",
+  "project_id": "factory_demo_001",
+  "title": "Model-Free Documentary Factory Demo",
+  "model_free": true,
+  "output_video": "D:\\New folder (2)\\documentary_factory\\examples\\output\\factory_demo.mp4",
+  "output_report": "D:\\New folder (2)\\documentary_factory\\examples\\output\\factory_demo_report.json",
+  "render_settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "crf": 18,
+    "preset": "veryfast"
+  },
+  "scene_count": 2,
+  "total_duration_s": 17.0,
+  "total_frames": 510,
+  "total_render_seconds": 100.16,
+  "overall_fps_throughput": 5.092,
+  "scene_reports": [
+    {
+      "scene_id": "scene_01_office",
+      "duration_s": 9.0,
+      "frames": 270,
+      "fps": 30,
+      "segment_path": "D:\\New folder (2)\\documentary_factory\\examples\\output\\_segment_00_scene_01_office.mp4",
+      "segment_bytes": 304928,
+      "render_seconds": 53.538,
+      "fps_render_throughput": 5.043,
+      "qa_samples": [
+        {
+          "frame": 0,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.7986687421798706,
+          "contrast": 0.18009160459041595,
+          "edge_density": 0.029886067708333332,
+          "empty_space_ratio": 0.9660492621527778,
+          "center_of_mass": [
+            0.4834998846078991,
+            0.6198010377994597
+          ],
+          "third_rule_offset": 0.15730982261389648,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 15,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8018118739128113,
+          "contrast": 0.17855700850486755,
+          "edge_density": 0.03314236111111111,
+          "empty_space_ratio": 0.9608572048611111,
+          "center_of_mass": [
+            0.48509216991377,
+            0.6216552759539731
+          ],
+          "third_rule_offset": 0.1582933029983848,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 30,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.80181485414505,
+          "contrast": 0.17855201661586761,
+          "edge_density": 0.03312934027777778,
+          "empty_space_ratio": 0.9608799913194445,
+          "center_of_mass": [
+            0.4850827814200954,
+            0.6216480104805826
+          ],
+          "third_rule_offset": 0.15828636833106555,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 45,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8018191456794739,
+          "contrast": 0.17854700982570648,
+          "edge_density": 0.033108723958333336,
+          "empty_space_ratio": 0.9608767361111111,
+          "center_of_mass": [
+            0.4850737320166078,
+            0.621641297889177
+          ],
+          "third_rule_offset": 0.15827960205316424,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 60,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8018069267272949,
+          "contrast": 0.17854848504066467,
+          "edge_density": 0.03313693576388889,
+          "empty_space_ratio": 0.9608376736111112,
+          "center_of_mass": [
+            0.48509125592413455,
+            0.6216500057404905
+          ],
+          "third_rule_offset": 0.15829392543625273,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 75,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8018094897270203,
+          "contrast": 0.1784784197807312,
+          "edge_density": 0.03317491319444445,
+          "empty_space_ratio": 0.9592078993055555,
+          "center_of_mass": [
+            0.4850612323488064,
+            0.6216369608292641
+          ],
+          "third_rule_offset": 0.1582688527394212,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 90,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.801847517490387,
+          "contrast": 0.17823724448680878,
+          "edge_density": 0.03349283854166667,
+          "empty_space_ratio": 0.9593240017361111,
+          "center_of_mass": [
+            0.4849700371103976,
+            0.6216701305004713
+          ],
+          "third_rule_offset": 0.15817198930066242,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 105,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8018461465835571,
+          "contrast": 0.17817747592926025,
+          "edge_density": 0.03220486111111111,
+          "empty_space_ratio": 0.9573448350694445,
+          "center_of_mass": [
+            0.48464349280756375,
+            0.6217616010861383
+          ],
+          "third_rule_offset": 0.1578329156890558,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 120,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8020114898681641,
+          "contrast": 0.17817434668540955,
+          "edge_density": 0.03232747395833333,
+          "empty_space_ratio": 0.9575672743055555,
+          "center_of_mass": [
+            0.48359022733168433,
+            0.6220244331263085
+          ],
+          "third_rule_offset": 0.1567484073587466,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 135,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8024243712425232,
+          "contrast": 0.17856520414352417,
+          "edge_density": 0.033436414930555554,
+          "empty_space_ratio": 0.9570366753472223,
+          "center_of_mass": [
+            0.4807223875131732,
+            0.6227965552325768
+          ],
+          "third_rule_offset": 0.1537794523636602,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 150,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.802933394908905,
+          "contrast": 0.179390087723732,
+          "edge_density": 0.030413411458333334,
+          "empty_space_ratio": 0.9560926649305556,
+          "center_of_mass": [
+            0.4778074681136555,
+            0.6233360429900481
+          ],
+          "third_rule_offset": 0.15083208733133488,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 165,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8031244874000549,
+          "contrast": 0.17903073132038116,
+          "edge_density": 0.03312934027777778,
+          "empty_space_ratio": 0.954814453125,
+          "center_of_mass": [
+            0.47672447116780015,
+            0.6235553578126947
+          ],
+          "third_rule_offset": 0.14973177137990998,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 180,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8031600117683411,
+          "contrast": 0.17924098670482635,
+          "edge_density": 0.03180881076388889,
+          "empty_space_ratio": 0.9555555555555556,
+          "center_of_mass": [
+            0.47637651804291703,
+            0.6235970328394871
+          ],
+          "third_rule_offset": 0.14938656582794657,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 195,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8031527400016785,
+          "contrast": 0.17913158237934113,
+          "edge_density": 0.03195421006944445,
+          "empty_space_ratio": 0.9550792100694444,
+          "center_of_mass": [
+            0.4762742734825669,
+            0.6235939350891938
+          ],
+          "third_rule_offset": 0.14928955950196854,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 210,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.803179144859314,
+          "contrast": 0.1790858656167984,
+          "edge_density": 0.032021484375,
+          "empty_space_ratio": 0.95708984375,
+          "center_of_mass": [
+            0.4762570125369393,
+            0.6236001996158829
+          ],
+          "third_rule_offset": 0.1492712251618895,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 225,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8031890392303467,
+          "contrast": 0.17907918989658356,
+          "edge_density": 0.032035590277777776,
+          "empty_space_ratio": 0.9570789930555555,
+          "center_of_mass": [
+            0.4762392351341936,
+            0.6236016989534844
+          ],
+          "third_rule_offset": 0.1492537711873792,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 240,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8031774163246155,
+          "contrast": 0.17909222841262817,
+          "edge_density": 0.03208875868055556,
+          "empty_space_ratio": 0.9570486111111111,
+          "center_of_mass": [
+            0.4762672812020515,
+            0.6236235629249341
+          ],
+          "third_rule_offset": 0.1492743187325234,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 255,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8031811118125916,
+          "contrast": 0.17908896505832672,
+          "edge_density": 0.0320703125,
+          "empty_space_ratio": 0.9570518663194445,
+          "center_of_mass": [
+            0.4762588445076052,
+            0.623617175161515
+          ],
+          "third_rule_offset": 0.14926808253367171,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 269,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.7995193004608154,
+          "contrast": 0.18063236773014069,
+          "edge_density": 0.028531901041666665,
+          "empty_space_ratio": 0.9593706597222222,
+          "center_of_mass": [
+            0.4742361625901863,
+            0.6213853533371158
+          ],
+          "third_rule_offset": 0.1480000156399817,
+          "warnings": [
+            "large_empty_space"
+          ]
+        }
+      ],
+      "qa_warnings_union": [
+        "large_empty_space"
+      ]
+    },
+    {
+      "scene_id": "scene_02_metrics",
+      "duration_s": 8.0,
+      "frames": 240,
+      "fps": 30,
+      "segment_path": "D:\\New folder (2)\\documentary_factory\\examples\\output\\_segment_01_scene_02_metrics.mp4",
+      "segment_bytes": 163165,
+      "render_seconds": 46.325,
+      "fps_render_throughput": 5.181,
+      "qa_samples": [
+        {
+          "frame": 0,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.914724588394165,
+          "contrast": 0.10878613591194153,
+          "edge_density": 0.009380425347222223,
+          "empty_space_ratio": 0.9276714409722222,
+          "center_of_mass": [
+            0.47782825363693265,
+            0.5997882448162278
+          ],
+          "third_rule_offset": 0.1592215604205309,
+          "warnings": [
+            "large_empty_space",
+            "low_detail"
+          ]
+        },
+        {
+          "frame": 15,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9213002920150757,
+          "contrast": 0.12017489224672318,
+          "edge_density": 0.020900607638888888,
+          "empty_space_ratio": 0.9214171006944445,
+          "center_of_mass": [
+            0.49239570818025763,
+            0.6192934564264289
+          ],
+          "third_rule_offset": 0.16596704534457807,
+          "warnings": [
+            "too_bright",
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 30,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9210024476051331,
+          "contrast": 0.12079787254333496,
+          "edge_density": 0.021424696180555557,
+          "empty_space_ratio": 0.9214691840277778,
+          "center_of_mass": [
+            0.4915207245636582,
+            0.6189155280068205
+          ],
+          "third_rule_offset": 0.16523747149955945,
+          "warnings": [
+            "too_bright",
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 45,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9196905493736267,
+          "contrast": 0.12368497997522354,
+          "edge_density": 0.021485460069444445,
+          "empty_space_ratio": 0.9212575954861111,
+          "center_of_mass": [
+            0.4880379458319166,
+            0.6172692015500171
+          ],
+          "third_rule_offset": 0.16239958955701653,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 60,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9171830415725708,
+          "contrast": 0.12886086106300354,
+          "edge_density": 0.021761067708333335,
+          "empty_space_ratio": 0.9209906684027778,
+          "center_of_mass": [
+            0.4817980676676065,
+            0.6140348078844039
+          ],
+          "third_rule_offset": 0.1575179034263165,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 75,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9129387140274048,
+          "contrast": 0.13719646632671356,
+          "edge_density": 0.021985677083333332,
+          "empty_space_ratio": 0.9207237413194445,
+          "center_of_mass": [
+            0.4718396964587884,
+            0.6079281434225504
+          ],
+          "third_rule_offset": 0.1504467571572748,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 90,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9066413640975952,
+          "contrast": 0.14849239587783813,
+          "edge_density": 0.022349175347222222,
+          "empty_space_ratio": 0.9209364149305556,
+          "center_of_mass": [
+            0.4588261830401672,
+            0.5979003135891969
+          ],
+          "third_rule_offset": 0.14309880028538755,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 105,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8981937170028687,
+          "contrast": 0.16201867163181305,
+          "edge_density": 0.022657335069444444,
+          "empty_space_ratio": 0.9212923177083333,
+          "center_of_mass": [
+            0.44386482103309816,
+            0.5828087027432292
+          ],
+          "third_rule_offset": 0.13874209125751208,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 120,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8910955190658569,
+          "contrast": 0.172265887260437,
+          "edge_density": 0.022802734375,
+          "empty_space_ratio": 0.9213780381944444,
+          "center_of_mass": [
+            0.43319511839965547,
+            0.569080461507638
+          ],
+          "third_rule_offset": 0.13962608479067348,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 135,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8862539529800415,
+          "contrast": 0.17874810099601746,
+          "edge_density": 0.02309353298611111,
+          "empty_space_ratio": 0.9215625,
+          "center_of_mass": [
+            0.42657767685614684,
+            0.5591543219768825
+          ],
+          "third_rule_offset": 0.14231448225565593,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 150,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8831824660301208,
+          "contrast": 0.18266750872135162,
+          "edge_density": 0.023199869791666668,
+          "empty_space_ratio": 0.92166015625,
+          "center_of_mass": [
+            0.4227194818390644,
+            0.5527079790157522
+          ],
+          "third_rule_offset": 0.1448325448088491,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 165,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8814868927001953,
+          "contrast": 0.18475604057312012,
+          "edge_density": 0.023379991319444446,
+          "empty_space_ratio": 0.9215158420138889,
+          "center_of_mass": [
+            0.420641672787441,
+            0.5490599359510178
+          ],
+          "third_rule_offset": 0.14647214495547217,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 180,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8807544708251953,
+          "contrast": 0.18563638627529144,
+          "edge_density": 0.023501519097222222,
+          "empty_space_ratio": 0.9214246961805556,
+          "center_of_mass": [
+            0.4197860334161202,
+            0.5475316781073771
+          ],
+          "third_rule_offset": 0.14719787651534358,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 195,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8805899620056152,
+          "contrast": 0.18591545522212982,
+          "edge_density": 0.023206380208333332,
+          "empty_space_ratio": 0.921669921875,
+          "center_of_mass": [
+            0.4195703157992397,
+            0.5471527290367376
+          ],
+          "third_rule_offset": 0.14737841915502964,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 210,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8805937767028809,
+          "contrast": 0.18590769171714783,
+          "edge_density": 0.023198784722222223,
+          "empty_space_ratio": 0.921689453125,
+          "center_of_mass": [
+            0.41955461771780456,
+            0.5471388981856877
+          ],
+          "third_rule_offset": 0.1473804509388893,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 225,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.880598783493042,
+          "contrast": 0.1859055459499359,
+          "edge_density": 0.023182508680555554,
+          "empty_space_ratio": 0.9216905381944445,
+          "center_of_mass": [
+            0.41953264008682906,
+            0.5471212085906141
+          ],
+          "third_rule_offset": 0.147381942691079,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 239,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.9115311503410339,
+          "contrast": 0.10926520824432373,
+          "edge_density": 0.009466145833333333,
+          "empty_space_ratio": 0.917333984375,
+          "center_of_mass": [
+            0.47034284673561444,
+            0.5932002421346112
+          ],
+          "third_rule_offset": 0.15546357224846613,
+          "warnings": [
+            "large_empty_space",
+            "low_detail"
+          ]
+        }
+      ],
+      "qa_warnings_union": [
+        "large_empty_space",
+        "low_detail",
+        "too_bright"
+      ]
+    }
+  ],
+  "ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "level": 31,
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "has_b_frames": 2,
+        "pix_fmt": "yuv420p",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "30/1",
+        "time_base": "1/15360",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 261120,
+        "duration": "17.000000",
+        "bit_rate": "216703",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "510",
+        "extradata_size": 45,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.24.100 libx264"
+        }
+      }
+    ],
+    "format": {
+      "duration": "17.000000",
+      "size": "467345",
+      "bit_rate": "219927"
+    }
+  },
+  "artifacts": {
+    "segments": [
+      "D:\\New folder (2)\\documentary_factory\\examples\\output\\_segment_00_scene_01_office.mp4",
+      "D:\\New folder (2)\\documentary_factory\\examples\\output\\_segment_01_scene_02_metrics.mp4"
+    ],
+    "concat_list": "D:\\New folder (2)\\documentary_factory\\examples\\output\\_concat_list.txt"
+  }
+}

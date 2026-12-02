@@ -1,0 +1,128 @@
+{
+  "id": "biography",
+  "name": "Biography",
+  "description": "Biographical documentaries about people, decisions, character, and impact.",
+  "story_structure": {
+    "format": "character_journey",
+    "beats": [
+      "identity_hook",
+      "origins",
+      "struggle_and_growth",
+      "defining_moment",
+      "impact",
+      "reflection"
+    ],
+    "narration": "human, intimate, reflective with clear stakes"
+  },
+  "opening_style": {
+    "hook_types": ["defining_quote", "pivotal_moment", "contradiction"],
+    "duration_seconds": [8, 18],
+    "voice": "personal and compelling",
+    "visuals": "portrait, signature moment, or symbolic environment"
+  },
+  "chapter_patterns": [
+    {
+      "name": "Origins",
+      "purpose": "Establish background and formative influences",
+      "typical_length_seconds": [50, 90]
+    },
+    {
+      "name": "The Climb",
+      "purpose": "Show effort, setbacks, and growth",
+      "typical_length_seconds": [80, 150]
+    },
+    {
+      "name": "Defining Moment",
+      "purpose": "Focus on the key decision or breakthrough",
+      "typical_length_seconds": [60, 120]
+    },
+    {
+      "name": "Impact & Reflection",
+      "purpose": "Assess legacy and human meaning",
+      "typical_length_seconds": [45, 90]
+    }
+  ],
+  "pacing": {
+    "overall": "emotional_build_with_reflective_pauses",
+    "words_per_minute": [120, 145],
+    "cut_frequency": "medium",
+    "tension_curve": "personal_build_to_climax_then_reflection"
+  },
+  "visual_language": {
+    "palette": ["warm_neutral", "deep_shadow", "amber", "soft_white"],
+    "textures": ["film_grain", "paper", "soft_light_leak"],
+    "motifs": ["portraits", "letters", "locations", "objects_of_significance"],
+    "typography": "elegant_serif_for_names_clean_sans_for_context"
+  },
+  "motion_presets": [
+    "slow_push_in_portrait",
+    "photo_parallax",
+    "text_quote_reveal",
+    "timeline_marker",
+    "soft_fade_memory"
+  ],
+  "camera_movements": [
+    "slow_zoom_in",
+    "slow_zoom_out",
+    "gentle_pan",
+    "static_portrait_hold",
+    "handheld_subtle_drift"
+  ],
+  "transitions": [
+    "cross_dissolve",
+    "fade_to_black",
+    "soft_light_wipe",
+    "match_cut",
+    "flashback_fade"
+  ],
+  "sound_design": {
+    "music": "emotive_piano_strings_minimal",
+    "sfx": ["camera_shutter", "paper_rustle", "soft_whoosh", "room_tone"],
+    "ambience": "subtle_environmental_bed_matching_scene",
+    "mix_notes": "leave space around emotional beats; narration intimate"
+  },
+  "infographic_styles": [
+    "life_timeline",
+    "achievement_callouts",
+    "location_map",
+    "quote_card"
+  ],
+  "thumbnail_style": {
+    "composition": "close portrait with expressive lighting and short name/hook",
+    "text": "name or 2-4 word hook, strong contrast",
+    "imagery": "face, silhouette, or defining object",
+    "colors": "warm/dark with amber or white accent"
+  },
+  "visual_template_variants": [
+    {
+      "id": "bio_portrait",
+      "name": "Intimate Portrait",
+      "story_structure": "character_journey",
+      "opening_style": "defining_quote",
+      "chapter_patterns": ["Origins", "The Climb", "Defining Moment", "Impact & Reflection"],
+      "pacing": "emotional_build_with_reflective_pauses",
+      "visual_language": "portraiture_and_memory_textures",
+      "motion_presets": ["slow_push_in_portrait", "photo_parallax", "text_quote_reveal"],
+      "camera_movements": ["slow_zoom_in", "static_portrait_hold", "gentle_pan"],
+      "transitions": ["cross_dissolve", "flashback_fade", "fade_to_black"],
+      "sound_design": "emotive_piano_with_soft_room_tone",
+      "infographic_styles": ["life_timeline", "quote_card"],
+      "thumbnail_style": "expressive_close_portrait_with_name"
+    },
+    {
+      "id": "bio_journey",
+      "name": "Journey & Impact",
+      "story_structure": "rise_struggle_legacy",
+      "opening_style": "pivotal_moment",
+      "chapter_patterns": ["Setup", "Struggle", "Breakthrough", "Legacy"],
+      "pacing": "dynamic_build_to_reflection",
+      "visual_language": "locations_objects_and_archival_photos",
+      "motion_presets": ["timeline_marker", "photo_parallax", "soft_fade_memory"],
+      "camera_movements": ["handheld_subtle_drift", "slow_zoom_out", "gentle_pan"],
+      "transitions": ["match_cut", "soft_light_wipe", "cross_dissolve"],
+      "sound_design": "strings_and_piano_with_environmental_beds",
+      "infographic_styles": ["achievement_callouts", "location_map"],
+      "thumbnail_style": "subject_in_action_with_bold_hook"
+    }
+  ]
+}

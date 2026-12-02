@@ -1,0 +1,128 @@
+{
+  "id": "business_finance",
+  "name": "Business & Finance",
+  "description": "Business and finance documentaries about markets, companies, incentives, and economic forces.",
+  "story_structure": {
+    "format": "case_study_explainer",
+    "beats": [
+      "stakes_hook",
+      "key_players_and_context",
+      "mechanism_or_strategy",
+      "inflection_point",
+      "outcome",
+      "lessons_and_risk"
+    ],
+    "narration": "confident, analytical, grounded in numbers and incentives"
+  },
+  "opening_style": {
+    "hook_types": ["money_on_the_line", "surprising_stat", "rise_or_fall_moment"],
+    "duration_seconds": [7, 15],
+    "voice": "sharp and authoritative",
+    "visuals": "chart spike, headline, or boardroom motif"
+  },
+  "chapter_patterns": [
+    {
+      "name": "The Setup",
+      "purpose": "Introduce company, market, or financial question",
+      "typical_length_seconds": [45, 80]
+    },
+    {
+      "name": "The Mechanism",
+      "purpose": "Explain the business model or financial driver",
+      "typical_length_seconds": [75, 140]
+    },
+    {
+      "name": "The Inflection",
+      "purpose": "Show the decision, crisis, or market shift",
+      "typical_length_seconds": [60, 120]
+    },
+    {
+      "name": "The Takeaway",
+      "purpose": "Extract lessons and implications",
+      "typical_length_seconds": [40, 80]
+    }
+  ],
+  "pacing": {
+    "overall": "tight_and_evidence_led",
+    "words_per_minute": [130, 155],
+    "cut_frequency": "medium",
+    "tension_curve": "hook_then_analytical_build"
+  },
+  "visual_language": {
+    "palette": ["navy", "emerald", "slate", "gold_accent"],
+    "textures": ["clean_grid", "paper_report", "subtle_glass"],
+    "motifs": ["charts", "tickers", "buildings", "documents"],
+    "typography": "bold_sans_headlines_with_tabular_numbers"
+  },
+  "motion_presets": [
+    "chart_build",
+    "number_count_up",
+    "headline_slide",
+    "split_comparison",
+    "map_market_flow"
+  ],
+  "camera_movements": [
+    "push_in",
+    "lateral_slide",
+    "slow_zoom_out",
+    "pan_across_cityscape",
+    "static_data_frame"
+  ],
+  "transitions": [
+    "clean_cut",
+    "slide_wipe",
+    "cross_dissolve",
+    "match_cut",
+    "data_wipe"
+  ],
+  "sound_design": {
+    "music": "minimal_pulse_with_piano_or_strings",
+    "sfx": ["ticker_tick", "whoosh", "soft_hit", "paper_flip"],
+    "ambience": "subtle_office_or_city_bed",
+    "mix_notes": "punctuate data reveals; avoid distracting percussion"
+  },
+  "infographic_styles": [
+    "line_chart_animation",
+    "bar_chart_race_lite",
+    "balance_sheet_callout",
+    "flow_diagram"
+  ],
+  "thumbnail_style": {
+    "composition": "big number or chart with subject/company cue",
+    "text": "3-5 words, heavy sans, high contrast",
+    "imagery": "money, chart, logo-free building, or decisive face",
+    "colors": "navy/green/gold high contrast"
+  },
+  "visual_template_variants": [
+    {
+      "id": "biz_market_breakdown",
+      "name": "Market Breakdown",
+      "story_structure": "case_study_explainer",
+      "opening_style": "surprising_stat",
+      "chapter_patterns": ["The Setup", "The Mechanism", "The Inflection", "The Takeaway"],
+      "pacing": "tight_and_evidence_led",
+      "visual_language": "clean_charts_and_reports",
+      "motion_presets": ["chart_build", "number_count_up", "split_comparison"],
+      "camera_movements": ["static_data_frame", "push_in", "lateral_slide"],
+      "transitions": ["data_wipe", "clean_cut", "cross_dissolve"],
+      "sound_design": "minimal_pulse_with_ticker_fx",
+      "infographic_styles": ["line_chart_animation", "balance_sheet_callout"],
+      "thumbnail_style": "big_number_chart_with_bold_headline"
+    },
+    {
+      "id": "biz_corporate_story",
+      "name": "Corporate Story",
+      "story_structure": "rise_and_fall_case_study",
+      "opening_style": "rise_or_fall_moment",
+      "chapter_patterns": ["Origin", "Growth", "Crisis", "Lesson"],
+      "pacing": "narrative_build_with_data_hits",
+      "visual_language": "cityscape_documents_and_charts",
+      "motion_presets": ["headline_slide", "map_market_flow", "chart_build"],
+      "camera_movements": ["pan_across_cityscape", "push_in", "slow_zoom_out"],
+      "transitions": ["match_cut", "slide_wipe", "cross_dissolve"],
+      "sound_design": "piano_pulse_with_soft_hits",
+      "infographic_styles": ["bar_chart_race_lite", "flow_diagram"],
+      "thumbnail_style": "dramatic_company_moment_with_gold_accent"
+    }
+  ]
+}
