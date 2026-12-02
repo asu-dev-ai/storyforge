@@ -318,6 +318,7 @@ Style profile schema: `profiles/_schema.md`. Baked default: `profiles/paperbilli
 - **Provider scaffold**: `pipeline.config.json` defaults to local `storyforge`; external providers are optional stubs (no keys required).
 - **Remotion sync**: `python remotion/sync_data.py` regenerates `remotion/src/data.json` from shots/timeline.
 - **Status reporting**: `workflow-status.yml` posts run status/failure log tails to issue; `scripts/check_workflow_status.py` pulls latest run status for agents.
+- **Visual quality**: narrator caption overlays in `driver.py`, real map asset support via `assets/map.png`, camera motion transforms, contiguous TTS-aligned shots.
 
 ## WHEN THE SKILL IS DONE
 
