@@ -39,7 +39,7 @@ jobs:
       - name: Install system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core
+          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core libgl1 libegl1 libglib2.0-0 libfontconfig1
           ffmpeg -hide_banner -filters | grep -E 'loudnorm|sidechaincompress'
           ffmpeg -hide_banner -encoders | grep libx264
 

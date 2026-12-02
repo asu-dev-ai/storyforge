@@ -37,7 +37,7 @@ check "numpy"         "$PY" -c "import numpy"
 check "scipy"         "$PY" -c "import scipy.signal"
 check "pillow"        "$PY" -c "from PIL import Image, ImageFilter"
 check "soundfile"     "$PY" -c "import soundfile"
-check "skia-python"   "$PY" -c "import skia"
+if "$PY" -c "import skia" >/dev/null 2>&1; then printf "  [OK] skia-python\n"; PASS=$((PASS+1)); else printf "  [FAIL] skia-python\n"; "$PY" -c "import skia" || true; FAIL=$((FAIL+1)); fi
 soft_check "faster-whisper (optional per-word lip sync)"  "$PY" -c "import faster_whisper"
 
 echo ""
