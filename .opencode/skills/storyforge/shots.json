@@ -1,11 +1,11 @@
 {
-  "duration_s": 114.328,
+  "duration_s": 18.45,
   "shots": [
     {
       "id": 1,
-      "line_id": "n1a",
-      "t0": 0.0,
-      "t1": 3.368,
+      "line_id": "n1",
+      "t0": 0.2,
+      "t1": 3.4,
       "scene": "street_night",
       "speaker": "NARRATOR",
       "character": null,
@@ -17,10 +17,10 @@
     },
     {
       "id": 2,
-      "line_id": "n1b",
-      "t0": 3.628,
-      "t1": 6.594,
-      "scene": "hotel_suite_interior",
+      "line_id": "n2",
+      "t0": 3.55,
+      "t1": 6.55,
+      "scene": "office_wide",
       "speaker": "NARRATOR",
       "character": null,
       "camera": "pan_right",
@@ -31,27 +31,33 @@
     },
     {
       "id": 3,
-      "line_id": "n2",
-      "t0": 6.854,
-      "t1": 10.834,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
+      "line_id": "c1",
+      "t0": 6.7,
+      "t1": 8.2,
+      "scene": "black_chapter_card",
+      "speaker": "CARD",
       "character": null,
-      "camera": "push_in",
+      "camera": "pull_back",
       "focus": [
         960,
         540
+      ],
+      "captions": [
+        {
+          "t": 6.9,
+          "text": "THE SPARK"
+        }
       ]
     },
     {
       "id": 4,
       "line_id": "n3",
-      "t0": 11.094,
-      "t1": 14.89,
-      "scene": "street_night",
+      "t0": 8.35,
+      "t1": 11.55,
+      "scene": "map_dotted_route",
       "speaker": "NARRATOR",
       "character": null,
-      "camera": "pan_left",
+      "camera": "orbit",
       "focus": [
         960,
         540
@@ -59,13 +65,13 @@
     },
     {
       "id": 5,
-      "line_id": "n4a",
-      "t0": 15.15,
-      "t1": 18.09,
-      "scene": "map_dotted_route",
+      "line_id": "n4",
+      "t0": 11.7,
+      "t1": 14.9,
+      "scene": "hotel_suite_interior",
       "speaker": "NARRATOR",
       "character": null,
-      "camera": "orbit",
+      "camera": "push_in",
       "focus": [
         960,
         540
@@ -73,428 +79,9 @@
     },
     {
       "id": 6,
-      "line_id": "n4b",
-      "t0": 18.35,
-      "t1": 21.264,
-      "scene": "hotel_suite_interior",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 7,
       "line_id": "n5",
-      "t0": 21.524,
-      "t1": 24.299,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pull_back",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 8,
-      "line_id": "n6",
-      "t0": 24.559,
-      "t1": 27.701,
-      "scene": "hotel_suite_interior",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "rotate_cw",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 9,
-      "line_id": "c1",
-      "t0": 27.961,
-      "t1": 29.461,
-      "scene": "black_chapter_card",
-      "speaker": "CARD",
-      "character": null,
-      "camera": "pull_back",
-      "focus": [
-        960,
-        540
-      ],
-      "captions": [
-        {
-          "t": 28.161,
-          "text": "THE PROMISE"
-        }
-      ]
-    },
-    {
-      "id": 10,
-      "line_id": "n7",
-      "t0": 29.721,
-      "t1": 32.103,
-      "scene": "map_dotted_route",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "zoom_punch",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 11,
-      "line_id": "n8",
-      "t0": 32.363,
-      "t1": 34.851,
-      "scene": "street_night",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "rotate_ccw",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 12,
-      "line_id": "n9",
-      "t0": 35.111,
-      "t1": 38.567,
-      "scene": "hotel_suite_interior",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 13,
-      "line_id": "n10",
-      "t0": 38.827,
-      "t1": 42.518,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pan_right",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 14,
-      "line_id": "n11",
-      "t0": 42.778,
-      "t1": 45.161,
-      "scene": "map_dotted_route",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 15,
-      "line_id": "n12",
-      "t0": 45.421,
-      "t1": 49.348,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pan_left",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 16,
-      "line_id": "n13",
-      "t0": 49.608,
-      "t1": 52.174,
-      "scene": "map_dotted_route",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "orbit",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 17,
-      "line_id": "n14",
-      "t0": 52.434,
-      "t1": 55.052,
-      "scene": "hotel_suite_closeup",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 18,
-      "line_id": "n15",
-      "t0": 55.312,
-      "t1": 58.113,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pull_back",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 19,
-      "line_id": "n16",
-      "t0": 58.373,
-      "t1": 60.494,
-      "scene": "top_down_table",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "rotate_cw",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 20,
-      "line_id": "s1",
-      "t0": 60.754,
-      "t1": 62.299,
-      "scene": "hotel_suite_closeup",
-      "speaker": "SAILOR",
-      "character": "SAILOR",
-      "camera": "zoom_punch",
-      "focus": [
-        960,
-        540
-      ],
-      "lower_third": "Sailor"
-    },
-    {
-      "id": 21,
-      "line_id": "n17",
-      "t0": 62.559,
-      "t1": 66.381,
-      "scene": "map_dotted_route",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "rotate_ccw",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 22,
-      "line_id": "c2",
-      "t0": 66.641,
-      "t1": 68.141,
-      "scene": "black_chapter_card",
-      "speaker": "CARD",
-      "character": null,
-      "camera": "pull_back",
-      "focus": [
-        960,
-        540
-      ],
-      "captions": [
-        {
-          "t": 66.841,
-          "text": "THE PRICE"
-        }
-      ]
-    },
-    {
-      "id": 23,
-      "line_id": "n18",
-      "t0": 68.401,
-      "t1": 73.035,
-      "scene": "street_night",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 24,
-      "line_id": "n19",
-      "t0": 73.295,
-      "t1": 76.071,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pan_right",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 25,
-      "line_id": "n20",
-      "t0": 76.331,
-      "t1": 79.315,
-      "scene": "hotel_suite_closeup",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 26,
-      "line_id": "n21",
-      "t0": 79.575,
-      "t1": 81.591,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pan_left",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 27,
-      "line_id": "n22",
-      "t0": 81.851,
-      "t1": 86.302,
-      "scene": "map_dotted_route",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "orbit",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 28,
-      "line_id": "n23",
-      "t0": 86.562,
-      "t1": 91.013,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 29,
-      "line_id": "n24",
-      "t0": 91.273,
-      "t1": 95.07,
-      "scene": "hotel_suite_interior",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pull_back",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 30,
-      "line_id": "n25",
-      "t0": 95.33,
-      "t1": 98.471,
-      "scene": "street_night",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "rotate_cw",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 31,
-      "line_id": "n26",
-      "t0": 98.731,
-      "t1": 101.507,
-      "scene": "top_down_table",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "zoom_punch",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 32,
-      "line_id": "n27",
-      "t0": 101.767,
-      "t1": 104.62,
-      "scene": "hotel_suite_interior",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "rotate_ccw",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 33,
-      "line_id": "n28",
-      "t0": 104.88,
-      "t1": 106.661,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 34,
-      "line_id": "n29",
-      "t0": 106.921,
-      "t1": 109.827,
-      "scene": "map_dotted_route",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pan_right",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 35,
-      "line_id": "n30",
-      "t0": 110.087,
-      "t1": 114.328,
+      "t0": 15.05,
+      "t1": 18.45,
       "scene": "polaroid_ending",
       "speaker": "NARRATOR",
       "character": null,
