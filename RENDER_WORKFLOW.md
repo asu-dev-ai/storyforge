@@ -35,3 +35,5 @@ Add GitHub Actions secret:
 ## Notes
 - This workflow renders; creative steps (idea/script/shot planning) can still be done in chat, then commit the generated project files.
 - Do not commit `fish api.txt`, `voices/`, or `out/`.
+- For better map visuals, place a map image at `.opencode/skills/inkpuppet-doc/assets/map.png` (the driver will overlay/animate route on it when present).
+- Phase 1 quality updates: camera-aware zoom, richer procedural map, varied scene assignment. Continue iterating by pushing driver/scene_lib/shots changes.

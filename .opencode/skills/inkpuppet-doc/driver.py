@@ -39,7 +39,12 @@ def make_draw(shot):
         elif scene == 'hotel_suite_closeup':
             draw_hotel_closeup_backdrop(canvas, t)
         elif scene == 'map_dotted_route':
-            draw_map_dotted_route(canvas, t, start_t=shot['t0']+0.2, duration=max(1.0, shot['t1']-shot['t0']-0.3))
+            map_img = os.path.join(BASE, 'assets', 'map.png')
+            waypoints = shot.get('waypoints') or [(420,520),(560,620),(760,700),(980,760),(1180,760),(1360,640),(1500,560)]
+            labels = shot.get('city_labels') or [((420,520),'SEVILLE'),((760,700),'ATLANTIC'),((1180,760),'GOOD HOPE'),((1500,560),'SPICE ISLANDS')]
+            draw_map_dotted_route(canvas, t, waypoints=waypoints, start_t=shot['t0']+0.15,
+                                  duration=max(1.0, shot['t1']-shot['t0']-0.25), city_labels=labels,
+                                  map_image_path=map_img if os.path.exists(map_img) else None)
         elif scene == 'black_chapter_card':
             # render_shot handles card? we'll draw simple; but is_card True means finish_frame skipped
             from puppet_engine import draw_chapter_card
@@ -59,12 +64,27 @@ def make_draw(shot):
             render_puppet(canvas, CAST[who], 960, 980, scale=1.0, mouth=mouth, eyes='dot', arm_left='down', arm_right='down')
     return draw
 
+def camera_zoom(cam):
+    return {
+        'push_in': (1.0, 1.08),
+        'pull_back': (1.1, 1.0),
+        'pan_right': (1.02, 1.06),
+        'pan_left': (1.02, 1.06),
+        'rotate_cw': (1.01, 1.05),
+        'rotate_ccw': (1.01, 1.05),
+        'orbit': (1.0, 1.07),
+        'zoom_punch': (1.0, 1.12),
+    }.get(cam, (1.0, 1.07))
+
 def render_one(i, out_dir):
     s = shots[i]
     out = os.path.join(out_dir, f"shot_{s['id']:02d}.mp4")
     is_card = s['scene'] == 'black_chapter_card'
+    cam = s.get('camera', 'push_in')
+    zoom = (1.0, 1.0) if is_card else camera_zoom(cam)
+    focus = tuple(s.get('focus', (960,540)))
     render_shot(f"shot_{s['id']:02d}", s['t0'], s['t1'], make_draw(s), out,
-                zoom=(1.0,1.07), focus=(960,540), is_card=is_card)
+                zoom=zoom, focus=focus, is_card=is_card)
     return out
 
 if __name__=='__main__':

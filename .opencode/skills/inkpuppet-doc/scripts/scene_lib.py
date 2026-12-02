@@ -19,6 +19,7 @@ Scene types the master prompt may emit:
 """
 from __future__ import annotations
 import math
+import os
 import random
 import skia
 
@@ -412,65 +413,121 @@ def draw_street_night(canvas, t: float = 0, lamp_x: float = 520,
 def draw_map_dotted_route(canvas, t: float = 0,
                           waypoints=None, start_t: float = 0,
                           duration: float = 3.0,
-                          city_labels=None):
-    # navy background
-    canvas.drawRect(skia.Rect(0, 0, RES_W, RES_H), paint('#0F1830'))
-    # faint grid
-    for x in range(0, RES_W, 80):
-        draw_line(canvas, x, 0, x, RES_H, 1, (50, 70, 110), 100)
-    for y in range(0, RES_H, 80):
-        draw_line(canvas, 0, y, RES_W, y, 1, (50, 70, 110), 100)
-    # landmass blobs (random but seeded so it's stable)
-    rng = random.Random(3)
-    for _ in range(4):
-        cx = rng.randint(200, RES_W - 200); cy = rng.randint(200, RES_H - 200)
-        p = skia.Path()
-        pts = []
-        for ang in range(0, 360, 20):
-            rad = math.radians(ang)
-            r_ = 180 + rng.randint(-40, 60)
-            pts.append((cx + r_ * math.cos(rad), cy + r_ * math.sin(rad)))
-        p.moveTo(*pts[0])
-        for q in pts[1:]:
-            p.lineTo(*q)
-        p.close()
-        canvas.drawPath(p, paint('#20335A'))
-        canvas.drawPath(p, stroke_paint(3, (80, 120, 180)))
+                          city_labels=None,
+                          map_image_path: str | None = None):
+    # background: optional real map image, else rich procedural map
+    drew_image = False
+    if map_image_path and os.path.exists(map_image_path):
+        try:
+            img = skia.Image.open(map_image_path)
+            if img:
+                src = skia.Rect.MakeWH(img.width(), img.height())
+                dst = skia.Rect.MakeWH(RES_W, RES_H)
+                canvas.drawImageRect(img, src, dst, skia.SamplingOptions(skia.FilterMode.kLinear))
+                # darken for readability
+                canvas.drawRect(skia.Rect(0,0,RES_W,RES_H), paint((8,16,32), 110))
+                drew_image = True
+        except Exception:
+            drew_image = False
 
-    # city dots (default demo if no labels)
+    if not drew_image:
+        # ocean gradient-ish layers
+        canvas.drawRect(skia.Rect(0, 0, RES_W, RES_H), paint('#0B1A33'))
+        for i in range(6):
+            y = i * 180
+            a = 35 + i*8
+            canvas.drawRect(skia.Rect(0, y, RES_W, y+180), paint((18, 40, 78), a))
+        # lat/long grid
+        for x in range(0, RES_W, 120):
+            draw_line(canvas, x, 0, x, RES_H, 1, (90, 130, 170), 55)
+        for y in range(0, RES_H, 120):
+            draw_line(canvas, 0, y, RES_W, y, 1, (90, 130, 170), 55)
+        # stylized landmasses (rough continents silhouette feel)
+        rng = random.Random(7)
+        land_blobs = [
+            (520, 430, 360, 220, '#2E5A3A'),
+            (980, 520, 420, 260, '#315F3D'),
+            (1380, 420, 280, 180, '#2A5538'),
+            (720, 720, 260, 160, '#2F5C3B'),
+        ]
+        for cx,cy,rx,ry,col in land_blobs:
+            p = skia.Path()
+            pts=[]
+            for ang in range(0,360,12):
+                rad=math.radians(ang)
+                jitter=1.0 + rng.uniform(-0.18,0.22)
+                pts.append((cx + rx*jitter*math.cos(rad), cy + ry*jitter*math.sin(rad)*0.82))
+            p.moveTo(*pts[0])
+            for q in pts[1:]: p.lineTo(*q)
+            p.close()
+            canvas.drawPath(p, paint(col))
+            canvas.drawPath(p, stroke_paint(3, (170, 210, 170), 140))
+            # inland highlight
+            p2 = skia.Path(); pts2=[]
+            for ang in range(0,360,20):
+                rad=math.radians(ang)
+                jitter=0.72 + rng.uniform(-0.08,0.10)
+                pts2.append((cx + rx*jitter*math.cos(rad), cy + ry*jitter*math.sin(rad)*0.78))
+            p2.moveTo(*pts2[0])
+            for q in pts2[1:]: p2.lineTo(*q)
+            p2.close()
+            canvas.drawPath(p2, paint((90,140,80), 55))
+
+    # vignette overlay for depth
+    draw_vignette(canvas, 0.35)
+
+    # city dots
     cities = city_labels or [
-        ((480, 400), 'PARIS'),
-        ((1440, 380), 'VIENNA'),
-        ((1200, 820), 'ROME'),
+        ((420, 520), 'SEVILLE'),
+        ((760, 620), 'CAPE VERDE'),
+        ((1180, 760), 'CAPE OF GOOD HOPE'),
+        ((1500, 560), 'SPICE ISLANDS'),
     ]
     for (cx, cy), label in cities:
-        add_glow_point(canvas, cx, cy, 20, '#FFD97A', 0.9)
-        canvas.drawCircle(cx, cy, 8, paint('#FFECAF'))
-        draw_label(canvas, label, cx + 24, cy - 8, 28,
-                   '#FFECAF', font_name='label', align='left')
+        add_glow_point(canvas, cx, cy, 18, '#FFD97A', 0.8)
+        canvas.drawCircle(cx, cy, 7, paint('#FFECAF'))
+        draw_label(canvas, label, cx + 18, cy - 10, 24, '#FFECAF', font_name='label', align='left')
 
-    # dotted route reveal
-    if waypoints:
-        u = clamp01((t - start_t) / max(duration, 1e-6))
-        total_segs = len(waypoints) - 1
-        L = u * total_segs
-        for i in range(total_segs):
-            if L <= i:
-                break
-            f = min(1.0, L - i)
-            a, b = waypoints[i], waypoints[i + 1]
-            b_now = (a[0] + (b[0] - a[0]) * f,
-                     a[1] + (b[1] - a[1]) * f)
-            n_dash = int(math.dist(a, b_now) // 24)
-            for k in range(0, n_dash, 2):
-                p = k / max(n_dash, 1)
-                q = (k + 1) / max(n_dash, 1)
-                canvas.drawLine(
-                    a[0] + (b_now[0] - a[0]) * p,
-                    a[1] + (b_now[1] - a[1]) * p,
-                    a[0] + (b_now[0] - a[0]) * q,
-                    a[1] + (b_now[1] - a[1]) * q,
-                    stroke_paint(6, (255, 200, 110)))
+    # animated route
+    if not waypoints:
+        waypoints = [(420,520),(620,650),(900,760),(1180,760),(1360,640),(1500,560)]
+    u = clamp01((t - start_t) / max(duration, 1e-6))
+    total_segs = len(waypoints) - 1
+    Lp = u * total_segs
+    route_path = skia.Path()
+    route_path.moveTo(*waypoints[0])
+    drawn_any=False
+    for i in range(total_segs):
+        if Lp <= i: break
+        f = min(1.0, Lp - i)
+        a,b = waypoints[i], waypoints[i+1]
+        bx = a[0] + (b[0]-a[0])*f
+        by = a[1] + (b[1]-a[1])*f
+        if not drawn_any:
+            route_path.moveTo(a[0],a[1]); drawn_any=True
+        route_path.lineTo(bx,by)
+        # dashed segment
+        n_dash = max(1, int(math.dist(a,(bx,by)) // 22))
+        for k in range(0,n_dash,2):
+            p=k/max(n_dash,1); q=(k+1)/max(n_dash,1)
+            x1=a[0]+(bx-a[0])*p; y1=a[1]+(by-a[1])*p
+            x2=a[0]+(bx-a[0])*q; y2=a[1]+(by-a[1])*q
+            canvas.drawLine(x1,y1,x2,y2, stroke_paint(5, (255, 204, 112), 220))
+        if f>=1.0 and i==total_segs-1:
+            pass
+        # moving ship dot at head
+        if f < 1.0 or i == total_segs-1:
+            head=(bx,by)
+    # draw head marker
+    # compute head
+    head = waypoints[0]
+    for i in range(total_segs):
+        if Lp <= i: break
+        f=min(1.0,Lp-i); a,b=waypoints[i],waypoints[i+1]
+        head=(a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f)
+    add_glow_point(canvas, head[0], head[1], 16, '#FFCC66', 0.9)
+    canvas.drawCircle(head[0], head[1], 6, paint('#FFF1C9'))
+
 
 
 # ═══════════════════════════════════════════════════════════════════════════
