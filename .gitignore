@@ -16,8 +16,8 @@ github api.txt
 
 # Node
 node_modules/
-package.json
-package-lock.json
+/package.json
+/package-lock.json
 
 # OS/editor
 .DS_Store

@@ -37,3 +37,9 @@ Add GitHub Actions secret:
 - Do not commit `fish api.txt`, `voices/`, or `out/`.
 - For better map visuals, place a map image at `.opencode/skills/inkpuppet-doc/assets/map.png` (the driver will overlay/animate route on it when present).
 - Phase 1 quality updates: camera-aware zoom, richer procedural map, varied scene assignment. Continue iterating by pushing driver/scene_lib/shots changes.
+
+## Option 2: Remotion workflow (motion graphics / template renders)
+- Workflow: `.github/workflows/remotion-render.yml`
+- Scaffold: `remotion/`
+- Run: **Actions > Remotion Render > Run workflow** to render a starter MP4 template.
+

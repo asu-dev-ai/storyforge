@@ -1,0 +1,28 @@
+name: Remotion Render
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: remotion/package.json
+      - name: Install deps
+        working-directory: remotion
+        run: npm install
+      - name: Render
+        working-directory: remotion
+        run: npx remotion render src/index.ts InkPuppet out/video.mp4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: remotion-video
+          path: remotion/out/video.mp4
+          if-no-files-found: error
