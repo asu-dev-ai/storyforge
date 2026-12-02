@@ -1,4 +1,4 @@
-import json, os, sys, argparse
+import json, os, sys, argparse, math
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'scripts'))
 from puppet_engine import (
     load_theme, Puppet, render_puppet, render_shot, concat_shots,
@@ -19,6 +19,25 @@ tl_by = {l['id']:l for l in timeline}
 SAILOR = Puppet(name='Sailor', skin='#C9A07A', skin_shade='#A87E5A', outfit='#5A4A3A', outfit_shade='#3E3228', shirt='#E8DFC8', tie='#7A3A2A', hair='messy', hair_color='#2A2118', moustache=False)
 CAST = {'SAILOR': SAILOR}
 
+def camera_motion(canvas, shot, t):
+    dur=max(0.001, shot['t1']-shot['t0'])
+    p=(t-shot['t0'])/dur
+    p=max(0.0,min(1.0,p))
+    cam=shot.get('camera','push_in')
+    dx=dy=rot=0.0
+    if cam=='pan_right': dx = -40*p
+    elif cam=='pan_left': dx = 40*p
+    elif cam=='rotate_cw': rot = 1.5*p
+    elif cam=='rotate_ccw': rot = -1.5*p
+    elif cam=='orbit': dx = -20*p; rot = 1.0*p
+    elif cam=='zoom_punch': dy = -10*math.sin(p*math.pi)
+    # subtle handheld drift
+    dx += 2.0*math.sin(t*0.7); dy += 1.5*math.cos(t*0.6)
+    canvas.save()
+    canvas.translate(960+dx, 540+dy)
+    canvas.rotate(rot)
+    canvas.translate(-960, -540)
+
 def make_draw(shot):
     scene = shot['scene']
     lid = shot.get('line_id')
@@ -28,6 +47,7 @@ def make_draw(shot):
         try: mouth_track = rms_mouth_track(line['wav_path'])
         except Exception: mouth_track = None
     def draw(canvas, t):
+        camera_motion(canvas, shot, t)
         if scene == 'office_wide':
             draw_office_wide(canvas, t, puppet_feet=(960,980))
         elif scene == 'street_night':
@@ -46,7 +66,6 @@ def make_draw(shot):
                                   duration=max(1.0, shot['t1']-shot['t0']-0.25), city_labels=labels,
                                   map_image_path=map_img if os.path.exists(map_img) else None)
         elif scene == 'black_chapter_card':
-            # render_shot handles card? we'll draw simple; but is_card True means finish_frame skipped
             from puppet_engine import draw_chapter_card
             draw_chapter_card(canvas, line.get('text','') if line else '')
         elif scene == 'polaroid_ending':
@@ -62,6 +81,7 @@ def make_draw(shot):
                 fi=int((t-shot['t0'])*30)
                 if 0<=fi<len(mouth_track): mouth=mouth_track[fi]
             render_puppet(canvas, CAST[who], 960, 980, scale=1.0, mouth=mouth, eyes='dot', arm_left='down', arm_right='down')
+        canvas.restore()
     return draw
 
 def camera_zoom(cam):

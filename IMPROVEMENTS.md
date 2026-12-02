@@ -10,6 +10,7 @@ This repo includes a local-first Storyforge pipeline plus scaffolding for higher
 - **External provider adapter stub**: `scripts/provider_render.py`
 - **GitHub Actions secrets placeholders**: `SEEDANCE_API_KEY`, `GOOGLE_API_KEY`, `KLING_API_KEY`, `RUNWAY_API_KEY` (optional, not required)
 - **Remotion data-driven template**: same shots/timeline synced to `remotion/src/data.json`
+- **Local quality pass**: camera-aware motion in driver (pan/rotate/orbit/punch + subtle drift), richer procedural map route rendering, varied scene assignments
 
 ## Next high-impact upgrades (when you want them)
 1. **Keyframe-first I2V**: generate keyframe image per shot, then animate via provider adapter.
