@@ -1,0 +1,149 @@
+name: InkPuppet Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_dir:
+        description: "Path to inkpuppet project dir (contains shots.json, timeline.json, script.json, cues.json, style_profile.json, driver.py)"
+        required: false
+        default: ".opencode/skills/inkpuppet-doc"
+      generate_voices:
+        description: "Generate voices with Fish Audio if voices are missing (requires FISH_API_KEY secret)"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PROJECT_DIR: ${{ inputs.project_dir }}
+      INKPUPPET_PROFILE: ${{ inputs.project_dir }}/style_profile.json
+      FISH_REFERENCE_ID: 536d3a5e000945adb7038665781a4aca
+      FISH_MODEL: s2.1-pro-free
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core
+          ffmpeg -hide_banner -filters | grep -E 'loudnorm|sidechaincompress'
+          ffmpeg -hide_banner -encoders | grep libx264
+
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install skia-python numpy scipy pillow soundfile requests
+
+      - name: Setup gate
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: bash scripts/setup_gate.sh
+
+      - name: Generate voices (Fish Audio)
+        if: ${{ inputs.generate_voices == 'true' }}
+        working-directory: ${{ env.PROJECT_DIR }}
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+        run: |
+          if [ -z "$FISH_API_KEY" ]; then
+            echo "FISH_API_KEY secret not set; skipping voice generation"
+            exit 0
+          fi
+          mkdir -p voices
+          python - <<'PY'
+          import os,json,time,requests,sys
+          base='.'
+          data=json.load(open('script.json',encoding='utf-8'))
+          key=os.environ['FISH_API_KEY']
+          ref=os.environ.get('FISH_REFERENCE_ID','536d3a5e000945adb7038665781a4aca')
+          model=os.environ.get('FISH_MODEL','s2.1-pro-free')
+          os.makedirs('voices',exist_ok=True)
+          for L in data['lines']:
+              if L.get('speaker')=='__CARD__': continue
+              lid=L['id']; text=L['text']; out=f'voices/{lid}.mp3'
+              if os.path.exists(out) and os.path.getsize(out)>0:
+                  print('SKIP',lid); continue
+              r=requests.post('https://api.fish.audio/v1/tts',
+                headers={'Authorization':f'Bearer {key}','model':model},
+                json={'text':text,'reference_id':ref,'format':'mp3'}, timeout=120)
+              if r.status_code>=400:
+                  print('ERR',lid,r.status_code,r.text[:300],file=sys.stderr); sys.exit(1)
+              open(out,'wb').write(r.content)
+              print('OK',lid)
+              time.sleep(0.2)
+          print('DONE')
+          PY
+
+      - name: Build timeline
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python scripts/time_fit.py script.json voices timeline.json
+
+      - name: Lint
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python scripts/lint_shots.py shots.json --timeline timeline.json --voices-dir voices --script script.txt
+
+      - name: Render shots
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          mkdir -p out
+          python driver.py all
+
+      - name: Build voice track
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python - <<'PY'
+          import json,os,numpy as np,soundfile as sf
+          tl=json.load(open('timeline.json',encoding='utf-8'))
+          sr=48000; total=tl['total_s']+1.0
+          buf=np.zeros(int(total*sr)+1,dtype=np.float32)
+          for L in tl['lines']:
+              if L.get('speaker')=='__CARD__' or not L.get('wav_path'): continue
+              p=L['wav_path']
+              if not os.path.isabs(p): p=os.path.abspath(p)
+              if not os.path.exists(p):
+                  # try voices dir
+                  p=os.path.abspath(os.path.join('voices',os.path.basename(p)))
+              audio,asr=sf.read(p,dtype='float32')
+              if audio.ndim>1: audio=audio.mean(axis=1)
+              if asr!=sr:
+                  x_old=np.linspace(0,len(audio)/asr,len(audio),endpoint=False)
+                  x_new=np.linspace(0,len(audio)/asr,int(len(audio)*sr/asr),endpoint=False)
+                  audio=np.interp(x_new,x_old,audio).astype(np.float32)
+              start=int(L['start_s']*sr); end=start+len(audio)
+              if end>len(buf): buf=np.pad(buf,(0,end-len(buf)))
+              buf[start:end]+=audio
+          peak=np.max(np.abs(buf)) if len(buf) else 1.0
+          if peak>0.99: buf=buf/(peak/0.99)
+          os.makedirs('out',exist_ok=True)
+          sf.write('out/voice.wav',buf,sr)
+          print('ok')
+          PY
+
+      - name: Generate bed/SFX
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python scripts/audio_score.py cues.json out/bed.wav
+
+      - name: Mix master
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          bash scripts/mix_master.sh out/video.mp4 out/voice.wav out/bed.wav out/final.mp4
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: inkpuppet-final
+          path: ${{ env.PROJECT_DIR }}/out/final.mp4
+          if-no-files-found: error

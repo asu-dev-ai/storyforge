@@ -1,0 +1,106 @@
+import json, os, sys, argparse
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'scripts'))
+from puppet_engine import (
+    load_theme, Puppet, render_puppet, render_shot, concat_shots,
+    rms_mouth_track, snap_overshoot, cosine_ease, render_chapter_card, RES_W, RES_H
+)
+from scene_lib import (
+    draw_office_wide, draw_street_night, draw_top_down_table,
+    draw_hotel_suite_interior, draw_hotel_closeup_backdrop,
+    draw_map_dotted_route, draw_polaroid_overlay,
+)
+
+BASE = os.path.dirname(__file__)
+load_theme(os.path.join(BASE, 'style_profile.json'))
+shots = json.load(open(os.path.join(BASE,'shots.json'),encoding='utf-8'))['shots']
+timeline = json.load(open(os.path.join(BASE,'timeline.json'),encoding='utf-8'))['lines']
+tl_by = {l['id']:l for l in timeline}
+
+SAILOR = Puppet(name='Sailor', skin='#C9A07A', skin_shade='#A87E5A', outfit='#5A4A3A', outfit_shade='#3E3228', shirt='#E8DFC8', tie='#7A3A2A', hair='messy', hair_color='#2A2118', moustache=False)
+CAST = {'SAILOR': SAILOR}
+
+def make_draw(shot):
+    scene = shot['scene']
+    lid = shot.get('line_id')
+    line = tl_by.get(lid)
+    mouth_track = None
+    if line and line.get('wav_path') and os.path.exists(line['wav_path']):
+        try: mouth_track = rms_mouth_track(line['wav_path'])
+        except Exception: mouth_track = None
+    def draw(canvas, t):
+        if scene == 'office_wide':
+            draw_office_wide(canvas, t, puppet_feet=(960,980))
+        elif scene == 'street_night':
+            draw_street_night(canvas, t, puppet_feet=(960,960))
+        elif scene == 'top_down_table':
+            draw_top_down_table(canvas, t)
+        elif scene == 'hotel_suite_interior':
+            draw_hotel_suite_interior(canvas, t)
+        elif scene == 'hotel_suite_closeup':
+            draw_hotel_closeup_backdrop(canvas, t)
+        elif scene == 'map_dotted_route':
+            draw_map_dotted_route(canvas, t, start_t=shot['t0']+0.2, duration=max(1.0, shot['t1']-shot['t0']-0.3))
+        elif scene == 'black_chapter_card':
+            # render_shot handles card? we'll draw simple; but is_card True means finish_frame skipped
+            from puppet_engine import draw_chapter_card
+            draw_chapter_card(canvas, line.get('text','') if line else '')
+        elif scene == 'polaroid_ending':
+            draw_office_wide(canvas, t, puppet_feet=(960,980))
+            draw_polaroid_overlay(canvas, t, shot['t0'], line.get('text','') if line else '')
+        else:
+            draw_office_wide(canvas, t, puppet_feet=(960,980))
+
+        who = shot.get('character')
+        if who and who in CAST:
+            mouth='smile'
+            if mouth_track:
+                fi=int((t-shot['t0'])*30)
+                if 0<=fi<len(mouth_track): mouth=mouth_track[fi]
+            render_puppet(canvas, CAST[who], 960, 980, scale=1.0, mouth=mouth, eyes='dot', arm_left='down', arm_right='down')
+    return draw
+
+def render_one(i, out_dir):
+    s = shots[i]
+    out = os.path.join(out_dir, f"shot_{s['id']:02d}.mp4")
+    is_card = s['scene'] == 'black_chapter_card'
+    render_shot(f"shot_{s['id']:02d}", s['t0'], s['t1'], make_draw(s), out,
+                zoom=(1.0,1.07), focus=(960,540), is_card=is_card)
+    return out
+
+if __name__=='__main__':
+    ap=argparse.ArgumentParser()
+    ap.add_argument('mode', choices=['stills','shot','all','concat'])
+    ap.add_argument('args', nargs='*')
+    a=ap.parse_args()
+    out_dir=os.path.join(BASE,'out')
+    os.makedirs(out_dir, exist_ok=True)
+    if a.mode=='stills':
+        ts=[float(x) for x in a.args[0].split(',')]
+        # render single-frame shots by rendering tiny 1-frame clips? easier: just render frames via render_shot of 1/30s
+        import skia, subprocess, numpy as np
+        for t in ts:
+            # find shot
+            s=next((x for x in shots if x['t0']<=t<x['t1']), shots[0])
+            surface=skia.Surface(RES_W,RES_H)
+            canvas=surface.getCanvas()
+            canvas.clear(skia.Color4f(0,0,0,1))
+            make_draw(s)(canvas,t)
+            from puppet_engine import finish_frame, draw_vignette
+            if s['scene']!='black_chapter_card':
+                finish_frame(surface); draw_vignette(canvas)
+            img=surface.makeImageSnapshot()
+            path=os.path.join(out_dir,f'still_{t:.2f}.png'.replace('.', '_')+'.png')
+            # fix name
+            path=os.path.join(out_dir,f'still_{str(t).replace(".","p")}.png')
+            img.save(path, skia.kPNG)
+            print(path)
+    elif a.mode=='shot':
+        i=int(a.args[0]); render_one(i,out_dir)
+    elif a.mode=='all':
+        paths=[]
+        for i in range(len(shots)):
+            paths.append(render_one(i,out_dir))
+        concat_shots(paths, os.path.join(out_dir,'video.mp4'))
+    elif a.mode=='concat':
+        paths=[os.path.join(out_dir,f"shot_{s['id']:02d}.mp4") for s in shots]
+        concat_shots([p for p in paths if os.path.exists(p)], os.path.join(out_dir,'video.mp4'))

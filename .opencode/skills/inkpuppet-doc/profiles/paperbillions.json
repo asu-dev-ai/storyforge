@@ -1,0 +1,44 @@
+{
+  "_style_family": "flat-ink-line / round-head puppet / night-lit interior",
+  "_notes": "Default inkpuppet profile. Fresh values, not copied from any other plugin; same visual grammar as the Paper-Billions-flavoured genre.",
+
+  "ink": [24, 22, 27],
+  "ink_width": 6.0,
+  "accent_red": "#C8242C",
+  "accent_gold": "#F2C14E",
+  "accent_lime": "#B8F04A",
+  "accent_cream": "#FFF6DC",
+
+  "ambient_night": "#4A5A9A",
+  "bloom_strength": 0.42,
+  "bloom_blur_sigma": 20.0,
+  "vignette_strength": 0.64,
+  "vignette_inner": 0.42,
+  "grade_saturation": 0.94,
+  "grade_contrast": 0.97,
+  "grade_lift": 0.012,
+
+  "head_radius": 100.0,
+  "body_top": -345.0,
+  "body_bottom": -128.0,
+  "body_width": 84.0,
+  "body_corner": 66.0,
+  "shoulder_offset_x": -56.0,
+  "shoulder_offset_y": 54.0,
+  "head_offset_y": -74.0,
+  "stroke_character_min": 5.2,
+  "stroke_character_scale": 4.0,
+
+  "snap_strength": 1.9,
+  "pop_peak": 1.15,
+  "idle_bob_amplitude": 3.0,
+  "blink_period": 2.7,
+  "mouth_hold_frames": 3,
+
+  "font_hand": "CaveatBrush-Regular.ttf",
+  "font_label": "Kalam-Bold.ttf",
+  "font_marker": "PermanentMarker-Regular.ttf",
+
+  "camera_push_default": 0.07,
+  "whip_blur_sigma": 34.0
+}

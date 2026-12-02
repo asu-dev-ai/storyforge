@@ -1,0 +1,35 @@
+{
+  "ink_width": 6.5,
+  "ambient_night": "#4A5A9A",
+  "bloom_strength": 0.42,
+  "vignette_strength": 0.64,
+  "grade_saturation": 0.9,
+  "grade_contrast": 1.0,
+  "accent_red": "#C8242C",
+  "accent_gold": "#F2C14E",
+  "accent_cream": "#FFF6DC",
+  "head_radius": 100.0,
+  "body_top": -345.0,
+  "body_bottom": -128.0,
+  "body_width": 84.0,
+  "snap_strength": 1.9,
+  "mouth_hold_frames": 3,
+  "_extracted_from": "C:\\Users\\asu\\Documents\\The route Odysseus traveled in the Odyssey_ _odyssey _odysseus _christophernolan(360P).mp4",
+  "_auto_features": {
+    "brightness": 0.15,
+    "saturation": 0.789,
+    "warmth": 0.085,
+    "edge_density": 0.1116
+  },
+  "_detected_palette": [
+    "#000000",
+    "#002000",
+    "#402000",
+    "#604020",
+    "#A06020",
+    "#202040",
+    "#404000",
+    "#204040"
+  ],
+  "_style_family": "dark map/route graphic (non-puppet reference); profile captures palette/lighting/motion mood, not character design. Refined without image-model visual inspection."
+}
