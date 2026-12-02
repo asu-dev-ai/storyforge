@@ -313,10 +313,11 @@ Style profile schema: `profiles/_schema.md`. Baked default: `profiles/paperbilli
 ## CURRENT PIPELINE UPGRADES (storyforge repo)
 
 - **GitHub-first workflows**: `storyforge-render.yml` (render+QA), `remotion-render.yml` (data-driven motion template), `workflow-status.yml` (status/issue updates).
-- **Unified pipeline**: `scripts/render_pipeline.py` handles timeline, lint, bed, voice track, parallel shot render, mix/master, QC.
+- **Unified pipeline**: `scripts/render_pipeline.py` handles timeline, auto-align shots to TTS timings, lint, bed, voice track, parallel shot render, mix/master, QC.
 - **QC**: `scripts/qc_video.py` writes `out/qc.json`; workflow uploads QC artifact.
 - **Provider scaffold**: `pipeline.config.json` defaults to local `storyforge`; external providers are optional stubs (no keys required).
 - **Remotion sync**: `python remotion/sync_data.py` regenerates `remotion/src/data.json` from shots/timeline.
+- **Status reporting**: `workflow-status.yml` posts run status/failure log tails to issue; `scripts/check_workflow_status.py` pulls latest run status for agents.
 
 ## WHEN THE SKILL IS DONE
 

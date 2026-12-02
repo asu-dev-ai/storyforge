@@ -66,11 +66,31 @@ def make_draw(shot):
                                   duration=max(1.0, shot['t1']-shot['t0']-0.25), city_labels=labels,
                                   map_image_path=map_img if os.path.exists(map_img) else None)
         elif scene == 'black_chapter_card':
-            from puppet_engine import draw_chapter_card
-            draw_chapter_card(canvas, line.get('text','') if line else '')
+            txt = line.get('text','') if line else ''
+            render_chapter_card(canvas, txt, 1.0, size=120)
         elif scene == 'polaroid_ending':
             draw_office_wide(canvas, t, puppet_feet=(960,980))
-            draw_polaroid_overlay(canvas, t, shot['t0'], line.get('text','') if line else '')
+            # simple polaroid-style ending overlay
+            import skia, random
+            canvas.save()
+            cx,cy=960,520
+            canvas.translate(cx,cy)
+            canvas.rotate(-4)
+            w,h=760,520
+            card=skia.Rect(-w/2,-h/2,w/2,h/2+80)
+            p=skia.Paint(AntiAlias=True, Color=skia.Color(244,239,224))
+            canvas.drawRRect(skia.RRect.MakeRectXY(card,14,14), p)
+            border=skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=5, Color=skia.Color(40,30,25))
+            canvas.drawRRect(skia.RRect.MakeRectXY(card,14,14), border)
+            inner=skia.Rect(-w/2+24,-h/2+24,w/2-24,h/2-40)
+            ip=skia.Paint(AntiAlias=True, Color=skia.Color(30,26,34))
+            canvas.drawRect(inner, ip)
+            txt=line.get('text','') if line else ''
+            tf=skia.Font(skia.Typeface('Arial'), 34)
+            tp=skia.Paint(AntiAlias=True, Color=skia.Color(40,30,25))
+            tw=tf.measureText(txt)
+            canvas.drawString(txt, -tw/2, h/2+48, tf, tp)
+            canvas.restore()
         else:
             draw_office_wide(canvas, t, puppet_feet=(960,980))
 
