@@ -39,7 +39,7 @@ jobs:
       - name: Install system deps
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core libgl1 libegl1 libglib2.0-0 libfontconfig1
+          sudo apt-get install -y ffmpeg fonts-liberation fonts-dejavu-core libgl1 libegl1 libglx-mesa0 libglib2.0-0 libfontconfig1 libfreetype6 libx11-6 libxcb1
           ffmpeg -hide_banner -filters | grep -E 'loudnorm|sidechaincompress'
           ffmpeg -hide_banner -encoders | grep libx264
 
@@ -47,6 +47,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install skia-python numpy scipy pillow soundfile requests
+
+      - name: Debug skia import
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          python -c "import skia; print('skia', skia.__version__)" || (echo '---SKIA_IMPORT_FAILED---'; python -c "import skia" 2>&1; find /opt/hostedtoolcache/Python -name '*skia*' -type f | head -20; ldd $(python -c "import skia,glob,os; print(glob.glob(os.path.join(os.path.dirname(skia.__file__),'*.so'))[0])" 2>/dev/null) 2>&1 | tail -40 || true)
 
       - name: Setup gate
         working-directory: ${{ env.PROJECT_DIR }}

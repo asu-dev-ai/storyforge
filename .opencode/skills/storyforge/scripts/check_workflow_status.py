@@ -32,7 +32,19 @@ failed = next((j for j in jobs if j.get('conclusion')=='failure'), None)
 if failed:
     log = requests.get(f"https://api.github.com/repos/{REPO}/actions/jobs/{failed['id']}/logs", headers=h, timeout=60)
     lines = log.text.splitlines()
-    out['failure_tail']='\n'.join(lines[-60:])
+    # capture error context
+    keys=['error','traceback','failed','exception','skia_import_failed','module not found','no such file']
+    hits=[]
+    for i,l in enumerate(lines):
+        if any(k in l.lower() for k in keys):
+            hits.append(i)
+    picked=[]
+    seen=set()
+    for i in hits[-30:]:
+        for j in range(max(0,i-2), min(len(lines),i+3)):
+            if j not in seen:
+                seen.add(j); picked.append(lines[j])
+    out['failure_tail']='\n'.join(picked[-120:] or lines[-60:])
 print(json.dumps(out, ensure_ascii=False, indent=2))
 if run.get('conclusion') == 'failure':
     sys.exit(1)
