@@ -1,0 +1,357 @@
+{
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {
+      "id": 1,
+      "t0": 0.0,
+      "t1": 3.368,
+      "scene": "street_night",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "On the sixth of September, fifteen twenty-two, eighteen",
+      "line_id": "n1a"
+    },
+    {
+      "id": 2,
+      "t0": 3.628,
+      "t1": 6.594,
+      "scene": "hotel_suite_interior",
+      "camera": "pan_right",
+      "speaker": "NARRATOR",
+      "text": "ghosts dragged a leaking ship into Seville.",
+      "line_id": "n1b"
+    },
+    {
+      "id": 3,
+      "t0": 6.854,
+      "t1": 10.834,
+      "scene": "office_wide",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "Their beards were salt. Their ribs showed through torn shirts.",
+      "line_id": "n2"
+    },
+    {
+      "id": 4,
+      "t0": 11.094,
+      "t1": 14.89,
+      "scene": "street_night",
+      "camera": "pan_left",
+      "speaker": "NARRATOR",
+      "text": "The harbor smelled of tar, rot, and sweet river mud.",
+      "line_id": "n3"
+    },
+    {
+      "id": 5,
+      "t0": 15.15,
+      "t1": 18.09,
+      "scene": "map_dotted_route",
+      "camera": "orbit",
+      "speaker": "NARRATOR",
+      "text": "Three years earlier, Ferdinand Magellan left this same dock",
+      "line_id": "n4a"
+    },
+    {
+      "id": 6,
+      "t0": 18.35,
+      "t1": 21.264,
+      "scene": "hotel_suite_interior",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "with five ships and two hundred seventy men.",
+      "line_id": "n4b"
+    },
+    {
+      "id": 7,
+      "t0": 21.524,
+      "t1": 24.299,
+      "scene": "office_wide",
+      "camera": "pull_back",
+      "speaker": "NARRATOR",
+      "text": "He promised a western path to the spice islands.",
+      "line_id": "n5"
+    },
+    {
+      "id": 8,
+      "t0": 24.559,
+      "t1": 27.701,
+      "scene": "hotel_suite_interior",
+      "camera": "rotate_cw",
+      "speaker": "NARRATOR",
+      "text": "He promised glory that would outlive every crown in Europe.",
+      "line_id": "n6"
+    },
+    {
+      "id": 9,
+      "t0": 27.961,
+      "t1": 29.461,
+      "scene": "black_chapter_card",
+      "camera": "pull_back",
+      "speaker": "CARD",
+      "text": "THE PROMISE",
+      "line_id": "c1"
+    },
+    {
+      "id": 10,
+      "t0": 29.721,
+      "t1": 32.103,
+      "scene": "map_dotted_route",
+      "camera": "zoom_punch",
+      "speaker": "NARRATOR",
+      "text": "The Atlantic swallowed their confidence first.",
+      "line_id": "n7"
+    },
+    {
+      "id": 11,
+      "t0": 32.363,
+      "t1": 34.851,
+      "scene": "street_night",
+      "camera": "rotate_ccw",
+      "speaker": "NARRATOR",
+      "text": "Storms snapped masts like dry bone.",
+      "line_id": "n8"
+    },
+    {
+      "id": 12,
+      "t0": 35.111,
+      "t1": 38.567,
+      "scene": "hotel_suite_interior",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "Off South America, mutiny simmered in the dark below deck.",
+      "line_id": "n9"
+    },
+    {
+      "id": 13,
+      "t0": 38.827,
+      "t1": 42.518,
+      "scene": "office_wide",
+      "camera": "pan_right",
+      "speaker": "NARRATOR",
+      "text": "Magellan answered with steel, marooning, and a cold stare.",
+      "line_id": "n10"
+    },
+    {
+      "id": 14,
+      "t0": 42.778,
+      "t1": 45.161,
+      "scene": "map_dotted_route",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "Then he found the strait that now carries his name.",
+      "line_id": "n11"
+    },
+    {
+      "id": 15,
+      "t0": 45.421,
+      "t1": 49.348,
+      "scene": "office_wide",
+      "camera": "pan_left",
+      "speaker": "NARRATOR",
+      "text": "For thirty-eight days, they threaded through a maze of stone and ice.",
+      "line_id": "n12"
+    },
+    {
+      "id": 16,
+      "t0": 49.608,
+      "t1": 52.174,
+      "scene": "map_dotted_route",
+      "camera": "orbit",
+      "speaker": "NARRATOR",
+      "text": "The Pacific looked calm. It was a lie.",
+      "line_id": "n13"
+    },
+    {
+      "id": 17,
+      "t0": 52.434,
+      "t1": 55.052,
+      "scene": "hotel_suite_closeup",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "For ninety-eight days, they saw no land.",
+      "line_id": "n14"
+    },
+    {
+      "id": 18,
+      "t0": 55.312,
+      "t1": 58.113,
+      "scene": "office_wide",
+      "camera": "pull_back",
+      "speaker": "NARRATOR",
+      "text": "They boiled leather. They chewed sawdust.",
+      "line_id": "n15"
+    },
+    {
+      "id": 19,
+      "t0": 58.373,
+      "t1": 60.494,
+      "scene": "top_down_table",
+      "camera": "rotate_cw",
+      "speaker": "NARRATOR",
+      "text": "Rats sold for half a gold coin.",
+      "line_id": "n16"
+    },
+    {
+      "id": 20,
+      "t0": 60.754,
+      "t1": 62.299,
+      "scene": "hotel_suite_closeup",
+      "camera": "zoom_punch",
+      "speaker": "SAILOR",
+      "text": "The sea has no end.",
+      "line_id": "s1"
+    },
+    {
+      "id": 21,
+      "t0": 62.559,
+      "t1": 66.381,
+      "scene": "map_dotted_route",
+      "camera": "rotate_ccw",
+      "speaker": "NARRATOR",
+      "text": "When they finally reached the islands, Magellan made his fatal choice.",
+      "line_id": "n17"
+    },
+    {
+      "id": 22,
+      "t0": 66.641,
+      "t1": 68.141,
+      "scene": "black_chapter_card",
+      "camera": "pull_back",
+      "speaker": "CARD",
+      "text": "THE PRICE",
+      "line_id": "c2"
+    },
+    {
+      "id": 23,
+      "t0": 68.401,
+      "t1": 73.035,
+      "scene": "street_night",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "On a beach in Mactan, he charged into a local war he did not understand.",
+      "line_id": "n18"
+    },
+    {
+      "id": 24,
+      "t0": 73.295,
+      "t1": 76.071,
+      "scene": "office_wide",
+      "camera": "pan_right",
+      "speaker": "NARRATOR",
+      "text": "Bamboo spears punched through armor and pride.",
+      "line_id": "n19"
+    },
+    {
+      "id": 25,
+      "t0": 76.331,
+      "t1": 79.315,
+      "scene": "hotel_suite_closeup",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "Magellan died face down in warm shallow water.",
+      "line_id": "n20"
+    },
+    {
+      "id": 26,
+      "t0": 79.575,
+      "t1": 81.591,
+      "scene": "office_wide",
+      "camera": "pan_left",
+      "speaker": "NARRATOR",
+      "text": "The hero never saw the way home.",
+      "line_id": "n21"
+    },
+    {
+      "id": 27,
+      "t0": 81.851,
+      "t1": 86.302,
+      "scene": "map_dotted_route",
+      "camera": "orbit",
+      "speaker": "NARRATOR",
+      "text": "Juan Sebastián Elcano took command of the last battered ship, Victoria.",
+      "line_id": "n22"
+    },
+    {
+      "id": 28,
+      "t0": 86.562,
+      "t1": 91.013,
+      "scene": "office_wide",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "He sailed west, not back, through enemy ports and empty horizons.",
+      "line_id": "n23"
+    },
+    {
+      "id": 29,
+      "t0": 91.273,
+      "t1": 95.07,
+      "scene": "hotel_suite_interior",
+      "camera": "pull_back",
+      "speaker": "NARRATOR",
+      "text": "Men dropped one by one, swallowed by hunger and scurvy.",
+      "line_id": "n24"
+    },
+    {
+      "id": 30,
+      "t0": 95.33,
+      "t1": 98.471,
+      "scene": "street_night",
+      "camera": "rotate_cw",
+      "speaker": "NARRATOR",
+      "text": "By the time Spain appeared, only eighteen remained.",
+      "line_id": "n25"
+    },
+    {
+      "id": 31,
+      "t0": 98.731,
+      "t1": 101.507,
+      "scene": "top_down_table",
+      "camera": "zoom_punch",
+      "speaker": "NARRATOR",
+      "text": "They carried twenty-six tons of cloves in the hold.",
+      "line_id": "n26"
+    },
+    {
+      "id": 32,
+      "t0": 101.767,
+      "t1": 104.62,
+      "scene": "hotel_suite_interior",
+      "camera": "rotate_ccw",
+      "speaker": "NARRATOR",
+      "text": "Enough spice to pay for the entire ruined voyage.",
+      "line_id": "n27"
+    },
+    {
+      "id": 33,
+      "t0": 104.88,
+      "t1": 106.661,
+      "scene": "office_wide",
+      "camera": "push_in",
+      "speaker": "NARRATOR",
+      "text": "But the real cargo was proof.",
+      "line_id": "n28"
+    },
+    {
+      "id": 34,
+      "t0": 106.921,
+      "t1": 109.827,
+      "scene": "map_dotted_route",
+      "camera": "pan_right",
+      "speaker": "NARRATOR",
+      "text": "The world was not a story. It was a circle.",
+      "line_id": "n29"
+    },
+    {
+      "id": 35,
+      "t0": 110.087,
+      "t1": 114.328,
+      "scene": "polaroid_ending",
+      "camera": "pull_back",
+      "speaker": "NARRATOR",
+      "text": "Eighteen starving men came home, and the map could never close again.",
+      "line_id": "n30"
+    }
+  ]
+}

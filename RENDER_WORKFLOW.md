@@ -41,5 +41,7 @@ Add GitHub Actions secret:
 ## Option 2: Remotion workflow (motion graphics / template renders)
 - Workflow: `.github/workflows/remotion-render.yml`
 - Scaffold: `remotion/`
-- Run: **Actions > Remotion Render > Run workflow** to render a starter MP4 template.
+- Data: `remotion/src/data.json` (generated from inkpuppet `shots.json` + `timeline.json`)
+- Sync: `python remotion/sync_data.py`
+- Run: **Actions > Remotion Render > Run workflow** to render the current data-driven composition.
 

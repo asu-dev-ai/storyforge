@@ -1,20 +1,21 @@
 import { Composition } from "remotion";
 import { InkPuppetComposition } from "./Composition";
+import data from "./data.json";
 
 export const RemotionRoot: React.FC = () => {
+  const fps = data.fps || 30;
+  const last = data.shots[data.shots.length - 1];
+  const durationInFrames = Math.max(30, Math.ceil((last?.t1 || 10) * fps));
   return (
     <>
       <Composition
         id="InkPuppet"
         component={InkPuppetComposition}
-        durationInFrames={300}
-        fps={30}
-        width={1920}
-        height={1080}
-        defaultProps={{
-          title: "Eighteen Men, One World",
-          subtitle: "A scripted Remotion template"
-        }}
+        durationInFrames={durationInFrames}
+        fps={fps}
+        width={data.width || 1920}
+        height={data.height || 1080}
+        defaultProps={{}}
       />
     </>
   );
