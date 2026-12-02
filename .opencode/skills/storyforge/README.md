@@ -1,4 +1,4 @@
-# inkpuppet
+# storyforge
 
 Long-form 2D animated explainer videos rendered from a reference video and an idea. Flat cel-shaded round-head puppet characters with one thick ink outline on everything, moody night-lit sets with glowing lamps and windows, snappy animation that overshoots and settles, synthesized score bed and SFX, final master at -14 LUFS.
 
@@ -8,14 +8,14 @@ Long-form 2D animated explainer videos rendered from a reference video and an id
 
 ## To use it (OpenCode)
 
-1. Ensure this folder is available as an OpenCode skill at `.opencode/skills/inkpuppet-doc/` (this workspace copy already is). Load/use the `inkpuppet-doc` skill.
+1. Ensure this folder is available as an OpenCode skill at `.opencode/skills/storyforge/` (this workspace copy already is). Load/use the `storyforge` skill.
 2. Attach a reference video (30-90 s screen-recorded from the YouTube channel whose style you want to copy).
-3. Say *"use the inkpuppet-doc skill"*.
+3. Say *"use the storyforge skill"*.
 4. The skill runs the whole flow — analyses the reference style, asks whether to clone or use-style-only (always pick use-style-only), asks for your idea, asks for duration, writes the script, shows you the shot plan, renders, delivers.
 
 You never leave the chat.
 
-## What inkpuppet copies from the reference
+## What storyforge copies from the reference
 
 - Drawing style (outline weight, line uniformity)
 - Lighting mood (palette, darkness level, bloom)
@@ -45,5 +45,5 @@ Run `scripts/setup_gate.sh` once to confirm everything.
 
 ## Honest limits
 
-- **Not a 1:1 style clone.** inkpuppet copies the animation grammar of any reference — palette, outline weight, lighting, motion. It doesn't copy character designs (and shouldn't — that's plagiarism). For a reference in a totally different style family (watercolour, 3D Pixar, pixel art), the output is "inkpuppet, tuned to your reference's palette and mood" rather than a true style match.
+- **Not a 1:1 style clone.** storyforge copies the animation grammar of any reference — palette, outline weight, lighting, motion. It doesn't copy character designs (and shouldn't — that's plagiarism). For a reference in a totally different style family (watercolour, 3D Pixar, pixel art), the output is "storyforge, tuned to your reference's palette and mood" rather than a true style match.
 - **Renders take time.** About 10-15 minutes of compute per minute of video at 1080p. The skill handles this in the background while you do other things.

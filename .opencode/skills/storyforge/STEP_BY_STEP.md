@@ -1,14 +1,14 @@
-# inkpuppet step-by-step — personal reference
+# storyforge step-by-step — personal reference
 
-Your workflow for making one real inkpuppet video. One chat. The skill drives everything.
+Your workflow for making one real storyforge video. One chat. The skill drives everything.
 
 ## The entire workflow (OpenCode-adapted)
 
 **1.** Find a reference video on YouTube in the animation style you want. Screen-record 30-90 seconds of it as `reference.mp4`. (You're copying the drawing style, lighting, and motion feel — not the characters or story.)
 
-**2.** In OpenCode, ensure this skill is installed at `.opencode/skills/inkpuppet-doc/`. Load it when prompted/requested.
+**2.** In OpenCode, ensure this skill is installed at `.opencode/skills/storyforge/`. Load it when prompted/requested.
 
-**3.** Attach `reference.mp4` in chat. Say *"use the inkpuppet-doc skill"*.
+**3.** Attach `reference.mp4` in chat. Say *"use the storyforge skill"*.
 
 **4.** The skill takes over from here. It will:
 

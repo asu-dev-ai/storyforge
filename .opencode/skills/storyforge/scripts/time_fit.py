@@ -1,5 +1,5 @@
 """
-inkpuppet time_fit.py — cue the voice lines on the master timeline.
+storyforge time_fit.py — cue the voice lines on the master timeline.
 
 Given a set of voice line WAVs and the script with speaker tags, produce a
 `timeline.json` mapping each line to:
@@ -111,8 +111,8 @@ def main():
                              card_hold=args.card_hold)
     with open(args.out_timeline, "w") as f:
         json.dump(timeline, f, indent=2)
-    print(f"[inkpuppet] wrote {args.out_timeline}")
-    print(f"[inkpuppet] total length: {timeline['total_s']:.2f}s "
+    print(f"[storyforge] wrote {args.out_timeline}")
+    print(f"[storyforge] total length: {timeline['total_s']:.2f}s "
           f"({len(timeline['lines'])} lines)")
     for L in timeline["lines"]:
         tag = "[CARD]" if L["speaker"] == "__CARD__" else L["speaker"]

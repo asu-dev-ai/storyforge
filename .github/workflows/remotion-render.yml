@@ -19,7 +19,7 @@ jobs:
         run: npm install
       - name: Render
         working-directory: remotion
-        run: npx remotion render src/index.ts InkPuppet out/video.mp4
+        run: npx remotion render src/index.ts Storyforge out/video.mp4
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

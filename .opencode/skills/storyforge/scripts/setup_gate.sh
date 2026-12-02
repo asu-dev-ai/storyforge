@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# inkpuppet setup_gate.sh — env validator. Run once at session start.
+# storyforge setup_gate.sh — env validator. Run once at session start.
 #
 # Checks every dependency the plugin uses. Exits non-zero on any required
 # miss so the renderer never proceeds past a broken env.
@@ -27,7 +27,7 @@ soft_check() {
   fi
 }
 
-printf "\n\033[1minkpuppet setup gate\033[0m\n\n"
+printf "\n\033[1mstoryforge setup gate\033[0m\n\n"
 
 echo "Tools:"
 check "python3"       command -v python3

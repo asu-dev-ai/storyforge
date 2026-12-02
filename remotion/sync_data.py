@@ -1,5 +1,5 @@
 import json, os
-base=os.path.join(os.path.dirname(__file__), '..', '.opencode', 'skills', 'inkpuppet-doc')
+base=os.path.join(os.path.dirname(__file__), '..', '.opencode', 'skills', 'storyforge')
 shots=json.load(open(os.path.join(base,'shots.json'),encoding='utf-8'))['shots']
 tl=json.load(open(os.path.join(base,'timeline.json'),encoding='utf-8'))['lines']
 by={l['id']:l for l in tl}

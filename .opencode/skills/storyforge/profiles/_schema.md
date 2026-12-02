@@ -1,4 +1,4 @@
-# inkpuppet style profile schema
+# storyforge style profile schema
 
 Every field in `paperbillions.json` (and every profile written by
 `extract_style.py`) corresponds to a parameter on the `Theme` dataclass in

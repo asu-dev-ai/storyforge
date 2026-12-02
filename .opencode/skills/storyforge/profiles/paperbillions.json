@@ -1,6 +1,6 @@
 {
   "_style_family": "flat-ink-line / round-head puppet / night-lit interior",
-  "_notes": "Default inkpuppet profile. Fresh values, not copied from any other plugin; same visual grammar as the Paper-Billions-flavoured genre.",
+  "_notes": "Default storyforge profile. Fresh values, not copied from any other plugin; same visual grammar as the Paper-Billions-flavoured genre.",
 
   "ink": [24, 22, 27],
   "ink_width": 6.0,

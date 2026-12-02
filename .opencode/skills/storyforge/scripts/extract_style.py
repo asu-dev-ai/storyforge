@@ -1,5 +1,5 @@
 """
-inkpuppet extract_style.py — the "push to the absolute limit" mode.
+storyforge extract_style.py — the "push to the absolute limit" mode.
 
 Takes a reference video. Pulls N evenly spaced keyframes with ffmpeg,
 computes automatic style features (dominant palette, outline density,
@@ -14,7 +14,7 @@ Usage:
                                 [--work-dir ./style_work]
 
 The output is a style_profile.json the renderer consumes via:
-    INKPUPPET_PROFILE=./out_profile.json python3 puppet_engine.py probe
+    STORYFORGE_PROFILE=./out_profile.json python3 puppet_engine.py probe
 
 Design note: the script does the parts a script can do on its own
 (ffmpeg + OpenCV colour analysis). Shape, character proportion, and
@@ -238,7 +238,7 @@ visual judgements the script can't make on its own:
 When done, save the refined JSON back to {profile_out} and tell the user:
 
   'Style profile extracted and refined. Render with:
-   INKPUPPET_PROFILE=<path> python3 scripts/puppet_engine.py probe'
+   STORYFORGE_PROFILE=<path> python3 scripts/puppet_engine.py probe'
 
 If the reference video is clearly a different style family (e.g. soft
 watercolour, sketchy pencil, cutout-paper collage), add a top-level
@@ -265,19 +265,19 @@ def main():
     work_dir = args.work_dir or os.path.join(
         os.path.dirname(os.path.abspath(args.out_profile)),
         "style_work_" + os.path.splitext(os.path.basename(video))[0])
-    print(f"[inkpuppet] extracting {args.frames} frames from {video}")
-    print(f"[inkpuppet] work dir: {work_dir}")
+    print(f"[storyforge] extracting {args.frames} frames from {video}")
+    print(f"[storyforge] work dir: {work_dir}")
 
     frames = extract_frames(video, work_dir, args.frames)
-    print(f"[inkpuppet] got {len(frames)} frames")
+    print(f"[storyforge] got {len(frames)} frames")
 
-    print(f"[inkpuppet] analysing palette…")
+    print(f"[storyforge] analysing palette…")
     palette = quantise_palette(frames, k=8)
 
-    print(f"[inkpuppet] analysing brightness / saturation / warmth…")
+    print(f"[storyforge] analysing brightness / saturation / warmth…")
     stats = brightness_and_warmth(frames)
 
-    print(f"[inkpuppet] analysing edge density…")
+    print(f"[storyforge] analysing edge density…")
     edge = edge_density(frames)
 
     features = {
@@ -294,7 +294,7 @@ def main():
         json.dump(draft, f, indent=2)
 
     print()
-    print(f"[inkpuppet] wrote DRAFT style profile -> {args.out_profile}")
+    print(f"[storyforge] wrote DRAFT style profile -> {args.out_profile}")
     print(AGENT_PROMPT.format(
         n=args.frames, work_dir=work_dir,
         profile_out=args.out_profile,

@@ -1,5 +1,5 @@
 {
-  "name": "inkpuppet",
+  "name": "storyforge",
   "version": "1.0.0",
   "description": "Turns a script and a voiceover into a finished long-form 2D animated explainer video: flat cel-shaded round-head puppet characters with thick ink outlines, moody night lighting with glowing lamps and windows, snappy character animation, synthesized score bed and SFX, -14 LUFS master. Default style is a Paper-Billions-flavoured baked profile; optional extract-style mode reads any reference video and produces a style profile the renderer consumes. Fresh code, not forked from any other plugin.",
   "keywords": ["animation", "2d", "explainer", "video", "puppet", "character", "night", "finance", "history", "narration", "cel-shaded"]

@@ -1,5 +1,5 @@
 """
-inkpuppet puppet_engine.py — flat-ink-line 2D animation renderer.
+storyforge puppet_engine.py — flat-ink-line 2D animation renderer.
 
 Fresh code, not forked. Produces: round-head puppet characters with one
 uniform thick ink outline, moody night-lit sets with punched light pools
@@ -1010,10 +1010,10 @@ def render_shot(shot_name: str, start_s: float, end_s: float,
     rc = proc.wait()
     if rc == 0:
         os.replace(tmp_path, out_path)
-        print(f"[inkpuppet] shot '{shot_name}' -> {out_path}  "
+        print(f"[storyforge] shot '{shot_name}' -> {out_path}  "
               f"({n1 - n0} frames, {end_s - start_s:.2f}s)")
     else:
-        print(f"[inkpuppet] shot '{shot_name}' FAILED (ffmpeg rc={rc})",
+        print(f"[storyforge] shot '{shot_name}' FAILED (ffmpeg rc={rc})",
               file=sys.stderr)
 
 
@@ -1031,7 +1031,7 @@ def concat_shots(shot_paths: list, out_path: str):
         "-c", "copy", out_path
     ], check=True)
     os.unlink(list_file)
-    print(f"[inkpuppet] concat -> {out_path}")
+    print(f"[storyforge] concat -> {out_path}")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -1039,10 +1039,10 @@ def concat_shots(shot_paths: list, out_path: str):
 # ═══════════════════════════════════════════════════════════════════════════
 
 if __name__ == "__main__":
-    profile = os.environ.get("INKPUPPET_PROFILE")
+    profile = os.environ.get("STORYFORGE_PROFILE")
     if profile and os.path.exists(profile):
         load_theme(profile)
-        print(f"[inkpuppet] theme loaded from {profile}")
+        print(f"[storyforge] theme loaded from {profile}")
 
     if len(sys.argv) < 2:
         print("Usage:", file=sys.stderr)
@@ -1054,7 +1054,7 @@ if __name__ == "__main__":
 
     mode = sys.argv[1]
     if mode == "probe":
-        print(f"inkpuppet THEME:")
+        print(f"storyforge THEME:")
         for k, v in asdict(THEME).items():
             if not k.startswith('_'):
                 print(f"  {k}: {v}")

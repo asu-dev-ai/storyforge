@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# inkpuppet mix_master.sh — duck the bed under the voice, loudnorm to -14 LUFS.
+# storyforge mix_master.sh — duck the bed under the voice, loudnorm to -14 LUFS.
 #
 # Usage: mix_master.sh video.mp4 voice.wav bed.wav final.mp4
 #
@@ -36,4 +36,4 @@ ffmpeg -loglevel error -y \
   -movflags +faststart \
   "$OUT"
 
-echo "[inkpuppet] wrote $OUT"
+echo "[storyforge] wrote $OUT"

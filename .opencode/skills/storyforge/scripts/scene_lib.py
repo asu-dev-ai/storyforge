@@ -1,5 +1,5 @@
 """
-inkpuppet scene_lib.py — scene templates the shot plan references.
+storyforge scene_lib.py — scene templates the shot plan references.
 
 Each scene function accepts a skia canvas and keyword arguments describing
 what's in the scene, then draws the set (background, props, furniture, lights)

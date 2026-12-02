@@ -1,5 +1,5 @@
 """
-inkpuppet lint_shots.py — hard-block linter for the shot plan + timeline.
+storyforge lint_shots.py — hard-block linter for the shot plan + timeline.
 
 Rejects (exit 1) any plan that would produce a bad render. Every violation
 is a BLOCK, not a warning. The driver script should refuse to proceed past

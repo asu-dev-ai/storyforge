@@ -1,6 +1,6 @@
-# inkpuppet style guide
+# storyforge style guide
 
-The visual grammar every inkpuppet video follows. Values in this guide are the defaults; a style profile JSON can override them, but if you're writing a driver script by hand, these are what you reach for.
+The visual grammar every storyforge video follows. Values in this guide are the defaults; a style profile JSON can override them, but if you're writing a driver script by hand, these are what you reach for.
 
 ## 1. Grammar (always present)
 

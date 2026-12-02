@@ -1,9 +1,9 @@
 ---
-name: inkpuppet-doc
-description: Use this skill when the user says "use inkpuppet", "make a 2D animated video", "make a video in this animation style" (with a reference video attached), "copy this animation style", or similar. This skill drives the ENTIRE workflow in-chat — reference analysis, idea capture, duration, script writing, visual flow design, rendering, delivery. The user never leaves this conversation.
+name: storyforge
+description: Use this skill when the user says "use storyforge", "make a 2D animated video", "make a video in this animation style" (with a reference video attached), "copy this animation style", or similar. This skill drives the ENTIRE workflow in-chat — reference analysis, idea capture, duration, script writing, visual flow design, rendering, delivery. The user never leaves this conversation.
 ---
 
-# inkpuppet 2D Animation
+# storyforge 2D Animation
 
 Flat-ink-line 2D animated explainer videos. Round-head puppet characters, moody night lighting, snappy animation, synthesized score bed, -14 LUFS master. Rendered in skia-python, every frame drawn as code.
 
@@ -11,7 +11,7 @@ Flat-ink-line 2D animated explainer videos. Round-head puppet characters, moody 
 
 ## OpenCode adaptation notes
 
-- **Run commands from the skill base directory**: `.opencode/skills/inkpuppet-doc/` (or wherever this skill is installed). Script paths below are relative to that directory.
+- **Run commands from the skill base directory**: `.opencode/skills/storyforge/` (or wherever this skill is installed). Script paths below are relative to that directory.
 - **Platform**: the bundled scripts are written for a Unix-like shell/Python environment. On Windows, run them in **Git Bash/WSL** or adapt commands to PowerShell; use `python` if `python3` is not available.
 - **Claude-specific UI text** in the original plugin has been normalized for OpenCode (attach files in chat, use available tools). The rendering pipeline and prompts are unchanged.
 
@@ -55,7 +55,7 @@ Open each extracted frame (they land in `style_work_<name>/frame_*.png`). Read e
 - `accent_red`, `accent_gold`, `accent_cream`: confirm the auto-picked values actually match colours you see.
 - `ink_width`: confirm the outline thickness feels right.
 
-Save the refined profile to `./style_profile.json`. Set `INKPUPPET_PROFILE=./style_profile.json` for every subsequent Python call.
+Save the refined profile to `./style_profile.json`. Set `STORYFORGE_PROFILE=./style_profile.json` for every subsequent Python call.
 
 Do not narrate this step — just do it. When done, continue to Step 4.
 

@@ -1,11 +1,11 @@
 {
-  "name": "inkpuppet-remotion",
+  "name": "storyforge-remotion",
   "private": true,
   "version": "1.0.0",
   "scripts": {
     "start": "remotion studio",
-    "render": "remotion render src/index.ts InkPuppet out/video.mp4",
-    "build": "remotion render src/index.ts InkPuppet out/video.mp4"
+    "render": "remotion render src/index.ts Storyforge out/video.mp4",
+    "build": "remotion render src/index.ts Storyforge out/video.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.0",

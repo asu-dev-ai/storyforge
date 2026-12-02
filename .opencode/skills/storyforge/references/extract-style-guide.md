@@ -44,7 +44,7 @@ reference.mp4
       ▼
 ┌─────────────────────────────┐
 │ Renderer loads the refined  │
-│ profile via INKPUPPET_PROFILE│
+│ profile via STORYFORGE_PROFILE│
 │ and renders in that style   │
 └─────────────────────────────┘
 ```
@@ -89,7 +89,7 @@ Prints a clear block with the measured features and asks you (the agent) to look
    - Does the lip sync feel quick-cutting or held? If held, `mouth_hold_frames=3`. If crisp, 2.
    - Do the auto-detected `accent_red` / `accent_gold` / `accent_cream` actually appear in the frames? If not, swap to closer hex values you can see.
 4. Save the updated profile.
-5. Tell the user: *"Style profile extracted and refined. Render with `INKPUPPET_PROFILE=./profiles/my_style.json`."*
+5. Tell the user: *"Style profile extracted and refined. Render with `STORYFORGE_PROFILE=./profiles/my_style.json`."*
 
 ## When extract-style works well
 
@@ -106,7 +106,7 @@ Prints a clear block with the measured features and asks you (the agent) to look
 
 ## Honest limits
 
-The script can match palette, mood, and outline weight reliably. It cannot clone another channel's exact character designs, or copy their specific motion library, or replicate a unique editorial voice. The output is "inkpuppet, tuned to your reference", not "a perfect forgery."
+The script can match palette, mood, and outline weight reliably. It cannot clone another channel's exact character designs, or copy their specific motion library, or replicate a unique editorial voice. The output is "storyforge, tuned to your reference", not "a perfect forgery."
 
 When the user expects a 1:1 copy, tell them that honestly. If the user's reference is in the baked family, offer to just use the baked profile — that's usually closer than a mediocre extract.
 

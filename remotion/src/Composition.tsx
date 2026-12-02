@@ -69,7 +69,7 @@ const ShotView: React.FC<{ shot: Shot }> = ({ shot }) => {
   );
 };
 
-export const InkPuppetComposition: React.FC = () => {
+export const StoryforgeComposition: React.FC = () => {
   const { fps } = useVideoConfig();
   const shots = data.shots as Shot[];
   return (

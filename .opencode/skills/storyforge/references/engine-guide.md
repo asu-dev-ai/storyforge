@@ -1,4 +1,4 @@
-# inkpuppet engine guide
+# storyforge engine guide
 
 `puppet_engine.py` + `scene_lib.py` are the two files that actually draw frames. The engine is parameterised by a `Theme` dataclass loaded from a style profile JSON; everything per-video lives in a thin **driver script** you write per project.
 
@@ -14,13 +14,13 @@ print(THEME.ink_width)        # 6.0
 print(THEME.snap_strength)    # 1.9
 ```
 
-You can also set `INKPUPPET_PROFILE=path.json` in the environment and `puppet_engine.py` will load it automatically. The schema for every field is in `profiles/_schema.md`.
+You can also set `STORYFORGE_PROFILE=path.json` in the environment and `puppet_engine.py` will load it automatically. The schema for every field is in `profiles/_schema.md`.
 
 ## Writing a per-video driver
 
 A driver is a single Python file that:
 
-1. Loads a theme (or sets `INKPUPPET_PROFILE` and lets the engine load it)
+1. Loads a theme (or sets `STORYFORGE_PROFILE` and lets the engine load it)
 2. Imports scene functions from `scene_lib`
 3. Defines the cast as `Puppet()` instances
 4. Loads the shot plan and timeline JSONs

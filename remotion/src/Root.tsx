@@ -1,5 +1,5 @@
 import { Composition } from "remotion";
-import { InkPuppetComposition } from "./Composition";
+import { StoryforgeComposition } from "./Composition";
 import data from "./data.json";
 
 export const RemotionRoot: React.FC = () => {
@@ -9,8 +9,8 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
-        id="InkPuppet"
-        component={InkPuppetComposition}
+        id="Storyforge"
+        component={StoryforgeComposition}
         durationInFrames={durationInFrames}
         fps={fps}
         width={data.width || 1920}

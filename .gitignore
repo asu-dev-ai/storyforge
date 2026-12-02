@@ -7,12 +7,12 @@ github api.txt
 .env.*
 
 # Generated outputs
-.opencode/skills/inkpuppet-doc/out/
-.opencode/skills/inkpuppet-doc/voices/
-.opencode/skills/inkpuppet-doc/style_work_*/
-.opencode/skills/inkpuppet-doc/_*.py
-.opencode/skills/inkpuppet-doc/__pycache__/
-.opencode/skills/inkpuppet-doc/scripts/__pycache__/
+.opencode/skills/storyforge/out/
+.opencode/skills/storyforge/voices/
+.opencode/skills/storyforge/style_work_*/
+.opencode/skills/storyforge/_*.py
+.opencode/skills/storyforge/__pycache__/
+.opencode/skills/storyforge/scripts/__pycache__/
 
 # Node
 node_modules/

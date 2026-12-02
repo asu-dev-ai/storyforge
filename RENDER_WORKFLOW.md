@@ -1,6 +1,6 @@
-# InkPuppet GitHub Actions Render Workflow
+# Storyforge GitHub Actions Render Workflow
 
-This repo includes `.github/workflows/inkpuppet-render.yml` for rendering the next video on GitHub Actions.
+This repo includes `.github/workflows/storyforge-render.yml` for rendering the next video on GitHub Actions.
 
 ## What it does
 - Installs ffmpeg + Python deps on `ubuntu-latest`
@@ -13,7 +13,7 @@ This repo includes `.github/workflows/inkpuppet-render.yml` for rendering the ne
 - Uploads `out/final.mp4` as artifact
 
 ## Required repo contents (project dir)
-Default project dir: `.opencode/skills/inkpuppet-doc`
+Default project dir: `.opencode/skills/storyforge`
 
 Expected files:
 - `script.json` and `script.txt`
@@ -21,7 +21,7 @@ Expected files:
 - `cues.json`
 - `style_profile.json`
 - `driver.py`
-- `scripts/` and `profiles/` from inkpuppet skill
+- `scripts/` and `profiles/` from storyforge skill
 
 ## Secrets
 Add GitHub Actions secret:
@@ -29,19 +29,19 @@ Add GitHub Actions secret:
 
 ## Run
 1. Push repo to GitHub.
-2. Go to **Actions > InkPuppet Render > Run workflow**.
-3. Download `inkpuppet-final` artifact.
+2. Go to **Actions > Storyforge Render > Run workflow**.
+3. Download `storyforge-final` artifact.
 
 ## Notes
 - This workflow renders; creative steps (idea/script/shot planning) can still be done in chat, then commit the generated project files.
 - Do not commit `fish api.txt`, `voices/`, or `out/`.
-- For better map visuals, place a map image at `.opencode/skills/inkpuppet-doc/assets/map.png` (the driver will overlay/animate route on it when present).
+- For better map visuals, place a map image at `.opencode/skills/storyforge/assets/map.png` (the driver will overlay/animate route on it when present).
 - Phase 1 quality updates: camera-aware zoom, richer procedural map, varied scene assignment. Continue iterating by pushing driver/scene_lib/shots changes.
 
 ## Option 2: Remotion workflow (motion graphics / template renders)
 - Workflow: `.github/workflows/remotion-render.yml`
 - Scaffold: `remotion/`
-- Data: `remotion/src/data.json` (generated from inkpuppet `shots.json` + `timeline.json`)
+- Data: `remotion/src/data.json` (generated from storyforge `shots.json` + `timeline.json`)
 - Sync: `python remotion/sync_data.py`
 - Run: **Actions > Remotion Render > Run workflow** to render the current data-driven composition.
 

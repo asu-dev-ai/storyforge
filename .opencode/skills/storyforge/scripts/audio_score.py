@@ -1,5 +1,5 @@
 """
-inkpuppet audio_score.py — synthesized music bed + SFX synth.
+storyforge audio_score.py — synthesized music bed + SFX synth.
 
 No downloads. All sounds generated from numpy oscillators and noise.
 Writes a mono WAV at 48 kHz that mix_master.sh then ducks under the
@@ -422,7 +422,7 @@ def synthesize(cues: dict, out_path: str):
 
     # write
     sf.write(out_path, mix.astype(np.float32), SR)
-    print(f"[inkpuppet] wrote {out_path} — {duration:.1f}s @ {SR} Hz mono, "
+    print(f"[storyforge] wrote {out_path} — {duration:.1f}s @ {SR} Hz mono, "
           f"peak {np.abs(mix).max():.3f}")
 
 

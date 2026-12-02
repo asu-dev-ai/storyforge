@@ -1,4 +1,4 @@
-# inkpuppet tutorial step-by-step — YouTube recording workflow
+# storyforge tutorial step-by-step — YouTube recording workflow
 
 Modelled on the aivxer tutorial pattern. One chat with OpenCode. The viewer never sees ChatGPT, never sees ElevenLabs. The whole magic is: find a reference on YouTube, paste it to Claude, answer four questions, get an animated video back.
 
@@ -12,7 +12,7 @@ Everything the skill does under the hood — extract_style, prose-craft rubric, 
 | **Intro on tape** | 1:30-2:00 | "Today I'm going to show you…" — long engaging explainer |
 | **Find the reference on YouTube** | 2:00-3:00 | Open YouTube, show the exploding channel, download a clip |
 | Setup (install plugin) | 0:30 | Drag in the plugin zip |
-| Upload reference + start skill | 0:30 | Drag in the clip, say "use inkpuppet" |
+| Upload reference + start skill | 0:30 | Drag in the clip, say "use storyforge" |
 | Watch skill drive the conversation | 2:00-3:00 | Read Claude's prompts aloud, reply |
 | Script review | 0:30-1:00 | Read the script aloud, approve or push for a polish |
 | Visual flow review | 0:30 | Scan the shot plan |
@@ -102,7 +102,7 @@ Pick whatever matches the aesthetic you want.
 
 Open OpenCode in the browser. Blank chat.
 
-Drag `inkpuppet.plugin.zip` into the chat.
+Drag `storyforge.plugin.zip` into the chat.
 
 > "First — I'm installing the plugin. One zip file, goes straight into OpenCode."
 
@@ -118,9 +118,9 @@ Wait for "plugin installed" confirmation.
 
 Drag your `reference.mp4` into the chat.
 
-> "This is the video we downloaded a minute ago. I'm telling Claude to use the inkpuppet skill."
+> "This is the video we downloaded a minute ago. I'm telling Claude to use the storyforge skill."
 
-Type: `use the inkpuppet-doc skill`
+Type: `use the storyforge skill`
 
 ---
 
@@ -214,7 +214,7 @@ Script for this block (pad or trim to match actual render time):
 
 > "OK so right now Claude is doing something kind of wild. For every frame of this video — 30 frames per second, so 3,600 frames for a two-minute video — Claude is drawing everything from scratch using a library called skia-python. Every character outline, every lamp, every window, every red circle — code. Not AI video. Not stable diffusion. Code.
 >
-> This matters because AI video generators like Runway or Sora give you something that looks cinematic for three seconds then starts morphing. Hands warp. Faces shift. Logos melt. That's because they're generating pixels and guessing at consistency between frames. inkpuppet doesn't guess. Every frame is drawn deterministically from a scene description. A character in frame 100 and frame 101 is drawn by the same function with the same parameters — so the lip sync lands exactly, the arms don't swap shoulders, the outlines stay sharp.
+> This matters because AI video generators like Runway or Sora give you something that looks cinematic for three seconds then starts morphing. Hands warp. Faces shift. Logos melt. That's because they're generating pixels and guessing at consistency between frames. storyforge doesn't guess. Every frame is drawn deterministically from a scene description. A character in frame 100 and frame 101 is drawn by the same function with the same parameters — so the lip sync lands exactly, the arms don't swap shoulders, the outlines stay sharp.
 >
 > The night lighting — see that warm pool from the banker lamp, the window spill from the city skyline — that's also code. Claude multiplies a navy darkness over everything, then punches soft holes where light sources live. Then adds additive glow for the bulb itself. Then runs a bloom pass to soften the brights. Same approach a real compositor would use in After Effects, but automated.
 >
@@ -264,7 +264,7 @@ Recap in one breath:
 >
 > And it's all free. The plugin is in the description. Totally free. Grab it, drop it into OpenCode, show it a reference video from any animation channel you like, and make your own.
 >
-> If you want to see me build another plugin for a completely different style, subscribe and comment the word **inkpuppet** — I'll see every one of those.
+> If you want to see me build another plugin for a completely different style, subscribe and comment the word **storyforge** — I'll see every one of those.
 >
 > See you in the next one."
 
@@ -288,7 +288,7 @@ Recap in one breath:
 - [ ] Reference channel picked (ideally one with a visible sub/view asymmetry — makes the "look at this" beat land).
 - [ ] Reference video URL ready in a note so you don't fumble on tape finding it.
 - [ ] A YouTube downloader you've tested and trust, open in a browser tab.
-- [ ] `inkpuppet.plugin.zip` in your downloads folder.
+- [ ] `storyforge.plugin.zip` in your downloads folder.
 - [ ] Topic idea picked (2-3 sentences, character-driven, counter-intuitive twist).
 - [ ] If pre-generating voices: ElevenLabs session ready with the voices you'll use. (Won't show on camera.)
 - [ ] OpenCode browser tab open with a blank chat.

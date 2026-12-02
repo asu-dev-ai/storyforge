@@ -1,12 +1,12 @@
-name: InkPuppet Render
+name: Storyforge Render
 
 on:
   workflow_dispatch:
     inputs:
       project_dir:
-        description: "Path to inkpuppet project dir (contains shots.json, timeline.json, script.json, cues.json, style_profile.json, driver.py)"
+        description: "Path to storyforge project dir (contains shots.json, timeline.json, script.json, cues.json, style_profile.json, driver.py)"
         required: false
-        default: ".opencode/skills/inkpuppet-doc"
+        default: ".opencode/skills/storyforge"
       generate_voices:
         description: "Generate voices with Fish Audio if voices are missing (requires FISH_API_KEY secret)"
         required: false
@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 120
     env:
       PROJECT_DIR: ${{ inputs.project_dir }}
-      INKPUPPET_PROFILE: ${{ inputs.project_dir }}/style_profile.json
+      STORYFORGE_PROFILE: ${{ inputs.project_dir }}/style_profile.json
       FISH_REFERENCE_ID: 536d3a5e000945adb7038665781a4aca
       FISH_MODEL: s2.1-pro-free
     steps:
@@ -144,6 +144,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: inkpuppet-final
+          name: storyforge-final
           path: ${{ env.PROJECT_DIR }}/out/final.mp4
           if-no-files-found: error
