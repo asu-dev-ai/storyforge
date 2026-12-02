@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 import os, sys, json, requests
 
+try:
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+except Exception:
+    pass
+
 REPO = os.environ.get('GITHUB_REPOSITORY', 'asu-dev-ai/storyforge')
 WORKFLOW = sys.argv[1] if len(sys.argv) > 1 else 'storyforge-render.yml'
 TOKEN_FILE = os.environ.get('GITHUB_TOKEN_FILE', r'D:\New folder (2)\github api .txt')

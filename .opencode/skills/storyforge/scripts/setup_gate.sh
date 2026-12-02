@@ -1,5 +1,5 @@
-#!/usr/bin/env bash
-# storyforge setup_gate.sh — env validator. Run once at session start.
+﻿#!/usr/bin/env bash
+# storyforge setup_gate.sh â€” env validator. Run once at session start.
 #
 # Checks every dependency the plugin uses. Exits non-zero on any required
 # miss so the renderer never proceeds past a broken env.
@@ -8,40 +8,42 @@
 
 set +e
 PASS=0; FAIL=0; WARN=0
+PY=python3
+command -v python3 >/dev/null 2>&1 || PY=python
 
 check() {
   local label="$1"; shift
   if "$@" >/dev/null 2>&1; then
-    printf "  \033[32m✓\033[0m %s\n" "$label"; PASS=$((PASS+1))
+    printf "  \033[32mâœ“\033[0m %s\n" "$label"; PASS=$((PASS+1))
   else
-    printf "  \033[31m✗\033[0m %s\n" "$label"; FAIL=$((FAIL+1))
+    printf "  \033[31mâœ—\033[0m %s\n" "$label"; FAIL=$((FAIL+1))
   fi
 }
 
 soft_check() {
   local label="$1"; shift
   if "$@" >/dev/null 2>&1; then
-    printf "  \033[32m✓\033[0m %s\n" "$label"; PASS=$((PASS+1))
+    printf "  \033[32mâœ“\033[0m %s\n" "$label"; PASS=$((PASS+1))
   else
-    printf "  \033[33m•\033[0m %s  (optional)\n" "$label"; WARN=$((WARN+1))
+    printf "  \033[33mâ€¢\033[0m %s  (optional)\n" "$label"; WARN=$((WARN+1))
   fi
 }
 
 printf "\n\033[1mstoryforge setup gate\033[0m\n\n"
 
 echo "Tools:"
-check "python3"       command -v python3
+check "python3/python" command -v "$PY"
 check "ffmpeg"        command -v ffmpeg
 check "ffprobe"       command -v ffprobe
 
 echo ""
 echo "Python packages:"
-check "numpy"         python3 -c "import numpy"
-check "scipy"         python3 -c "import scipy.signal"
-check "pillow"        python3 -c "from PIL import Image, ImageFilter"
-check "soundfile"     python3 -c "import soundfile"
-check "skia-python"   python3 -c "import skia"
-soft_check "faster-whisper (optional per-word lip sync)"  python3 -c "import faster_whisper"
+check "numpy"         "$PY" -c "import numpy"
+check "scipy"         "$PY" -c "import scipy.signal"
+check "pillow"        "$PY" -c "from PIL import Image, ImageFilter"
+check "soundfile"     "$PY" -c "import soundfile"
+check "skia-python"   "$PY" -c "import skia"
+soft_check "faster-whisper (optional per-word lip sync)"  "$PY" -c "import faster_whisper"
 
 echo ""
 echo "Fonts:"
@@ -51,14 +53,14 @@ for fname in CaveatBrush-Regular.ttf Kalam-Bold.ttf PermanentMarker-Regular.ttf;
     if [[ -f "$root/$fname" ]]; then found="$root/$fname"; break; fi
   done
   if [[ -n "$found" ]]; then
-    printf "  \033[32m✓\033[0m %s  (%s)\n" "$fname" "$found"; PASS=$((PASS+1))
+    printf "  \033[32mâœ“\033[0m %s  (%s)\n" "$fname" "$found"; PASS=$((PASS+1))
   else
     # try Liberation fallback
     if [[ -f "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf" ]]; then
-      printf "  \033[33m•\033[0m %s not found, Liberation fallback available\n" "$fname"
+      printf "  \033[33mâ€¢\033[0m %s not found, Liberation fallback available\n" "$fname"
       WARN=$((WARN+1))
     else
-      printf "  \033[31m✗\033[0m %s not found and no Liberation fallback\n" "$fname"
+      printf "  \033[31mâœ—\033[0m %s not found and no Liberation fallback\n" "$fname"
       FAIL=$((FAIL+1))
     fi
   fi
@@ -67,19 +69,19 @@ done
 echo ""
 echo "ffmpeg capabilities:"
 if ffmpeg -hide_banner -filters 2>/dev/null | grep -q loudnorm; then
-  printf "  \033[32m✓\033[0m loudnorm filter\n"; PASS=$((PASS+1))
+  printf "  \033[32mâœ“\033[0m loudnorm filter\n"; PASS=$((PASS+1))
 else
-  printf "  \033[31m✗\033[0m loudnorm filter missing\n"; FAIL=$((FAIL+1))
+  printf "  \033[31mâœ—\033[0m loudnorm filter missing\n"; FAIL=$((FAIL+1))
 fi
 if ffmpeg -hide_banner -filters 2>/dev/null | grep -q sidechaincompress; then
-  printf "  \033[32m✓\033[0m sidechaincompress filter\n"; PASS=$((PASS+1))
+  printf "  \033[32mâœ“\033[0m sidechaincompress filter\n"; PASS=$((PASS+1))
 else
-  printf "  \033[31m✗\033[0m sidechaincompress filter missing\n"; FAIL=$((FAIL+1))
+  printf "  \033[31mâœ—\033[0m sidechaincompress filter missing\n"; FAIL=$((FAIL+1))
 fi
 if ffmpeg -hide_banner -encoders 2>/dev/null | grep -q libx264; then
-  printf "  \033[32m✓\033[0m libx264 encoder\n"; PASS=$((PASS+1))
+  printf "  \033[32mâœ“\033[0m libx264 encoder\n"; PASS=$((PASS+1))
 else
-  printf "  \033[31m✗\033[0m libx264 encoder missing\n"; FAIL=$((FAIL+1))
+  printf "  \033[31mâœ—\033[0m libx264 encoder missing\n"; FAIL=$((FAIL+1))
 fi
 
 echo ""
