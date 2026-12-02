@@ -1,0 +1,154 @@
+{
+  "generated_at": "2026-12-02T17:45:54Z",
+  "environment": {
+    "python": "3.14.7",
+    "platform": "win32"
+  },
+  "benchmarks": [
+    {
+      "name": "b1_character",
+      "frames": 90,
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_seconds": 34.561,
+      "peak_python_memory_mb": 0.3,
+      "mp4": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b1_character.mp4",
+      "png": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b1_character.png",
+      "ffprobe": {
+        "streams": [
+          {
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "3.000000",
+            "nb_frames": "90"
+          }
+        ],
+        "format": {
+          "duration": "3.000000",
+          "size": "81817"
+        }
+      },
+      "description": "One detailed character with facial expressions, head/body movement"
+    },
+    {
+      "name": "b2_multi_character",
+      "frames": 90,
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_seconds": 37.099,
+      "peak_python_memory_mb": 0.3,
+      "mp4": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b2_multi_character.mp4",
+      "png": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b2_multi_character.png",
+      "ffprobe": {
+        "streams": [
+          {
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "3.000000",
+            "nb_frames": "90"
+          }
+        ],
+        "format": {
+          "duration": "3.000000",
+          "size": "176584"
+        }
+      },
+      "description": "Three independently animated characters in one environment"
+    },
+    {
+      "name": "b3_environment",
+      "frames": 90,
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_seconds": 43.365,
+      "peak_python_memory_mb": 0.27,
+      "mp4": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b3_environment.mp4",
+      "png": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b3_environment.png",
+      "ffprobe": {
+        "streams": [
+          {
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "3.000000",
+            "nb_frames": "90"
+          }
+        ],
+        "format": {
+          "duration": "3.000000",
+          "size": "38035"
+        }
+      },
+      "description": "Layered environment with parallax and camera movement"
+    },
+    {
+      "name": "b4_infographic",
+      "frames": 90,
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_seconds": 39.649,
+      "peak_python_memory_mb": 0.28,
+      "mp4": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b4_infographic.mp4",
+      "png": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b4_infographic.png",
+      "ffprobe": {
+        "streams": [
+          {
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "3.000000",
+            "nb_frames": "90"
+          }
+        ],
+        "format": {
+          "duration": "3.000000",
+          "size": "71356"
+        }
+      },
+      "description": "Animated chart, numbers, text, particles, transitions"
+    },
+    {
+      "name": "b5_documentary_sequence",
+      "frames": 90,
+      "fps": 30,
+      "resolution": [
+        1280,
+        720
+      ],
+      "render_seconds": 46.978,
+      "peak_python_memory_mb": 0.29,
+      "mp4": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b5_documentary_sequence.mp4",
+      "png": "D:\\New folder (2)\\docs\\documentary-factory\\part2\\benchmarks\\outputs\\b5_documentary_sequence.png",
+      "ffprobe": {
+        "streams": [
+          {
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1",
+            "duration": "3.000000",
+            "nb_frames": "90"
+          }
+        ],
+        "format": {
+          "duration": "3.000000",
+          "size": "58678"
+        }
+      },
+      "description": "2D illustration + character + simulated footage + motion graphics + transitions"
+    }
+  ]
+}

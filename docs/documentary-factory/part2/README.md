@@ -1,6 +1,6 @@
 # Part 2 — Model-Free Visual Production and Advanced Animation Engine
 
-Status: **In progress**. Continuing from Part 1. Existing Storyforge app preserved.
+Status: **Benchmark evidence captured (local Skia/PIL/ffmpeg)**. Continuing from Part 1. Existing Storyforge app preserved.
 
 ## Scope
 - Repository audits for candidate image/animation engines (doc-level, verified where possible).
