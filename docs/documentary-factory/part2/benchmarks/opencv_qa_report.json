@@ -1,0 +1,46 @@
+{
+  "opencv_version": "5.1.0",
+  "generated_at": "2026-12-02T17:54:15Z",
+  "image_checks": [
+    {
+      "file": "b1_character.png",
+      "edge_density": 0.0052,
+      "contrast": 27.69,
+      "brightness": 230.54,
+      "black_ratio": 0.0,
+      "center_contrast": 45.66
+    },
+    {
+      "file": "b2_multi_character.png",
+      "edge_density": 0.0101,
+      "contrast": 38.11,
+      "brightness": 220.42,
+      "black_ratio": 0.0,
+      "center_contrast": 60.98
+    },
+    {
+      "file": "b3_environment.png",
+      "edge_density": 0.0106,
+      "contrast": 32.48,
+      "brightness": 142.23,
+      "black_ratio": 0.0,
+      "center_contrast": 21.53
+    },
+    {
+      "file": "b4_infographic.png",
+      "edge_density": 0.0092,
+      "contrast": 45.24,
+      "brightness": 40.68,
+      "black_ratio": 0.0,
+      "center_contrast": 62.85
+    },
+    {
+      "file": "b5_documentary_sequence.png",
+      "edge_density": 0.0101,
+      "contrast": 24.83,
+      "brightness": 63.13,
+      "black_ratio": 0.0,
+      "center_contrast": 25.47
+    }
+  ]
+}

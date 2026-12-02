@@ -23,6 +23,7 @@ Source: `benchmarks/report.json`
 | b3_environment | 90 | 30 | 1280x720 | 43.365 | 0.27 | 38,035 | `outputs/b3_environment.png` | Layered environment with parallax and camera movement |
 | b4_infographic | 90 | 30 | 1280x720 | 39.649 | 0.28 | 71,356 | `outputs/b4_infographic.png` | Animated chart, numbers, text, particles, transitions |
 | b5_documentary_sequence | 90 | 30 | 1280x720 | 46.978 | 0.29 | 58,678 | `outputs/b5_documentary_sequence.png` | 2D illustration + character + simulated footage + motion graphics + transitions |
+| b6_opencv_qa | 90 | 30 | 1280x720 | n/a | n/a | see outputs | `outputs/b6_opencv_qa.png` | OpenCV 5.1.0 edge/contrast/black-ratio QA overlay; metrics in `benchmarks/opencv_qa_report.json` |
 
 All outputs verified by ffprobe: 1280x720, 30/1, 3.000s, 90 frames.
 
