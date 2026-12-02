@@ -1,0 +1,144 @@
+{
+  "assets": [
+    {
+      "name": "paper_texture",
+      "category": "texture",
+      "path": "textures/paper_texture.png",
+      "type": "png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "blueprint_grid",
+      "category": "texture",
+      "path": "textures/blueprint_grid.png",
+      "type": "png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "film_grain",
+      "category": "texture",
+      "path": "textures/film_grain.png",
+      "type": "png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "diagonal_stripes",
+      "category": "texture",
+      "path": "textures/diagonal_stripes.svg",
+      "type": "svg",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "camera_icon",
+      "category": "icon",
+      "path": "icons/camera.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "microphone_icon",
+      "category": "icon",
+      "path": "icons/microphone.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "document_icon",
+      "category": "icon",
+      "path": "icons/document.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "laptop_icon",
+      "category": "icon",
+      "path": "icons/laptop.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "chart_icon",
+      "category": "icon",
+      "path": "icons/chart.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "gear_icon",
+      "category": "icon",
+      "path": "icons/gear.svg",
+      "type": "svg",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "map_pin_red",
+      "category": "marker",
+      "path": "markers/map_pin_red.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "arrow_up_blue",
+      "category": "marker",
+      "path": "markers/arrow_up_blue.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "circle_green",
+      "category": "marker",
+      "path": "markers/circle_green.png",
+      "type": "png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "map_pin_amber",
+      "category": "marker",
+      "path": "markers/map_pin_amber.svg",
+      "type": "svg",
+      "size": [
+        96,
+        128
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+:root {
+  --bg: #f4f6f8;
+  --panel: #ffffff;
+  --text: #18212b;
+  --muted: #5d6b78;
+  --border: #d9e0e7;
+  --accent: #1f6feb;
+  --accent-2: #1557b0;
+  --ok: #1a7f37;
+  --warn: #9a6700;
+  --bad: #cf222e;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+  --sans: Inter, Segoe UI, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); }
+.topbar { display:flex; justify-content:space-between; align-items:center; padding: 20px 24px; background:#fff; border-bottom:1px solid var(--border); }
+.topbar h1 { margin:0; font-size: 1.5rem; }
+.sub { margin:4px 0 0; color: var(--muted); font-size: 0.95rem; }
+.status-pill { padding: 6px 10px; border-radius: 999px; background:#eef2f7; font-size: 0.85rem; color: var(--muted); }
+.status-pill.ok { background:#dafbe1; color: var(--ok); }
+.status-pill.bad { background:#ffebe9; color: var(--bad); }
+.layout { display:grid; grid-template-columns: 1.1fr 1fr; gap: 16px; padding: 16px 24px 24px; }
+.panel { background: var(--panel); border:1px solid var(--border); border-radius: 10px; padding: 16px; min-width: 0; }
+h2 { margin: 0 0 12px; font-size: 1.15rem; }
+h3 { margin: 12px 0 8px; font-size: 1rem; }
+label { display:flex; flex-direction:column; gap:6px; font-size: 0.9rem; color: #24313d; }
+input, select, textarea { width:100%; padding: 9px 10px; border:1px solid var(--border); border-radius: 8px; font: inherit; color: var(--text); background: #fff; }
+textarea { resize: vertical; }
+.json-editor { min-height: 360px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; }
+.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.row { display:flex; gap: 8px; align-items:center; margin-top: 10px; }
+.row.between { justify-content: space-between; }
+.btn { border:1px solid var(--border); background:#fff; color:var(--text); padding: 8px 12px; border-radius: 8px; cursor:pointer; font: inherit; }
+.btn:hover { background:#f6f8fa; }
+.btn.primary { background: var(--accent); color:#fff; border-color: var(--accent); }
+.btn.primary:hover { background: var(--accent-2); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.msg { margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; display:none; white-space: pre-wrap; }
+.msg.show { display:block; }
+.msg.error { display:block; background:#ffebe9; color: var(--bad); border:1px solid #ffc1c0; }
+.msg.ok { display:block; background:#dafbe1; color: var(--ok); border:1px solid #aceebb; }
+.msg.info { display:block; background:#ddf4ff; color:#0969da; border:1px solid #b6e3ff; }
+.template-info { font-size: 0.85rem; color: var(--muted); background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom: 10px; min-height: 42px; }
+.jobs { display:flex; flex-direction:column; gap: 10px; max-height: calc(100vh - 210px); overflow:auto; padding-right: 2px; }
+.job-card { border:1px solid var(--border); border-radius: 8px; padding: 12px; background:#fff; }
+.job-head { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.job-title { font-weight: 600; }
+.job-status { font-size: 0.78rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; text-transform: uppercase; background:#eef2f7; color:#425466; white-space: nowrap; }
+.job-status.completed { background:#dafbe1; color: var(--ok); }
+.job-status.failed { background:#ffebe9; color: var(--bad); }
+.job-status.running { background:#fff8c5; color: var(--warn); }
+.job-status.pending { background:#ddf4ff; color:#0969da; }
+.small { font-size: 0.82rem; color: var(--muted); }
+.job-meta { margin-top: 6px; line-height: 1.4; }
+.job-error { margin-top: 8px; color: var(--bad); font-size: 0.85rem; white-space: pre-wrap; }
+.job-details { margin: 8px 0 0; padding: 10px; background:#f6f8fa; border-radius: 8px; overflow:auto; font-size: 12px; font-family: var(--mono); max-height: 280px; }
+details summary { cursor: pointer; font-size: 0.9rem; color:#24313d; margin-top: 8px; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } .jobs { max-height: none; } }
+@media (max-width: 720px) { .grid2, .grid3 { grid-template-columns: 1fr; } .topbar { flex-direction:column; align-items:flex-start; gap:10px; } }

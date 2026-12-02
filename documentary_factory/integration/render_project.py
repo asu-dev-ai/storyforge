@@ -1,8 +1,9 @@
-"""Minimal end-to-end model-free project renderer.
+"""Model-free project renderer with transitions, audio/SFX, subtitles, and QA.
 
 Reads a documentary_factory project JSON, validates it, renders each scene to an
-MP4 segment using documentary_factory.visual (Skia) + ffmpeg, concatenates
-segments, and writes a QA report JSON.
+MP4 segment using documentary_factory.visual (Skia) + ffmpeg, optionally mixes
+narration/SFX/bed audio, generates SRT subtitles, concatenates segments with
+fade/cut transitions, and writes a QA report JSON.
 
 No generative models are used.
 """
@@ -11,11 +12,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
+import shutil
 import subprocess
 import time
+import wave
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import skia
 
 from documentary_factory.core.project import Project
@@ -25,28 +30,26 @@ from documentary_factory.visual import (
     Camera,
     Canvas,
     Character,
-    CharacterExpression,
-    CharacterPose,
     LabelBox,
     Palette,
     analyze_frame,
     apply_camera,
     ease_in_out,
 )
-from documentary_factory.visual.characters import CharacterSpec
-from documentary_factory.visual.motion import fade_alpha
 from documentary_factory.visual.backgrounds import (
     draw_city,
     draw_infographic_background,
     draw_landscape,
     draw_office,
 )
+from documentary_factory.visual.characters import CharacterExpression, CharacterPose, CharacterSpec
+from documentary_factory.visual.motion import fade_alpha
 from documentary_factory.visual.palette import hex_color
-
 
 DEFAULT_WIDTH = 1280
 DEFAULT_HEIGHT = 720
 DEFAULT_FPS = 30
+AUDIO_SR = 22050
 
 
 def _resolve_path(base: Path, value: str | Path) -> Path:
@@ -55,8 +58,6 @@ def _resolve_path(base: Path, value: str | Path) -> Path:
 
 
 def _get_render_settings(project: Project) -> dict[str, Any]:
-    settings = dict(project.render_style_or_settings() if False else {})
-    # Project may carry render_settings; also allow visual_style width/height/fps.
     settings = {}
     settings.update(getattr(project, "render_settings", {}) or {})
     vs = getattr(project, "visual_style", {}) or {}
@@ -85,7 +86,7 @@ def _pick_background(name: str):
     return draw_office
 
 
-def _pose_from_name(name: str, t: float) -> CharacterPose:
+def _pose_from_name(name: str, t: float):
     n = (name or "standing").lower()
     if n in {"idle", "standing", "walking", "sitting", "presenting", "pointing"}:
         phase = (t * 0.8) % 1.0
@@ -93,7 +94,7 @@ def _pose_from_name(name: str, t: float) -> CharacterPose:
     return CharacterPose.from_name("standing")
 
 
-def _expr_from_name(name: str) -> CharacterExpression:
+def _expr_from_name(name: str):
     n = (name or "neutral").lower()
     if n in {"neutral", "happy", "serious", "surprised", "sad"}:
         return CharacterExpression.from_name(n)  # type: ignore[arg-type]
@@ -101,7 +102,6 @@ def _expr_from_name(name: str) -> CharacterExpression:
 
 
 def _char_spec(char: dict[str, Any], idx: int) -> CharacterSpec:
-    # Deterministic simple variety by index/role.
     shirts = ["#2E6F95", "#D97745", "#5E8B5A", "#7A4EAB"]
     hairs = ["#2E2A2A", "#5A3825", "#3B2F2F", "#1F2933"]
     return CharacterSpec(
@@ -164,6 +164,283 @@ def _draw_objects(canvas: Canvas, scene: Any, t: float, progress: float, pal: Pa
             )
 
 
+# -------------------------
+# Transitions / timing
+# -------------------------
+
+def _scene_transition(scene: Any) -> dict[str, Any]:
+    t = scene.transitions
+    if isinstance(t, dict):
+        return dict(t)
+    if isinstance(t, str):
+        return {"to_next": t}
+    return {}
+
+
+def _transition_to_next(scene: Any, default: str = "cut") -> str:
+    tr = _scene_transition(scene)
+    val = str(tr.get("to_next") or tr.get("out") or tr.get("type") or default).lower()
+    return "fade" if "fade" in val else "cut"
+
+
+def _transition_duration(scene: Any, default: float = 0.5) -> float:
+    tr = _scene_transition(scene)
+    try:
+        d = float(tr.get("duration_s", tr.get("duration", default)))
+    except Exception:
+        d = default
+    return max(0.0, min(2.0, d))
+
+
+# -------------------------
+# Audio / SFX / subtitles
+# -------------------------
+
+def _ensure_wav_silence(path: Path, duration_s: float, sr: int = AUDIO_SR) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    n = max(1, int(round(duration_s * sr)))
+    data = np.zeros((n,), dtype=np.int16)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(data.tobytes())
+    return path
+
+
+def _write_wav(path: Path, samples: np.ndarray, sr: int = AUDIO_SR) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    s = np.clip(samples, -1.0, 1.0)
+    pcm = (s * 32767.0).astype(np.int16)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+    return path
+
+
+def _synth_tone(kind: str, duration_s: float, sr: int = AUDIO_SR, freq: float = 440.0, volume: float = 0.2) -> np.ndarray:
+    n = max(1, int(round(duration_s * sr)))
+    t = np.arange(n, dtype=np.float32) / float(sr)
+    kind = (kind or "beep").lower()
+    if kind == "whoosh":
+        # noise burst with exponential decay and simple band-ish shaping by cumulative smoothing
+        noise = np.random.default_rng(0).normal(0.0, 1.0, size=n).astype(np.float32)
+        # simple low-pass via moving average
+        kernel = np.ones(64, dtype=np.float32) / 64.0
+        shaped = np.convolve(noise, kernel, mode="same")
+        env = np.exp(-3.5 * t)
+        sig = shaped * env
+    elif kind == "pop":
+        env = np.exp(-18.0 * t)
+        sig = np.sin(2 * math.pi * 220.0 * t) * env + 0.4 * np.sin(2 * math.pi * 880.0 * t) * env
+    else:  # beep/tone
+        env = np.ones_like(t)
+        fade = min(int(0.01 * sr), n // 2)
+        if fade > 0:
+            ramp = np.linspace(0, 1, fade, dtype=np.float32)
+            env[:fade] = ramp
+            env[-fade:] = ramp[::-1]
+        sig = np.sin(2 * math.pi * freq * t) * env
+    # normalize
+    peak = float(np.max(np.abs(sig))) or 1.0
+    return (sig / peak * float(volume)).astype(np.float32)
+
+
+def _scene_narration_audio(scene: Any, project_base: Path) -> Path | None:
+    candidates = []
+    for key in ("narration_audio", "audio", "voiceover", "narration_wav"):
+        v = getattr(scene, key, None) if not isinstance(scene, dict) else scene.get(key)
+        if isinstance(v, str) and v.strip():
+            candidates.append(v.strip())
+    asset_refs = scene.asset_refs if isinstance(scene.asset_refs, dict) else {}
+    for key in ("narration_audio", "audio", "voiceover"):
+        v = asset_refs.get(key)
+        if isinstance(v, str) and v.strip():
+            candidates.append(v.strip())
+    for c in candidates:
+        p = _resolve_path(project_base, c)
+        if p.exists() and p.is_file():
+            return p
+    return None
+
+
+def _scene_bed_audio(scene: Any, project: Project, project_base: Path) -> Path | None:
+    candidates = []
+    asset_refs = scene.asset_refs if isinstance(scene.asset_refs, dict) else {}
+    for key in ("bed_audio", "music", "background_music"):
+        v = asset_refs.get(key)
+        if isinstance(v, str) and v.strip():
+            candidates.append(v.strip())
+    meta = project.metadata if isinstance(project.metadata, dict) else {}
+    for key in ("bed_audio", "music", "background_music"):
+        v = meta.get(key)
+        if isinstance(v, str) and v.strip():
+            candidates.append(v.strip())
+    for c in candidates:
+        p = _resolve_path(project_base, c)
+        if p.exists() and p.is_file():
+            return p
+    return None
+
+
+def _build_scene_audio(scene: Any, project: Project, project_base: Path, out_wav: Path) -> dict[str, Any]:
+    duration = max(0.1, float(scene.duration_s))
+    sr = AUDIO_SR
+    total = int(round(duration * sr))
+    mix = np.zeros((total,), dtype=np.float32)
+
+    narration_path = _scene_narration_audio(scene, project_base)
+    used_narration = None
+    if narration_path is not None:
+        used_narration = str(narration_path)
+        # decode to wav via ffmpeg
+        tmp_narr = out_wav.with_suffix(".narr.wav")
+        cmd = ["ffmpeg", "-y", "-i", str(narration_path), "-ac", "1", "-ar", str(sr), "-t", f"{duration:.3f}", str(tmp_narr)]
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode == 0 and tmp_narr.exists():
+            with wave.open(str(tmp_narr), "rb") as wf:
+                n = wf.getnframes()
+                pcm = np.frombuffer(wf.readframes(n), dtype=np.int16).astype(np.float32) / 32767.0
+            if pcm.shape[0] < total:
+                pcm = np.pad(pcm, (0, total - pcm.shape[0]))
+            mix[:total] += pcm[:total] * 0.9
+            try:
+                tmp_narr.unlink()
+            except Exception:
+                pass
+        else:
+            used_narration = None
+
+    # SFX cues
+    sfx_events = []
+    for cue in scene.sfx_cues or []:
+        if isinstance(cue, dict):
+            kind = str(cue.get("type") or cue.get("name") or "beep").lower()
+            try:
+                t = float(cue.get("t", cue.get("time", cue.get("at", 0.0))))
+            except Exception:
+                t = 0.0
+            dur = float(cue.get("duration_s", 0.25 if kind != "whoosh" else 0.5))
+            freq = float(cue.get("freq", 660.0 if kind != "pop" else 220.0))
+            vol = float(cue.get("volume", 0.18))
+        elif isinstance(cue, str):
+            kind, t, dur, freq, vol = cue.lower(), 0.0, 0.25, 660.0, 0.18
+        else:
+            continue
+        t = max(0.0, min(duration, t))
+        dur = max(0.05, min(2.0, dur))
+        sig = _synth_tone(kind, dur, sr=sr, freq=freq, volume=vol)
+        start = int(round(t * sr))
+        end = min(total, start + sig.shape[0])
+        if end > start:
+            mix[start:end] += sig[: end - start]
+            sfx_events.append({"type": kind, "t": round(t, 3), "duration_s": round(dur, 3)})
+
+    # optional bed
+    bed_path = _scene_bed_audio(scene, project, project_base)
+    used_bed = None
+    if bed_path is not None:
+        tmp_bed = out_wav.with_suffix(".bed.wav")
+        cmd = ["ffmpeg", "-y", "-i", str(bed_path), "-ac", "1", "-ar", str(sr), "-t", f"{duration:.3f}", str(tmp_bed)]
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode == 0 and tmp_bed.exists():
+            with wave.open(str(tmp_bed), "rb") as wf:
+                n = wf.getnframes()
+                pcm = np.frombuffer(wf.readframes(n), dtype=np.int16).astype(np.float32) / 32767.0
+            if pcm.shape[0] < total:
+                pcm = np.pad(pcm, (0, total - pcm.shape[0]))
+            mix[:total] += pcm[:total] * 0.12
+            used_bed = str(bed_path)
+            try:
+                tmp_bed.unlink()
+            except Exception:
+                pass
+
+    # normalize if clipping
+    peak = float(np.max(np.abs(mix))) if mix.size else 0.0
+    if peak > 1.0:
+        mix = mix / peak * 0.98
+    _write_wav(out_wav, mix, sr=sr)
+    return {
+        "audio_path": str(out_wav),
+        "narration_audio": used_narration,
+        "bed_audio": used_bed,
+        "sfx_events": sfx_events,
+        "duration_s": duration,
+    }
+
+
+def _split_narration(text: str, max_chars: int = 72) -> list[str]:
+    text = " ".join((text or "").strip().split())
+    if not text:
+        return []
+    words = text.split(" ")
+    chunks: list[str] = []
+    cur = ""
+    for w in words:
+        candidate = (cur + " " + w).strip()
+        if len(candidate) <= max_chars:
+            cur = candidate
+        else:
+            if cur:
+                chunks.append(cur)
+            if len(w) > max_chars:
+                for i in range(0, len(w), max_chars):
+                    chunks.append(w[i:i + max_chars])
+                cur = ""
+            else:
+                cur = w
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _fmt_srt_time(seconds: float) -> str:
+    ms_total = max(0, int(round(seconds * 1000)))
+    h = ms_total // 3600000
+    m = (ms_total % 3600000) // 60000
+    s = (ms_total % 60000) // 1000
+    ms = ms_total % 1000
+    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
+
+
+def _write_srt(scenes: list[Any], out_path: Path) -> dict[str, Any]:
+    entries = []
+    t0 = 0.0
+    idx = 1
+    for scene in scenes:
+        dur = max(0.1, float(scene.duration_s))
+        chunks = _split_narration(scene.narration or "")
+        if not chunks:
+            chunks = [f"[{scene.scene_id}]"]
+        chunk_dur = dur / len(chunks)
+        for i, chunk in enumerate(chunks):
+            start = t0 + i * chunk_dur
+            end = t0 + dur if i == len(chunks) - 1 else t0 + (i + 1) * chunk_dur
+            # avoid zero-length
+            if end <= start:
+                end = start + 0.2
+            entries.append({"index": idx, "start": start, "end": end, "text": chunk})
+            idx += 1
+        t0 += dur
+
+    lines = []
+    for e in entries:
+        lines.append(str(e["index"]))
+        lines.append(f"{_fmt_srt_time(e['start'])} --> {_fmt_srt_time(e['end'])}")
+        lines.append(e["text"])
+        lines.append("")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text("\n".join(lines), encoding="utf-8")
+    return {"srt_path": str(out_path), "entry_count": len(entries), "total_duration_s": round(t0, 3)}
+
+
+# -------------------------
+# Rendering
+# -------------------------
+
 def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height: int, pal: Palette) -> Canvas:
     t = frame_idx / max(1, fps)
     duration = max(1e-6, float(scene.duration_s))
@@ -174,7 +451,6 @@ def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height:
     bg_name = scene.background or scene.environment or "office"
     bg_draw = _pick_background(bg_name)
 
-    # Background parallax layer
     canvas.save()
     apply_camera(canvas, Camera(x=cam.x * 0.25, y=cam.y * 0.25, zoom=1.0))
     try:
@@ -183,7 +459,6 @@ def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height:
         bg_draw(canvas, t=t, palette=pal)
     canvas.restore()
 
-    # Character/world layer
     canvas.save()
     apply_camera(canvas, cam)
     if (scene.background or scene.environment or "").lower() == "office" or bg_draw is draw_office:
@@ -201,7 +476,6 @@ def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height:
         character.draw(canvas, x=x, y=y, pose=pose, expression=expr, facing=facing)
     canvas.restore()
 
-    # Screen-space overlay objects with fade
     overlay_alpha = fade_alpha(t, fade_in=0.35, fade_out=0.35, duration=duration)
     overlay = Canvas(width, height, skia.Color4f(0, 0, 0, 0))
     _draw_objects(overlay, scene, t, progress, pal)
@@ -209,7 +483,6 @@ def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height:
     paint = skia.Paint(Alphaf=float(overlay_alpha))
     canvas.canvas.drawImage(overlay_img, 0, 0, skia.SamplingOptions(), paint)
 
-    # Narration subtitle (simple, deterministic)
     narration = (scene.narration or "").strip()
     if narration:
         max_chars = 72
@@ -235,7 +508,7 @@ def render_scene_segment(scene: Any, out_path: Path, width: int, height: int, fp
     cmd = _ffmpeg_segment_cmd(out_path, width, height, fps, crf, preset)
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     qa_samples: list[dict[str, Any]] = []
-    sample_every = max(1, fps // 2)  # ~2 samples/sec
+    sample_every = max(1, fps // 2)
     t0 = time.perf_counter()
     try:
         assert proc.stdin is not None
@@ -274,10 +547,19 @@ def render_scene_segment(scene: Any, out_path: Path, width: int, height: int, fp
     }
 
 
-def concatenate_segments(segment_paths: list[Path], out_path: Path, concat_list_path: Path) -> None:
+def _mux_audio(video_path: Path, audio_path: Path, out_path: Path) -> None:
+    cmd = [
+        "ffmpeg", "-y", "-i", str(video_path), "-i", str(audio_path),
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", str(out_path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg mux failed ({proc.returncode}):\n{proc.stderr[-2000:]}")
+
+
+def _concat_cut(segment_paths: list[Path], out_path: Path, concat_list_path: Path) -> None:
     lines = []
     for p in segment_paths:
-        # ffmpeg concat demuxer prefers forward slashes / escaped paths
         p_str = p.resolve().as_posix().replace("'", "'\\''")
         lines.append(f"file '{p_str}'")
     concat_list_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -285,9 +567,79 @@ def concatenate_segments(segment_paths: list[Path], out_path: Path, concat_list_
         "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list_path),
         "-c", "copy", str(out_path),
     ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     if proc.returncode != 0:
         raise RuntimeError(f"ffmpeg concat failed ({proc.returncode}):\n{proc.stderr[-2000:]}")
+
+
+def _concat_with_transitions(segment_paths: list[Path], scenes: list[Any], out_path: Path) -> None:
+    """Concatenate with xfade for fade transitions, cut otherwise."""
+    if not segment_paths:
+        raise ValueError("No segments to concatenate")
+    if len(segment_paths) == 1:
+        shutil.copyfile(segment_paths[0], out_path)
+        return
+
+    transitions = []
+    for i in range(len(segment_paths) - 1):
+        tr = _transition_to_next(scenes[i], default="cut")
+        dur = _transition_duration(scenes[i], default=0.5)
+        transitions.append((tr, dur))
+
+    if all(tr == "cut" for tr, _ in transitions):
+        concat_list = out_path.with_name(out_path.stem + "_concat_list.txt")
+        _concat_cut(segment_paths, out_path, concat_list)
+        return
+
+    # Build xfade filter graph
+    cmd = ["ffmpeg", "-y"]
+    for p in segment_paths:
+        cmd += ["-i", str(p)]
+    n = len(segment_paths)
+    # video chain
+    v_filters = []
+    a_filters = []
+    # ensure all inputs have audio; if not, generate silence - we mux audio into segments earlier, so they should.
+    # build labels
+    cur_v = "[0:v]"
+    cur_a = "[0:a]"
+    offset = 0.0
+    for i in range(n - 1):
+        tr, dur = transitions[i]
+        dur = max(0.1, min(2.0, dur)) if tr == "fade" else 0.0
+        next_v = f"[v{i+1}]"
+        next_a = f"[a{i+1}]"
+        seg_dur = float(scenes[i].duration_s)
+        # xfade offset is time in output timeline where transition starts
+        if tr == "fade":
+            off = max(0.0, offset + seg_dur - dur)
+            v_filters.append(f"{cur_v}[{i+1}:v]xfade=transition=fade:duration={dur:.3f}:offset={off:.3f}{next_v}")
+            a_filters.append(f"{cur_a}[{i+1}:a]acrossfade=d={dur:.3f}:c1=tri:c2=tri{next_a}")
+            offset = off
+        else:
+            # cut - use concat filter pairwise by making zero-duration impossible; instead use xfade with 0 duration not supported.
+            # fallback: chain through concat filter later. Easier: treat cut as very short fade? No. We'll use concat for all-cut.
+            # For mixed, implement with filter concat segments: easier to use xfade with duration=0.001? ffmpeg allows small; better use fade=0.02.
+            off = max(0.0, offset + seg_dur - 0.02)
+            v_filters.append(f"{cur_v}[{i+1}:v]xfade=transition=fade:duration=0.02:offset={off:.3f}{next_v}")
+            a_filters.append(f"{cur_a}[{i+1}:a]acrossfade=d=0.02:c1=tri:c2=tri{next_a}")
+            offset = off
+        cur_v, cur_a = next_v, next_a
+
+    filter_complex = ";".join(v_filters + a_filters)
+    cmd += [
+        "-filter_complex", filter_complex,
+        "-map", cur_v, "-map", cur_a,
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "veryfast",
+        "-c:a", "aac", "-b:a", "128k",
+        str(out_path),
+    ]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    if proc.returncode != 0:
+        # fallback to cut concat
+        concat_list = out_path.with_name(out_path.stem + "_concat_list.txt")
+        _concat_cut(segment_paths, out_path, concat_list)
+        return
 
 
 def _ffprobe_metrics(path: Path) -> dict[str, Any]:
@@ -304,11 +656,147 @@ def _ffprobe_metrics(path: Path) -> dict[str, Any]:
         return {"error": f"ffprobe parse failed: {e}", "raw": proc.stdout[-1000:]}
 
 
-def render_project(project_path: str | Path, output_dir: str | Path, report_path: str | Path | None = None) -> dict[str, Any]:
+# -------------------------
+# QA gates
+# -------------------------
+
+def _qa_video(path: Path, expected_duration: float, expected_w: int, expected_h: int) -> dict[str, Any]:
+    """QA gates: duration, resolution, black frames/simple contrast via OpenCV/PIL."""
+    import cv2
+    from PIL import Image
+
+    report: dict[str, Any] = {
+        "video_path": str(path),
+        "gates": {},
+        "warnings": [],
+        "passed": True,
+    }
+    probe = _ffprobe_metrics(path)
+    report["ffprobe"] = probe
+
+    # duration gate
+    fmt = probe.get("format", {}) if isinstance(probe, dict) else {}
+    try:
+        actual_dur = float(fmt.get("duration", 0.0))
+    except Exception:
+        actual_dur = 0.0
+    dur_tol = max(1.0, expected_duration * 0.05)
+    dur_ok = abs(actual_dur - expected_duration) <= dur_tol if actual_dur > 0 else False
+    report["gates"]["duration"] = {
+        "expected_s": round(expected_duration, 3),
+        "actual_s": round(actual_dur, 3),
+        "tolerance_s": round(dur_tol, 3),
+        "ok": bool(dur_ok),
+    }
+    if not dur_ok:
+        report["warnings"].append("duration_mismatch")
+        report["passed"] = False
+
+    # resolution gate
+    streams = probe.get("streams", []) if isinstance(probe, dict) else []
+    vstreams = [s for s in streams if isinstance(s, dict) and s.get("codec_type") == "video"]
+    w = int(vstreams[0].get("width", 0)) if vstreams else 0
+    h = int(vstreams[0].get("height", 0)) if vstreams else 0
+    res_ok = (w == expected_w and h == expected_h) if w and h else False
+    report["gates"]["resolution"] = {"expected": [expected_w, expected_h], "actual": [w, h], "ok": bool(res_ok)}
+    if not res_ok:
+        report["warnings"].append("resolution_mismatch")
+        report["passed"] = False
+
+    # black frames / contrast via OpenCV sampling
+    cap = cv2.VideoCapture(str(path))
+    frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+    black_frames = 0
+    low_contrast_frames = 0
+    sampled = 0
+    sample_every = max(1, int(round(fps))) if fps > 0 else 30
+    idx = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if idx % sample_every == 0:
+            sampled += 1
+            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+            mean = float(np.mean(gray))
+            std = float(np.std(gray))
+            if mean < 8.0 and std < 8.0:
+                black_frames += 1
+            if std < 10.0:
+                low_contrast_frames += 1
+        idx += 1
+    cap.release()
+
+    black_ratio = (black_frames / sampled) if sampled else 0.0
+    low_contrast_ratio = (low_contrast_frames / sampled) if sampled else 0.0
+    black_ok = black_ratio <= 0.2
+    contrast_ok = low_contrast_ratio <= 0.5
+    report["gates"]["black_frames"] = {
+        "sampled": sampled,
+        "black_frames": black_frames,
+        "black_ratio": round(black_ratio, 4),
+        "ok": bool(black_ok),
+    }
+    report["gates"]["contrast"] = {
+        "sampled": sampled,
+        "low_contrast_frames": low_contrast_frames,
+        "low_contrast_ratio": round(low_contrast_ratio, 4),
+        "ok": bool(contrast_ok),
+    }
+    if not black_ok:
+        report["warnings"].append("too_many_black_frames")
+        report["passed"] = False
+    if not contrast_ok:
+        report["warnings"].append("low_contrast_video")
+        report["passed"] = False
+
+    # simple PIL sanity check on first frame
+    cap2 = cv2.VideoCapture(str(path))
+    ok, frame = cap2.read()
+    cap2.release()
+    if ok:
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        img = Image.fromarray(rgb)
+        report["gates"]["first_frame_decode"] = {"ok": True, "size": [img.size[0], img.size[1]]}
+    else:
+        report["gates"]["first_frame_decode"] = {"ok": False}
+        report["warnings"].append("first_frame_decode_failed")
+        report["passed"] = False
+
+    report["frame_count_probe"] = frame_count
+    report["fps_probe"] = fps
+    return report
+
+
+# -------------------------
+# Main project render
+# -------------------------
+
+def render_project(
+    project_path: str | Path,
+    output_dir: str | Path,
+    report_path: str | Path | None = None,
+    *,
+    output_basename: str | None = None,
+) -> dict[str, Any]:
     project_path = Path(project_path).resolve()
+    project_base = project_path.parent
     out_dir = Path(output_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    report_path = Path(report_path).resolve() if report_path else (out_dir / "factory_demo_report.json")
+    if output_basename is None:
+        # infer from report_path or default
+        if report_path is not None:
+            rp = Path(report_path)
+            name = rp.stem
+            if name.endswith("_report"):
+                output_basename = name[:-7]
+            else:
+                output_basename = name
+        else:
+            output_basename = "factory_demo"
+    output_basename = "".join(c for c in output_basename if c.isalnum() or c in ("-", "_")) or "factory_demo"
+    report_path = Path(report_path).resolve() if report_path else (out_dir / f"{output_basename}_report.json")
 
     data = load_json(project_path)
     errors = validate_project(data)
@@ -332,19 +820,35 @@ def render_project(project_path: str | Path, output_dir: str | Path, report_path
     scene_reports: list[dict[str, Any]] = []
     total_t0 = time.perf_counter()
     for i, scene in enumerate(scenes):
+        silent_seg = out_dir / f"_segment_{i:02d}_{scene.scene_id}_silent.mp4"
         seg_path = out_dir / f"_segment_{i:02d}_{scene.scene_id}.mp4"
-        scene_report = render_scene_segment(scene, seg_path, width, height, fps, crf, preset, pal)
+        scene_report = render_scene_segment(scene, silent_seg, width, height, fps, crf, preset, pal)
+
+        # audio
+        audio_wav = out_dir / f"_segment_{i:02d}_{scene.scene_id}.wav"
+        audio_report = _build_scene_audio(scene, project, project_base, audio_wav)
+        _mux_audio(silent_seg, audio_wav, seg_path)
+        scene_report["audio"] = audio_report
+        scene_report["segment_path"] = str(seg_path)
+        scene_report["segment_bytes"] = seg_path.stat().st_size if seg_path.exists() else 0
+        scene_report["silent_segment_path"] = str(silent_seg)
         scene_reports.append(scene_report)
         segment_paths.append(seg_path)
 
-    final_path = out_dir / "factory_demo.mp4"
-    concat_list_path = out_dir / "_concat_list.txt"
-    concatenate_segments(segment_paths, final_path, concat_list_path)
+    # subtitles
+    srt_path = out_dir / f"{output_basename}.srt"
+    srt_report = _write_srt(scenes, srt_path)
+
+    final_path = out_dir / f"{output_basename}.mp4"
+    concat_list_path = out_dir / f"_{output_basename}_concat_list.txt"
+    _concat_with_transitions(segment_paths, scenes, final_path)
     total_elapsed = time.perf_counter() - total_t0
 
     probe = _ffprobe_metrics(final_path)
     total_duration = sum(float(s.duration_s) for s in scenes)
     total_frames = sum(int(r["frames"]) for r in scene_reports)
+
+    qa_report = _qa_video(final_path, total_duration, width, height)
 
     report = {
         "project_path": str(project_path),
@@ -352,6 +856,7 @@ def render_project(project_path: str | Path, output_dir: str | Path, report_path
         "title": project.title,
         "model_free": True,
         "output_video": str(final_path),
+        "output_srt": str(srt_path),
         "output_report": str(report_path),
         "render_settings": {"width": width, "height": height, "fps": fps, "crf": crf, "preset": preset},
         "scene_count": len(scenes),
@@ -360,10 +865,15 @@ def render_project(project_path: str | Path, output_dir: str | Path, report_path
         "total_render_seconds": round(total_elapsed, 3),
         "overall_fps_throughput": round(total_frames / total_elapsed, 3) if total_elapsed > 0 else None,
         "scene_reports": scene_reports,
+        "srt": srt_report,
         "ffprobe": probe,
+        "qa": qa_report,
         "artifacts": {
             "segments": [str(p) for p in segment_paths],
+            "silent_segments": [str(out_dir / f"_segment_{i:02d}_{s.scene_id}_silent.mp4") for i, s in enumerate(scenes)],
+            "audio_wavs": [str(out_dir / f"_segment_{i:02d}_{s.scene_id}.wav") for i, s in enumerate(scenes)],
             "concat_list": str(concat_list_path),
+            "srt": str(srt_path),
         },
     }
 
@@ -372,7 +882,7 @@ def render_project(project_path: str | Path, output_dir: str | Path, report_path
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Render a documentary_factory project to MP4 + QA report.")
+    parser = argparse.ArgumentParser(description="Render a documentary_factory project to MP4 + SRT + QA report.")
     parser.add_argument("--project", required=True, help="Path to project JSON")
     parser.add_argument("--output-dir", required=True, help="Output directory")
     parser.add_argument("--report", default=None, help="Optional report JSON path")
@@ -382,10 +892,12 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps({
         "project_id": report["project_id"],
         "output_video": report["output_video"],
+        "output_srt": report.get("output_srt"),
         "output_report": report["output_report"],
         "scene_count": report["scene_count"],
         "total_duration_s": report["total_duration_s"],
         "total_render_seconds": report["total_render_seconds"],
+        "qa_passed": report.get("qa", {}).get("passed"),
     }, indent=2))
     return 0
 

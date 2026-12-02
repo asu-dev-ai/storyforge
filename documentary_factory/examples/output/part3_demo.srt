@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:02,000
+Welcome to the documentary factory. This demo renders scenes with
+
+2
+00:00:02,000 --> 00:00:04,000
+deterministic visuals.
+
+3
+00:00:04,000 --> 00:00:06,000
+Charts, captions, and audio cues are composed into a final video with
+
+4
+00:00:06,000 --> 00:00:08,000
+quality checks.

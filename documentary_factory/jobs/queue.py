@@ -26,6 +26,20 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _parse_iso(ts: str | None) -> datetime | None:
+    if not ts or not isinstance(ts, str):
+        return None
+    try:
+        if ts.endswith("Z"):
+            ts = ts[:-1] + "+00:00"
+        dt = datetime.fromisoformat(ts)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except Exception:
+        return None
+
+
 def _atomic_write_json(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -120,6 +134,8 @@ class JobManifest:
         d = asdict(self)
         d["payload"] = d.get("payload") or {}
         d["scenes"] = d.get("scenes") or []
+        if isinstance(d["scenes"], dict):
+            d["scenes"] = list(d["scenes"].values())
         return d
 
 
@@ -133,12 +149,12 @@ class JobStatus:
 class JobQueue:
     """File-based job manifest queue."""
 
-    def __init__(self, root: str | Path):
+    def __init__(self, root: str | Path = ".factory/jobs"):
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
 
     def _job_path(self, job_id: str) -> Path:
-        safe = "".join(c for c in job_id if c.isalnum() or c in ("-", "_"))
+        safe = "".join(c for c in str(job_id) if c.isalnum() or c in ("-", "_"))
         if not safe:
             raise JobQueueError("Invalid job_id")
         return self.root / f"{safe}.json"
@@ -181,8 +197,9 @@ class JobQueue:
         path = self._job_path(jid)
         if path.exists():
             raise JobQueueError(f"Job already exists: {jid}")
-        _atomic_write_json(path, manifest.to_dict())
-        return manifest.to_dict()
+        data = manifest.to_dict()
+        _atomic_write_json(path, data)
+        return data
 
     def get_job(self, job_id: str) -> dict[str, Any]:
         path = self._job_path(job_id)
@@ -208,6 +225,21 @@ class JobQueue:
         data = manifest.to_dict()
         _atomic_write_json(self._job_path(manifest.job_id), data)
         return data
+
+    def update_job(self, job_id: str, **changes: Any) -> dict[str, Any]:
+        job = self.get_job(job_id)
+        for k, v in changes.items():
+            if k == "status":
+                job["status"] = _normalize_status(v, JOB_STATUSES, "job")
+            elif k == "payload" and isinstance(v, dict):
+                payload = dict(job.get("payload") or {})
+                payload.update(v)
+                job["payload"] = payload
+            elif k in {"error", "job_type", "finished_at", "started_at"}:
+                job[k] = v
+            else:
+                job[k] = v
+        return self.save_job(job)
 
     def set_job_status(self, job_id: str, status: str, error: str | None = None) -> dict[str, Any]:
         job = self.get_job(job_id)
@@ -246,7 +278,6 @@ class JobQueue:
         scene["updated_at"] = utc_now_iso()
         scene["last_error"] = None
         job["scenes"][idx] = scene
-        # move job to running if pending
         if job.get("status") == JobStatus.PENDING:
             job["status"] = JobStatus.RUNNING
             job["started_at"] = job.get("started_at") or utc_now_iso()
@@ -265,18 +296,18 @@ class JobQueue:
             md = dict(existing.get("metadata") or {})
             md.update(metadata)
             changes["metadata"] = md
-        job = self.update_scene(job_id, scene_id, **changes)
-        return self._refresh_job_status(job["job_id"])
+        self.update_scene(job_id, scene_id, **changes)
+        return self._refresh_job_status(job_id)
 
     def mark_scene_failed(self, job_id: str, scene_id: str, error: str) -> dict[str, Any]:
-        job = self.update_scene(
+        self.update_scene(
             job_id,
             scene_id,
             status="failed",
             last_error=str(error),
             completed_at=utc_now_iso(),
         )
-        return self._refresh_job_status(job["job_id"])
+        return self._refresh_job_status(job_id)
 
     def can_retry_scene(self, job_id: str, scene_id: str) -> bool:
         job = self.get_job(job_id)
@@ -296,11 +327,79 @@ class JobQueue:
             )
         scene["status"] = "pending"
         scene["updated_at"] = utc_now_iso()
-        # attempts is incremented when marked running again
+        scene["last_error"] = None
         job["scenes"][idx] = scene
         job["status"] = JobStatus.RUNNING
         job["error"] = None
+        job.pop("finished_at", None)
         return self.save_job(job)
+
+    def retry_job(self, job_id: str) -> dict[str, Any]:
+        """Retry all failed scenes that are within retry budget."""
+        job = self.get_job(job_id)
+        changed = False
+        for i, s in enumerate(job.get("scenes", [])):
+            scene = SceneState.from_dict(s).to_dict()
+            if scene["status"] == "failed" and int(scene.get("attempts", 0)) <= int(scene.get("max_retries", 0)):
+                scene["status"] = "pending"
+                scene["last_error"] = None
+                scene["updated_at"] = utc_now_iso()
+                job["scenes"][i] = scene
+                changed = True
+        if not changed and job.get("status") == JobStatus.FAILED:
+            if not job.get("scenes"):
+                job["status"] = JobStatus.PENDING
+                job["error"] = None
+                job.pop("finished_at", None)
+                return self.save_job(job)
+            raise JobQueueError("No retryable failed scenes found")
+        job["status"] = JobStatus.RUNNING if any(s.get("status") in ("running", "completed") for s in job.get("scenes", [])) else JobStatus.PENDING
+        if any(s.get("status") == "pending" for s in job.get("scenes", [])) and job["status"] != JobStatus.PENDING:
+            job["status"] = JobStatus.RUNNING
+        job["error"] = None
+        job.pop("finished_at", None)
+        return self.save_job(job)
+
+    def recover_stale_jobs(self, stale_after_seconds: int = 3600) -> list[dict[str, Any]]:
+        """Mark stale running jobs/scenes as failed/retryable (crash recovery)."""
+        now = datetime.now(timezone.utc)
+        recovered: list[dict[str, Any]] = []
+        for job in self.list_jobs():
+            changed = False
+            job_status = job.get("status")
+            scenes = job.get("scenes", [])
+            for i, s in enumerate(scenes):
+                scene = SceneState.from_dict(s).to_dict()
+                if scene.get("status") != "running":
+                    continue
+                ts = _parse_iso(scene.get("updated_at") or scene.get("started_at") or job.get("updated_at"))
+                age = (now - ts).total_seconds() if ts else stale_after_seconds + 1
+                if age >= stale_after_seconds:
+                    scene["status"] = "failed"
+                    scene["last_error"] = f"stale_running: no update for {int(age)}s (crash recovery)"
+                    scene["completed_at"] = utc_now_iso()
+                    scene["updated_at"] = utc_now_iso()
+                    scenes[i] = scene
+                    changed = True
+            if changed:
+                job["scenes"] = scenes
+                job["updated_at"] = utc_now_iso()
+                self.save_job(job)
+                recovered.append(self._refresh_job_status(job["job_id"]))
+                continue
+
+            if job_status == "running":
+                ts = _parse_iso(job.get("updated_at") or job.get("started_at"))
+                age = (now - ts).total_seconds() if ts else stale_after_seconds + 1
+                any_running_scene = any(isinstance(s, dict) and s.get("status") == "running" for s in scenes)
+                if age >= stale_after_seconds and not any_running_scene:
+                    job["status"] = JobStatus.FAILED
+                    job["error"] = f"stale_running: job had no progress for {int(age)}s (crash recovery)"
+                    job["finished_at"] = utc_now_iso()
+                    job["updated_at"] = utc_now_iso()
+                    self.save_job(job)
+                    recovered.append(self.get_job(job["job_id"]))
+        return recovered
 
     def _refresh_job_status(self, job_id: str) -> dict[str, Any]:
         job = self.get_job(job_id)
@@ -308,7 +407,7 @@ class JobQueue:
         if not scenes:
             return job
         statuses = [s.status for s in scenes]
-        if any(s == "failed" and s_obj.attempts > s_obj.max_retries for s, s_obj in zip(statuses, scenes)):
+        if any(s.status == "failed" and s.attempts > s.max_retries for s in scenes):
             job["status"] = JobStatus.FAILED
             job["error"] = "One or more scenes failed after max retries"
             job["finished_at"] = utc_now_iso()
@@ -319,7 +418,6 @@ class JobQueue:
         elif any(s == "running" for s in statuses):
             job["status"] = JobStatus.RUNNING
         elif any(s == "failed" for s in statuses):
-            # failed but may still be retryable - keep job running/failed? use failed to signal attention
             job["status"] = JobStatus.FAILED
             job["error"] = "One or more scenes failed; retry may be possible"
             job["finished_at"] = utc_now_iso()

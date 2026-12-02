@@ -39,3 +39,30 @@ docs/documentary-factory/part2/benchmarks/manim_media/
 docs/documentary-factory/part2/benchmarks/manim_*.log
 docs/documentary-factory/part2/benchmarks/__pycache__/
 
+
+# Cloudflare secrets
+cf api.txt
+*cf*api*.txt
+.dev.vars
+.dev.vars.*
+cf-worker/.dev.vars
+cf-worker/.dev.vars.*
+cf-worker/.wrangler/
+cf-worker/dist/
+cf-worker/package-lock.json
+
+# Factory runtime
+.factory/
+documentary_factory/.factory/
+output/dashboard_jobs/
+output/dashboard_renders/
+
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+
+cf-worker/node_modules/
+

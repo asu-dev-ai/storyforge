@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Documentary Factory Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Documentary Factory Dashboard</h1>
+      <p class="sub">Part 3 · model-free · local job queue + render integration</p>
+    </div>
+    <div class="status-pill" id="health-pill">checking...</div>
+  </header>
+
+  <main class="layout">
+    <section class="panel">
+      <h2>Create / Submit Render Job</h2>
+      <div class="grid2">
+        <label>Idea / brief
+          <textarea id="idea" rows="3" placeholder="Describe the documentary idea..."></textarea>
+        </label>
+        <label>Title
+          <input id="title" type="text" placeholder="Project title" />
+        </label>
+      </div>
+
+      <div class="grid3">
+        <label>Category
+          <select id="category"></select>
+        </label>
+        <label>Template variant
+          <select id="variant"></select>
+        </label>
+        <label>Output dir (optional)
+          <input id="output-dir" type="text" placeholder="output/dashboard_renders/custom" />
+        </label>
+      </div>
+
+      <div class="template-info" id="template-info"></div>
+
+      <div class="row between">
+        <h3>Project / Scene JSON</h3>
+        <div class="row">
+          <button id="load-sample" class="btn secondary">Load Sample</button>
+          <button id="validate-json" class="btn secondary">Validate JSON</button>
+        </div>
+      </div>
+      <textarea id="project-json" class="json-editor" spellcheck="false"></textarea>
+      <div id="form-msg" class="msg"></div>
+      <div class="row">
+        <button id="submit-job" class="btn primary">Submit Render Job</button>
+        <button id="refresh-jobs" class="btn secondary">Refresh Jobs</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row between">
+        <h2>Jobs</h2>
+        <div class="small" id="jobs-meta"></div>
+      </div>
+      <div id="jobs" class="jobs"></div>
+    </section>
+  </main>
+
+  <template id="job-template">
+    <article class="job-card">
+      <div class="job-head">
+        <div>
+          <div class="job-title"></div>
+          <div class="job-id small"></div>
+        </div>
+        <div class="job-status"></div>
+      </div>
+      <div class="job-meta small"></div>
+      <div class="job-error"></div>
+      <details>
+        <summary>Artifacts / QA summary</summary>
+        <pre class="job-details"></pre>
+      </details>
+      <div class="row">
+        <button class="btn secondary btn-retry">Retry</button>
+        <button class="btn secondary btn-refresh">Refresh</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

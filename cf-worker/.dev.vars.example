@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local wrangler dev. Never commit .dev.vars.
+ENVIRONMENT=development
+CORS_ORIGIN=*
+# GITHUB_REPO=asu-dev-ai/storyforge
+# GITHUB_WORKFLOW=factory-render.yml
+
+# Secrets (prefer `wrangler secret put` for deployed environments)
+# GITHUB_TOKEN=ghp_xxx
+# GITHUB_WEBHOOK_SECRET=your-webhook-secret
+# API_AUTH_TOKEN=local-dev-token

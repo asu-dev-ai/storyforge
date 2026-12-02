@@ -1,0 +1,158 @@
+{
+  "project_id": "part3_demo_001",
+  "title": "Part 3 Factory Demo",
+  "description": "Model-free end-to-end demo with transitions, SFX, subtitles, and QA.",
+  "visual_style": {
+    "palette": "documentary",
+    "width": 1280,
+    "height": 720,
+    "fps": 30
+  },
+  "render_settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "crf": 18,
+    "preset": "veryfast"
+  },
+  "metadata": {
+    "model_free": true,
+    "demo": "part3"
+  },
+  "scenes": [
+    {
+      "scene_id": "scene_01_intro",
+      "duration_s": 4.0,
+      "narration": "Welcome to the documentary factory. This demo renders scenes with deterministic visuals.",
+      "environment": "office",
+      "background": "office",
+      "characters": [
+        {
+          "id": "host",
+          "role": "presenter",
+          "pose": "presenting",
+          "expression": "happy",
+          "x": 420,
+          "y": 430,
+          "facing": 1
+        },
+        {
+          "id": "guest",
+          "role": "listener",
+          "pose": "standing",
+          "expression": "neutral",
+          "x": 760,
+          "y": 435,
+          "facing": -1
+        }
+      ],
+      "camera": {
+        "start": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1.0
+        },
+        "end": {
+          "x": 40,
+          "y": -10,
+          "zoom": 1.03
+        }
+      },
+      "objects": [
+        {
+          "type": "label",
+          "text": "Part 3: Integration + QA",
+          "x": 70,
+          "y": 320
+        }
+      ],
+      "sfx_cues": [
+        {
+          "t": 0.2,
+          "type": "whoosh",
+          "duration_s": 0.4,
+          "volume": 0.16
+        }
+      ],
+      "transitions": {
+        "to_next": "fade",
+        "duration_s": 0.5
+      },
+      "asset_refs": {
+        "icons": [
+          "assets/icons/camera.png"
+        ],
+        "markers": [
+          "assets/markers/map_pin_red.png"
+        ]
+      }
+    },
+    {
+      "scene_id": "scene_02_metrics",
+      "duration_s": 4.0,
+      "narration": "Charts, captions, and audio cues are composed into a final video with quality checks.",
+      "environment": "infographic",
+      "background": "infographic",
+      "characters": [],
+      "camera": {
+        "start": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1.0
+        },
+        "end": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1.02
+        }
+      },
+      "objects": [
+        {
+          "type": "bar_chart",
+          "title": "Pipeline Stages",
+          "labels": [
+            "Script",
+            "Visuals",
+            "Audio",
+            "QA"
+          ],
+          "values": [
+            100,
+            90,
+            85,
+            95
+          ],
+          "x": 90,
+          "y": 110,
+          "w": 520,
+          "h": 320
+        },
+        {
+          "type": "label",
+          "text": "Deterministic, model-free output",
+          "x": 90,
+          "y": 470
+        }
+      ],
+      "sfx_cues": [
+        {
+          "t": 0.4,
+          "type": "pop",
+          "duration_s": 0.2,
+          "volume": 0.14
+        },
+        {
+          "t": 1.2,
+          "type": "beep",
+          "freq": 880,
+          "duration_s": 0.12,
+          "volume": 0.1
+        }
+      ],
+      "transitions": {
+        "to_next": "cut",
+        "duration_s": 0.0
+      }
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 """Reusable 2D character system.
 
-Characters are built from a lightweight skeletal/puppet rig. The rig is
-2D-only: joints rotate in screen space and limbs are drawn as rigid segments.
-It does not perform mesh deformation, inverse kinematics, or 3D skinning.
+Characters support two deterministic 2D render modes:
+- puppet (default): lightweight skeletal rig with rigid segment drawing.
+- mesh: 2D triangular mesh with linear blend skinning (LBS) driven by the
+  same joint/pose vocabulary. This is not 3D skeletal mesh deformation or a
+  production DCC rig.
 
 The public API remains compatible with the original demo:
 - CharacterSpec
@@ -329,17 +331,37 @@ class CharacterSpec:
     body_width: float = 1.0
     limb_length: float = 1.0
     name: str = ""
+    render_mode: Literal["puppet", "mesh"] = "puppet"
 
 
 class Character:
-    """A simple 2D skeletal/puppet rig with independently movable joints."""
+    """A 2D character with puppet or mesh-deformation rendering.
 
-    def __init__(self, spec: CharacterSpec | None = None):
+    `render_mode` defaults to "puppet" for backward compatibility. The "mesh"
+    mode uses a deterministic 2D triangular mesh with linear blend skinning
+    (LBS) driven by the same CharacterPose/CharacterExpression API.
+    """
+
+    def __init__(self, spec: CharacterSpec | None = None, render_mode: str | None = None):
         self.spec = spec or CharacterSpec()
+        if render_mode is not None:
+            self.spec.render_mode = render_mode  # type: ignore[assignment]
+        self._mesh_rig = None
 
     @property
     def name(self) -> str:
         return self.spec.name
+
+    @property
+    def render_mode(self) -> str:
+        return getattr(self.spec, "render_mode", "puppet")
+
+    def _get_mesh_rig(self):
+        if self._mesh_rig is None:
+            from .mesh_rig import CharacterMeshRig
+
+            self._mesh_rig = CharacterMeshRig.build(self.spec)
+        return self._mesh_rig
 
     def draw(
         self,
@@ -360,6 +382,18 @@ class Character:
         c.translate(x, y)
         c.scale(facing * s, s)
 
+        if self.render_mode == "mesh":
+            self._draw_mesh(c, pose, expression)
+        else:
+            self._draw_puppet(c, pose, expression)
+
+        c.restore()
+
+    def _draw_mesh(self, c: Canvas, pose: CharacterPose, expression: CharacterExpression) -> None:
+        rig = self._get_mesh_rig()
+        rig.draw(c, pose, expression, self.spec)
+
+    def _draw_puppet(self, c: Canvas, pose: CharacterPose, expression: CharacterExpression) -> None:
         j = pose.joints
         sit_drop = 26 * pose.sit_amount
         pelvis_rot = j.get("pelvis", Joint()).rotation
@@ -394,7 +428,6 @@ class Character:
 
         c.restore()  # spine/torso
         c.restore()  # pelvis
-        c.restore()  # character
 
     # --- parts ---
     def _draw_torso(self, c: Canvas, sit_drop: float) -> None:

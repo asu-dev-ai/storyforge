@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <pattern id="stripes" patternUnits="userSpaceOnUse" width="32" height="32" patternTransform="rotate(45)">
+      <rect width="32" height="32" fill="#f5efe6"/>
+      <rect width="16" height="32" fill="#e6d8c3"/>
+    </pattern>
+  </defs>
+  <rect width="256" height="256" fill="url(#stripes)"/>
+</svg>

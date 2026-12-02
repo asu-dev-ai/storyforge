@@ -1,0 +1,97 @@
+[
+  {
+    "id": "biography",
+    "name": "Biography",
+    "description": "Biographical documentaries about people, decisions, character, and impact.",
+    "variant_count": 2,
+    "variant_ids": ["bio_portrait", "bio_journey"],
+    "opening_style": {
+      "hook_types": ["defining_quote", "pivotal_moment", "contradiction"],
+      "duration_seconds": [8, 18],
+      "voice": "personal and compelling",
+      "visuals": "portrait, signature moment, or symbolic environment"
+    },
+    "pacing": {
+      "overall": "emotional_build_with_reflective_pauses",
+      "words_per_minute": [120, 145],
+      "cut_frequency": "medium",
+      "tension_curve": "personal_build_to_climax_then_reflection"
+    }
+  },
+  {
+    "id": "business_finance",
+    "name": "Business & Finance",
+    "description": "Business and finance documentaries about markets, companies, incentives, and economic forces.",
+    "variant_count": 2,
+    "variant_ids": ["biz_market_breakdown", "biz_corporate_story"],
+    "opening_style": {
+      "hook_types": ["money_on_the_line", "surprising_stat", "rise_or_fall_moment"],
+      "duration_seconds": [7, 15],
+      "voice": "sharp and authoritative",
+      "visuals": "chart spike, headline, or boardroom motif"
+    },
+    "pacing": {
+      "overall": "tight_and_evidence_led",
+      "words_per_minute": [130, 155],
+      "cut_frequency": "medium",
+      "tension_curve": "hook_then_analytical_build"
+    }
+  },
+  {
+    "id": "history",
+    "name": "History",
+    "description": "Historical documentaries focused on events, eras, causes, and consequences.",
+    "variant_count": 2,
+    "variant_ids": ["history_archive", "history_cinematic"],
+    "opening_style": {
+      "hook_types": ["provocative_question", "dramatic_moment", "myth_vs_reality"],
+      "duration_seconds": [8, 20],
+      "voice": "measured but gripping",
+      "visuals": "archival motif, map, or dramatic reenactment still"
+    },
+    "pacing": {
+      "overall": "deliberate_with_spikes",
+      "words_per_minute": [120, 150],
+      "cut_frequency": "medium",
+      "tension_curve": "slow_build_to_peak_then_reflective"
+    }
+  },
+  {
+    "id": "science",
+    "name": "Science",
+    "description": "Science documentaries that explain natural phenomena, discoveries, and evidence.",
+    "variant_count": 2,
+    "variant_ids": ["science_wonder", "science_lab"],
+    "opening_style": {
+      "hook_types": ["mind_bending_fact", "visual_wonder", "mystery_question"],
+      "duration_seconds": [6, 15],
+      "voice": "warm and inquisitive",
+      "visuals": "macro nature, space, or lab visualization"
+    },
+    "pacing": {
+      "overall": "measured_and_wonder_driven",
+      "words_per_minute": [125, 150],
+      "cut_frequency": "medium",
+      "tension_curve": "curiosity_build_to_reveal"
+    }
+  },
+  {
+    "id": "technology",
+    "name": "Technology",
+    "description": "Technology documentaries explaining systems, inventions, and digital change.",
+    "variant_count": 2,
+    "variant_ids": ["tech_explainer", "tech_future"],
+    "opening_style": {
+      "hook_types": ["surprising_capability", "big_question", "before_after_contrast"],
+      "duration_seconds": [6, 15],
+      "voice": "energetic and confident",
+      "visuals": "device close-up, UI animation, or abstract network"
+    },
+    "pacing": {
+      "overall": "brisk_and_structured",
+      "words_per_minute": [140, 165],
+      "cut_frequency": "medium_fast",
+      "tension_curve": "hook_fast_then_steady_explanation"
+    }
+  }
+]
