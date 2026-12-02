@@ -3,32 +3,47 @@
     {
       "id": "n1",
       "speaker": "NARRATOR",
-      "text": "On a quiet night, one small spark can change everything."
+      "text": "Thirty seconds can carry a whole idea from spark to screen."
     },
     {
       "id": "n2",
       "speaker": "NARRATOR",
-      "text": "A single idea moves from mind to paper."
+      "text": "It starts with one clear thought, simple and sharp."
     },
     {
       "id": "c1",
       "speaker": "__CARD__",
-      "text": "THE SPARK"
+      "text": "BUILD"
     },
     {
       "id": "n3",
       "speaker": "NARRATOR",
-      "text": "Lines become shapes. Shapes become motion."
+      "text": "Words become scenes. Scenes find rhythm."
     },
     {
       "id": "n4",
       "speaker": "NARRATOR",
-      "text": "With sound and light, a story comes alive."
+      "text": "Maps move, lights glow, and the story breathes."
     },
     {
       "id": "n5",
       "speaker": "NARRATOR",
-      "text": "Twenty seconds. One idea. Infinite reach."
+      "text": "Sound gives it pulse. Motion gives it life."
+    },
+    {
+      "id": "c2",
+      "speaker": "__CARD__",
+      "text": "RELEASE"
+    },
+    {
+      "id": "n6",
+      "speaker": "NARRATOR",
+      "text": "Every frame lands with purpose, every beat hits clean."
+    },
+    {
+      "id": "n7",
+      "speaker": "NARRATOR",
+      "text": "In thirty seconds, a small idea can feel unforgettable."
     }
   ]
 }

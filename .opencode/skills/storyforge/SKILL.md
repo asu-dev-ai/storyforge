@@ -310,6 +310,14 @@ Reference docs in `references/`:
 
 Style profile schema: `profiles/_schema.md`. Baked default: `profiles/paperbillions.json`.
 
+## CURRENT PIPELINE UPGRADES (storyforge repo)
+
+- **GitHub-first workflows**: `storyforge-render.yml` (render+QA), `remotion-render.yml` (data-driven motion template), `workflow-status.yml` (status/issue updates).
+- **Unified pipeline**: `scripts/render_pipeline.py` handles timeline, lint, bed, voice track, parallel shot render, mix/master, QC.
+- **QC**: `scripts/qc_video.py` writes `out/qc.json`; workflow uploads QC artifact.
+- **Provider scaffold**: `pipeline.config.json` defaults to local `storyforge`; external providers are optional stubs (no keys required).
+- **Remotion sync**: `python remotion/sync_data.py` regenerates `remotion/src/data.json` from shots/timeline.
+
 ## WHEN THE SKILL IS DONE
 
 After the final MP4 is delivered and the user says they're happy, offer:

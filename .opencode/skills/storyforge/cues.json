@@ -1,17 +1,23 @@
 {
-  "duration_s": 19.45,
+  "duration_s": 29.46,
   "bpm": 104,
   "key": "Am",
   "cuts_to_silence": [
     [
-      6.55,
-      8.2
+      7.32,
+      8.94
+    ],
+    [
+      21.56,
+      23.18
     ]
   ],
   "stings": [
-    15.25
+    24.86
   ],
-  "whips": [],
+  "whips": [
+    14.0
+  ],
   "pops": [],
   "thuds": [],
   "shots": [],
@@ -21,7 +27,7 @@
   "dings": [],
   "scribbles": [],
   "shutters": [
-    15.25
+    24.86
   ],
   "engines": []
 }
