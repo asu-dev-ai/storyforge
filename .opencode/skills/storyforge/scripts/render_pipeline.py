@@ -21,6 +21,9 @@ def ensure_dirs(cfg):
 def build_timeline():
     sh([sys.executable, 'scripts/time_fit.py', 'script.json', 'voices', 'timeline.json'], cwd=BASE)
 
+def align_shots():
+    sh([sys.executable, 'scripts/align_shots_to_timeline.py', 'shots.json', 'timeline.json'], cwd=BASE)
+
 def lint():
     sh([sys.executable, 'scripts/lint_shots.py', 'shots.json', '--timeline', 'timeline.json', '--voices-dir', 'voices', '--script', 'script.txt'], cwd=BASE)
 
@@ -92,6 +95,7 @@ def main():
     parallel=args.parallel if args.parallel is not None else int(cfg.get('render',{}).get('parallel_shots',1))
     provider=cfg.get('provider','storyforge')
     build_timeline()
+    align_shots()
     lint()
     build_bed()
     build_voice_track()
