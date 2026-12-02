@@ -22,3 +22,8 @@ node_modules/
 # OS/editor
 .DS_Store
 Thumbs.db
+
+out_gh/
+
+out_gh_v2/
+
