@@ -1,11 +1,11 @@
 {
-  "duration_s": 28.46,
+  "duration_s": 31.38,
   "shots": [
     {
       "id": 1,
       "line_id": "n1",
       "t0": 0.2,
-      "t1": 3.8,
+      "t1": 3.4,
       "scene": "street_night",
       "speaker": "NARRATOR",
       "character": null,
@@ -17,23 +17,9 @@
     },
     {
       "id": 2,
-      "line_id": "n2",
-      "t0": 3.92,
-      "t1": 7.32,
-      "scene": "office_wide",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "pan_right",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 3,
       "line_id": "c1",
-      "t0": 7.44,
-      "t1": 8.94,
+      "t0": 3.52,
+      "t1": 4.82,
       "scene": "black_chapter_card",
       "speaker": "CARD",
       "character": null,
@@ -44,16 +30,30 @@
       ],
       "captions": [
         {
-          "t": 7.64,
-          "text": "BUILD"
+          "t": 3.72,
+          "text": "IN THE DARK"
         }
+      ]
+    },
+    {
+      "id": 3,
+      "line_id": "n2",
+      "t0": 4.94,
+      "t1": 7.94,
+      "scene": "office_wide",
+      "speaker": "NARRATOR",
+      "character": null,
+      "camera": "pan_right",
+      "focus": [
+        960,
+        540
       ]
     },
     {
       "id": 4,
       "line_id": "n3",
-      "t0": 9.06,
-      "t1": 12.46,
+      "t0": 8.06,
+      "t1": 11.46,
       "scene": "map_dotted_route",
       "speaker": "NARRATOR",
       "character": null,
@@ -66,22 +66,8 @@
     {
       "id": 5,
       "line_id": "n4",
-      "t0": 12.58,
-      "t1": 16.08,
-      "scene": "hotel_suite_interior",
-      "speaker": "NARRATOR",
-      "character": null,
-      "camera": "push_in",
-      "focus": [
-        960,
-        540
-      ]
-    },
-    {
-      "id": 6,
-      "line_id": "n5",
-      "t0": 16.2,
-      "t1": 19.6,
+      "t0": 11.58,
+      "t1": 15.08,
       "scene": "top_down_table",
       "speaker": "NARRATOR",
       "character": null,
@@ -92,10 +78,10 @@
       ]
     },
     {
-      "id": 7,
+      "id": 6,
       "line_id": "c2",
-      "t0": 19.72,
-      "t1": 21.22,
+      "t0": 15.2,
+      "t1": 16.5,
       "scene": "black_chapter_card",
       "speaker": "CARD",
       "character": null,
@@ -106,17 +92,31 @@
       ],
       "captions": [
         {
-          "t": 19.92,
-          "text": "RELEASE"
+          "t": 15.4,
+          "text": "THE MOVE"
         }
+      ]
+    },
+    {
+      "id": 7,
+      "line_id": "n5",
+      "t0": 16.62,
+      "t1": 20.02,
+      "scene": "hotel_suite_interior",
+      "speaker": "NARRATOR",
+      "character": null,
+      "camera": "push_in",
+      "focus": [
+        960,
+        540
       ]
     },
     {
       "id": 8,
       "line_id": "n6",
-      "t0": 21.34,
-      "t1": 24.54,
-      "scene": "office_wide",
+      "t0": 20.14,
+      "t1": 23.74,
+      "scene": "map_dotted_route",
       "speaker": "NARRATOR",
       "character": null,
       "camera": "pan_left",
@@ -128,8 +128,22 @@
     {
       "id": 9,
       "line_id": "n7",
-      "t0": 24.66,
-      "t1": 28.46,
+      "t0": 23.86,
+      "t1": 27.26,
+      "scene": "street_night",
+      "speaker": "NARRATOR",
+      "character": null,
+      "camera": "zoom_punch",
+      "focus": [
+        960,
+        540
+      ]
+    },
+    {
+      "id": 10,
+      "line_id": "n8",
+      "t0": 27.38,
+      "t1": 31.38,
       "scene": "polaroid_ending",
       "speaker": "NARRATOR",
       "character": null,

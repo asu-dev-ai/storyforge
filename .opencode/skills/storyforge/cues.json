@@ -1,33 +1,28 @@
 {
-  "duration_s": 29.46,
-  "bpm": 104,
-  "key": "Am",
-  "cuts_to_silence": [
-    [
-      7.32,
-      8.94
-    ],
-    [
-      21.56,
-      23.18
-    ]
-  ],
+  "duration_s": 32.38,
+  "bpm": 108,
+  "key": "Dm",
+  "cuts_to_silence": [],
   "stings": [
-    24.86
+    27.68
   ],
   "whips": [
-    14.0
+    6.8,
+    14.5
   ],
   "pops": [],
   "thuds": [],
   "shots": [],
   "ticks": [],
-  "paper": [],
+  "paper": [
+    7.2,
+    8.0
+  ],
   "steps": [],
   "dings": [],
   "scribbles": [],
   "shutters": [
-    24.86
+    27.68
   ],
   "engines": []
 }

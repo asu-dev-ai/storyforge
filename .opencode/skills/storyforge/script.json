@@ -3,47 +3,52 @@
     {
       "id": "n1",
       "speaker": "NARRATOR",
-      "text": "Thirty seconds can carry a whole idea from spark to screen."
-    },
-    {
-      "id": "n2",
-      "speaker": "NARRATOR",
-      "text": "It starts with one clear thought, simple and sharp."
+      "text": "A single message arrived after midnight."
     },
     {
       "id": "c1",
       "speaker": "__CARD__",
-      "text": "BUILD"
+      "text": "IN THE DARK"
+    },
+    {
+      "id": "n2",
+      "speaker": "NARRATOR",
+      "text": "No return address. No name. Just coordinates."
     },
     {
       "id": "n3",
       "speaker": "NARRATOR",
-      "text": "Words become scenes. Scenes find rhythm."
+      "text": "By morning, three cities were already connected."
     },
     {
       "id": "n4",
       "speaker": "NARRATOR",
-      "text": "Maps move, lights glow, and the story breathes."
-    },
-    {
-      "id": "n5",
-      "speaker": "NARRATOR",
-      "text": "Sound gives it pulse. Motion gives it life."
+      "text": "A plan written on paper, folded, and passed hand to hand."
     },
     {
       "id": "c2",
       "speaker": "__CARD__",
-      "text": "RELEASE"
+      "text": "THE MOVE"
+    },
+    {
+      "id": "n5",
+      "speaker": "NARRATOR",
+      "text": "Every step had a cost. Every silence had meaning."
     },
     {
       "id": "n6",
       "speaker": "NARRATOR",
-      "text": "Every frame lands with purpose, every beat hits clean."
+      "text": "The route looked simple until the sea showed its weight."
     },
     {
       "id": "n7",
       "speaker": "NARRATOR",
-      "text": "In thirty seconds, a small idea can feel unforgettable."
+      "text": "One decision changed who would tell this story."
+    },
+    {
+      "id": "n8",
+      "speaker": "NARRATOR",
+      "text": "And in the end, only the map remembered."
     }
   ]
 }

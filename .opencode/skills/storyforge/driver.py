@@ -101,6 +101,37 @@ def make_draw(shot):
                 fi=int((t-shot['t0'])*30)
                 if 0<=fi<len(mouth_track): mouth=mouth_track[fi]
             render_puppet(canvas, CAST[who], 960, 980, scale=1.0, mouth=mouth, eyes='dot', arm_left='down', arm_right='down')
+
+        # Narration/subtitle overlay for non-card shots
+        if scene != 'black_chapter_card':
+            txt = (line.get('text','') if line else '').strip()
+            if txt:
+                import skia
+                pad_x, pad_y = 36, 22
+                try:
+                    tf = skia.Typeface('Arial', skia.FontStyle.Bold())
+                except Exception:
+                    tf = skia.Typeface('Arial')
+                font = skia.Font(tf, 44)
+                words=txt.split(); lines=[]; cur=""
+                max_w=1500
+                for w in words:
+                    test=(cur+" "+w).strip()
+                    if font.measureText(test)<=max_w or not cur:
+                        cur=test
+                    else:
+                        lines.append(cur); cur=w
+                if cur: lines.append(cur)
+                line_h=58
+                box_h = pad_y*2 + line_h*len(lines)
+                y0 = 1080 - 90 - box_h
+                rect=skia.Rect.MakeXYWH(120, y0, 1680, box_h)
+                bg=skia.Paint(AntiAlias=True, Color=skia.Color(0,0,0,100))
+                canvas.drawRRect(skia.RRect.MakeRectXY(rect,18,18), bg)
+                tp=skia.Paint(AntiAlias=True, Color=skia.Color(255,246,220))
+                for i,ln in enumerate(lines):
+                    tw=font.measureText(ln)
+                    canvas.drawString(ln, 960-tw/2, y0+pad_y+44+i*line_h, font, tp)
         canvas.restore()
     return draw
 
