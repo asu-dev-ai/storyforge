@@ -1,9 +1,19 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import templates from "./data/templates.json";
-import { dispatchGitHubWorkflow, extractJobIdFromWebhook, mapWorkflowStatus, verifyGitHubSignature } from "./github";
+import { generateJSON, getProviderStatus, normalizeProviderName } from "./ai";
+import {
+  commitGitHubFile,
+  dispatchGitHubWorkflow,
+  extractJobIdFromWebhook,
+  getGitHubRepoStatus,
+  mapWorkflowStatus,
+  verifyGitHubSignature,
+} from "./github";
+import { buildFullPlanPrompt, buildSceneAssetPrompt, type PlanInput } from "./prompt-engine";
+import { getPlanStore } from "./plan-store";
 import { getStore, storageWarning } from "./store";
-import type { Env, JobRecord, JobStatus } from "./types";
+import type { ContentPlan, Env, JobRecord, JobStatus, ScenePlan, SeoPackage } from "./types";
 
 type AppEnv = { Bindings: Env };
 
@@ -43,6 +53,156 @@ function canRetry(job: JobRecord): boolean {
   return job.status === "failed" || job.status === "cancelled" || job.status === "completed";
 }
 
+function asString(v: unknown, fallback = ""): string {
+  return typeof v === "string" && v.trim() ? v.trim() : fallback;
+}
+function asStringArray(v: unknown, fallback: string[] = []): string[] {
+  if (!Array.isArray(v)) return fallback;
+  const items = v.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean);
+  return items.length ? items : fallback;
+}
+function asNumber(v: unknown, fallback: number): number {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+function normalizePlanInput(body: any): PlanInput & { provider?: string; model?: string } {
+  return {
+    idea: asString(body?.idea),
+    audience: asString(body?.audience),
+    duration: asString(body?.duration),
+    platform: asString(body?.platform),
+    tone: asString(body?.tone),
+    language: asString(body?.language),
+    goal: asString(body?.goal),
+    brand: asString(body?.brand),
+    callToAction: asString(body?.callToAction || body?.call_to_action),
+    extraInstructions: asString(body?.extraInstructions || body?.extra_instructions),
+    provider: asString(body?.provider),
+    model: asString(body?.model),
+  };
+}
+
+function coerceScenes(raw: unknown, durationHint: string): ScenePlan[] {
+  const arr = Array.isArray(raw) ? raw : [];
+  const scenes = arr.map((item, i) => {
+    const s = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
+    const index = Math.max(1, Math.floor(asNumber(s.index, i + 1)));
+    const id = asString(s.id, `scene_${String(index).padStart(2, "0")}`);
+    return {
+      id,
+      index,
+      title: asString(s.title, `Scene ${index}`),
+      duration_seconds: asNumber(s.duration_seconds ?? s.durationSeconds ?? s.duration, 8),
+      narration: asString(s.narration, ""),
+      visual_prompt: asString(s.visual_prompt ?? s.visualPrompt, ""),
+      image_prompt: asString(s.image_prompt ?? s.imagePrompt, asString(s.visual_prompt ?? s.visualPrompt, "")),
+      motion_camera: asString(s.motion_camera ?? s.motionCamera ?? s.camera, "slow push-in"),
+      sfx_music_cue: asString(s.sfx_music_cue ?? s.sfxMusicCue ?? s.music_cue, "subtle ambient bed"),
+      on_screen_text: asString(s.on_screen_text ?? s.onScreenText, ""),
+      voiceover_notes: asString(s.voiceover_notes ?? s.voiceoverNotes, "") || undefined,
+    } satisfies ScenePlan;
+  });
+  if (scenes.length) return scenes;
+  return [{
+    id: "scene_01", index: 1, title: "Opening Hook", duration_seconds: 8,
+    narration: "Introduce the core idea with a strong hook.", visual_prompt: "Cinematic opening visual related to the idea.",
+    image_prompt: "Cinematic opening visual related to the idea, high detail, 16:9", motion_camera: "slow push-in",
+    sfx_music_cue: "light tension build", on_screen_text: "Hook", voiceover_notes: "Energetic delivery"
+  }];
+}
+
+function coerceSeo(raw: unknown, input: PlanInput, scenes: ScenePlan[]): SeoPackage {
+  const s = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const chaptersRaw = Array.isArray(s.chapters) ? s.chapters : [];
+  const chapters = chaptersRaw.map((c, i) => {
+    const ch = c && typeof c === "object" ? (c as Record<string, unknown>) : {};
+    const mm = Math.floor((scenes[i]?.duration_seconds ?? 0) / 60);
+    const ss = Math.floor((scenes[i]?.duration_seconds ?? 0) % 60);
+    // simple cumulative time fallback
+    let total = 0;
+    for (let j = 0; j < i; j++) total += scenes[j]?.duration_seconds || 0;
+    const tmm = Math.floor(total / 60);
+    const tss = Math.floor(total % 60);
+    return {
+      time: asString(ch.time, `${String(tmm).padStart(2, "0")}:${String(tss).padStart(2, "0")}`),
+      title: asString(ch.title, scenes[i]?.title || `Chapter ${i + 1}`),
+    };
+  });
+  const fallbackChapters = scenes.length ? scenes.map((sc, i) => {
+    let total = 0; for (let j = 0; j < i; j++) total += scenes[j].duration_seconds;
+    const mm = Math.floor(total / 60); const ss = Math.floor(total % 60);
+    return { time: `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`, title: sc.title };
+  }) : [{ time: "00:00", title: "Intro" }];
+  return {
+    title: asString(s.title, asString(input.idea).slice(0, 80) || "Video Title"),
+    description: asString(s.description, asString(input.idea)),
+    tags: asStringArray(s.tags, []),
+    hashtags: asStringArray(s.hashtags, []),
+    chapters: chapters.length ? chapters : fallbackChapters,
+  };
+}
+
+function coercePlan(raw: unknown, input: PlanInput): ContentPlan["plan"] {
+  const p = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const scenes = coerceScenes(p.scenes, input.duration || "");
+  const seo = coerceSeo(p.seo, input, scenes);
+  const titleOptions = asStringArray(p.title_options ?? p.titleOptions, [seo.title].filter(Boolean));
+  return {
+    idea_summary: asString(p.idea_summary ?? p.ideaSummary, input.idea),
+    angle: asString(p.angle, ""),
+    target_audience: asString(p.target_audience ?? p.targetAudience, input.audience || "general audience"),
+    hook: asString(p.hook, ""),
+    title_options: titleOptions.length ? titleOptions : [seo.title],
+    thumbnail_prompt: asString(p.thumbnail_prompt ?? p.thumbnailPrompt, ""),
+    script: asString(p.script, ""),
+    scenes,
+    seo,
+    voiceover_script: asString(p.voiceover_script ?? p.voiceoverScript, asString(p.script, "")),
+    music_sfx_notes: asString(p.music_sfx_notes ?? p.musicSfxNotes, ""),
+    captions: asStringArray(p.captions, []),
+    generation_meta: p.generation_meta && typeof p.generation_meta === "object" ? p.generation_meta as Record<string, unknown> : { provider_agnostic: true },
+  };
+}
+
+function buildSceneAssetRequests(plan: ContentPlan, sceneIds?: string[]) {
+  const scenes = (plan.plan.scenes || []).filter((s) => !sceneIds?.length || sceneIds.includes(s.id) || sceneIds.includes(String(s.index)));
+  return scenes.map((scene) => {
+    const imageConfigured = Boolean(false); // external media generation not wired by default
+    const audioConfigured = Boolean(false);
+    return {
+      scene_id: scene.id,
+      index: scene.index,
+      title: scene.title,
+      duration_seconds: scene.duration_seconds,
+      image_request: {
+        prompt: scene.image_prompt || scene.visual_prompt,
+        negative_prompt: "blurry, watermark, low quality, distorted text, extra limbs",
+        aspect_ratio: plan.input.platform?.toLowerCase().includes("short") ? "9:16" : "16:9",
+        style_notes: "cinematic, high clarity, suitable for video storyboard/frame generation",
+        status: imageConfigured ? "ready_for_external_provider" : "prompt_only",
+      },
+      audio_request: {
+        voiceover_text: scene.narration,
+        voice_style: "clear, natural, platform-appropriate",
+        music_cue: scene.sfx_music_cue,
+        sfx_cue: scene.sfx_music_cue,
+        status: audioConfigured ? "ready_for_external_provider" : "prompt_only",
+      },
+      video_request: {
+        motion_prompt: scene.motion_camera,
+        duration_seconds: scene.duration_seconds,
+        camera: scene.motion_camera,
+      },
+      provider_todos: [
+        ...(imageConfigured ? [] : ["Configure IMAGE_API_KEY/IMAGE_API_BASE_URL or connect an external image provider to generate scene images."]),
+        ...(audioConfigured ? [] : ["Configure AUDIO_API_KEY/AUDIO_API_BASE_URL or connect an external TTS/music provider to generate narration/SFX."]),
+        "Use a GitHub Actions/self-hosted ffmpeg pipeline or external render API to assemble final video; Workers cannot render heavy video.",
+      ],
+    };
+  });
+}
+
 app.get("/", (c) => {
   return c.json({
     name: "storyforge-control-plane",
@@ -53,21 +213,23 @@ app.get("/", (c) => {
 
 app.get("/api/health", (c) => {
   const { mode } = getStore(c.env);
+  const { mode: planMode } = getPlanStore(c.env);
   return c.json({
     ok: true,
     service: "storyforge-control-plane",
     environment: c.env.ENVIRONMENT || "development",
     storage: mode,
+    plan_storage: planMode,
     warning: storageWarning(mode),
-    github: {
-      repo: c.env.GITHUB_REPO || null,
-      workflow: c.env.GITHUB_WORKFLOW || null,
-      token_configured: Boolean(c.env.GITHUB_TOKEN),
-      webhook_secret_configured: Boolean(c.env.GITHUB_WEBHOOK_SECRET),
+    github: getGitHubRepoStatus(c.env),
+    ai: {
+      default_provider: normalizeProviderName(c.env.AI_PROVIDER, c.env),
+      providers: getProviderStatus(c.env),
     },
     notes: [
       "Heavy rendering (Skia/ffmpeg/Manim) does NOT run on Cloudflare Workers. This Worker is a control plane/API/job metadata service.",
-      "Use GitHub Actions/self-hosted runners or external render workers for actual rendering.",
+      "Use GitHub Actions/self-hosted runners or external render APIs for actual rendering.",
+      "AI generation requires provider secrets/bindings (OpenRouter/NVIDIA/Workers AI/OpenAI-compatible).",
     ],
     timestamp: new Date().toISOString(),
   });
@@ -271,6 +433,211 @@ app.post("/api/github/webhook", async (c) => {
   };
   const saved = await store.save(job);
   return c.json({ ok: true, event, job: sanitizeJob(saved) });
+});
+
+app.post("/api/jobs/:id/render-dispatch", async (c) => {
+  const auth = requireAuth(c);
+  if (auth) return auth;
+  const { store } = getStore(c.env);
+  const job = await store.get(c.req.param("id"));
+  if (!job) return jsonError(c, 404, "Job not found");
+  let body: any = {};
+  try { body = await c.req.json(); } catch { body = {}; }
+  const dispatch = await dispatchGitHubWorkflow(c.env, job, {
+    repo: typeof body.repo === "string" ? body.repo : undefined,
+    workflow: typeof body.workflow === "string" ? body.workflow : undefined,
+    ref: typeof body.ref === "string" ? body.ref : undefined,
+  });
+  job.github = {
+    ...(job.github || {}),
+    repo: typeof body.repo === "string" ? body.repo : job.github?.repo || c.env.GITHUB_REPO,
+    workflow: typeof body.workflow === "string" ? body.workflow : job.github?.workflow || c.env.GITHUB_WORKFLOW,
+    ref: typeof body.ref === "string" ? body.ref : job.github?.ref || "master",
+    dispatch_response: dispatch.body,
+  };
+  job.status = dispatch.ok ? "queued" : job.status;
+  job.error = dispatch.ok ? null : job.error;
+  job.metadata = { ...(job.metadata || {}), last_render_dispatch_status: dispatch.status, last_render_dispatch_ok: dispatch.ok, render_dispatch: true };
+  const saved = await store.save(job);
+  return c.json({ ok: dispatch.ok, dispatch_status: dispatch.status, dispatch: dispatch.body, job: sanitizeJob(saved) }, dispatch.ok ? 200 : 502);
+});
+
+app.post("/api/generate/plan", async (c) => {
+  const auth = requireAuth(c);
+  if (auth) return auth;
+  let body: any = {};
+  try { body = await c.req.json(); } catch { return jsonError(c, 400, "Invalid JSON body"); }
+  const input = normalizePlanInput(body);
+  if (!input.idea) return jsonError(c, 400, "Missing required field: idea");
+
+  const { store: planStore, mode: planMode } = getPlanStore(c.env);
+  const providerName = normalizeProviderName(input.provider, c.env);
+  const status = getProviderStatus(c.env).find((p) => p.provider === providerName);
+  if (!status?.configured) {
+    return jsonError(c, 400, `AI provider '${providerName}' is not configured`, {
+      provider: providerName,
+      required: status?.details,
+      providers: getProviderStatus(c.env),
+      hint: "Configure provider secrets/bindings (OPENROUTER_API_KEY, NVIDIA_API_KEY, AI binding, or AI_API_KEY+AI_BASE_URL) and retry.",
+    });
+  }
+
+  const draft = await planStore.create({
+    status: "draft",
+    input: {
+      idea: input.idea,
+      audience: input.audience,
+      duration: input.duration,
+      platform: input.platform,
+      tone: input.tone,
+      language: input.language,
+      goal: input.goal,
+      brand: input.brand,
+      callToAction: input.callToAction,
+      extraInstructions: input.extraInstructions,
+      provider: providerName,
+      model: input.model,
+    },
+    plan: {},
+    provider: { name: providerName, model: input.model },
+    metadata: { storage: planMode },
+  });
+
+  try {
+    const messages = buildFullPlanPrompt(input);
+    const { data, ai } = await generateJSON<Record<string, unknown>>(c.env, messages, {
+      provider: providerName,
+      model: input.model,
+      temperature: 0.7,
+      maxTokens: 5000,
+    });
+    const coerced = coercePlan(data, input);
+    coerced.generation_meta = {
+      ...(coerced.generation_meta || {}),
+      provider_agnostic: true,
+      generated_at: new Date().toISOString(),
+      provider: ai.provider,
+      model: ai.model,
+    };
+    draft.status = "generated";
+    draft.plan = coerced;
+    draft.provider = { name: ai.provider, model: ai.model, base_url: ai.baseUrl };
+    draft.error = null;
+    draft.metadata = { ...(draft.metadata || {}), ai_provider: ai.provider, ai_model: ai.model };
+    const saved = await planStore.save(draft);
+    return c.json({ plan: saved, ok: true }, 201);
+  } catch (err) {
+    draft.status = "failed";
+    draft.error = err instanceof Error ? err.message : String(err);
+    await planStore.save(draft);
+    return jsonError(c, 502, "Plan generation failed", { plan: draft });
+  }
+});
+
+app.post("/api/generate/scene-assets", async (c) => {
+  const auth = requireAuth(c);
+  if (auth) return auth;
+  let body: any = {};
+  try { body = await c.req.json(); } catch { return jsonError(c, 400, "Invalid JSON body"); }
+  const planId = asString(body?.plan_id || body?.planId);
+  const sceneIds = Array.isArray(body?.scene_ids || body?.sceneIds) ? (body.scene_ids || body.sceneIds).map((x: any) => String(x)) : [];
+  const { store: planStore } = getPlanStore(c.env);
+
+  let plan: ContentPlan | null = null;
+  if (planId) {
+    plan = await planStore.get(planId);
+    if (!plan) return jsonError(c, 404, "Plan not found");
+  } else if (Array.isArray(body?.scenes)) {
+    const input = normalizePlanInput(body?.input || {});
+    plan = {
+      id: "inline_plan",
+      status: "draft",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      input: { ...input, idea: input.idea || "inline scene assets" },
+      plan: { scenes: coerceScenes(body.scenes, input.duration || "") },
+    };
+  } else {
+    return jsonError(c, 400, "Provide plan_id or scenes[]");
+  }
+
+  const imageConfigured = Boolean(c.env.IMAGE_API_KEY || c.env.IMAGE_API_BASE_URL);
+  const audioConfigured = Boolean(c.env.AUDIO_API_KEY || c.env.AUDIO_API_BASE_URL);
+  const requests = buildSceneAssetRequests(plan, sceneIds).map((r) => ({
+    ...r,
+    image_request: { ...r.image_request, status: imageConfigured ? "ready_for_external_provider" : "prompt_only" },
+    audio_request: { ...r.audio_request, status: audioConfigured ? "ready_for_external_provider" : "prompt_only" },
+    provider_todos: [
+      ...(imageConfigured ? [] : ["Configure IMAGE_API_KEY/IMAGE_API_BASE_URL or connect an external image provider to generate scene images."]),
+      ...(audioConfigured ? [] : ["Configure AUDIO_API_KEY/AUDIO_API_BASE_URL or connect an external TTS/music provider to generate narration/SFX."]),
+      "Heavy video assembly/rendering does not run on Cloudflare Workers. Use GitHub Actions/self-hosted ffmpeg or an external render API.",
+    ],
+  }));
+
+  return c.json({
+    ok: true,
+    plan_id: plan.id,
+    scene_count: requests.length,
+    media_providers: {
+      image: { configured: imageConfigured, mode: imageConfigured ? "external_provider_configured" : "prompts_only" },
+      audio: { configured: audioConfigured, mode: audioConfigured ? "external_provider_configured" : "prompts_only" },
+      video_render: { configured: false, mode: "dispatch_only", note: "Worker cannot render heavy video; dispatch to GitHub Actions/self-hosted/external API." },
+    },
+    requests,
+    note: "No fake media generation performed. If media API keys are missing, requests contain prompts and provider TODOs.",
+  });
+});
+
+app.get("/api/plans", async (c) => {
+  const { store } = getPlanStore(c.env);
+  const plans = await store.list();
+  return c.json({ items: plans, count: plans.length });
+});
+
+app.get("/api/plans/:id", async (c) => {
+  const { store } = getPlanStore(c.env);
+  const plan = await store.get(c.req.param("id"));
+  if (!plan) return jsonError(c, 404, "Plan not found");
+  return c.json({ plan });
+});
+
+app.post("/api/github/commit-plan", async (c) => {
+  const auth = requireAuth(c);
+  if (auth) return auth;
+  let body: any = {};
+  try { body = await c.req.json(); } catch { return jsonError(c, 400, "Invalid JSON body"); }
+  const planId = asString(body?.plan_id || body?.planId);
+  if (!planId) return jsonError(c, 400, "Missing required field: plan_id");
+  const { store } = getPlanStore(c.env);
+  const plan = await store.get(planId);
+  if (!plan) return jsonError(c, 404, "Plan not found");
+
+  const repo = asString(body?.repo, c.env.GITHUB_REPO || "");
+  const branch = asString(body?.branch || body?.ref, "master");
+  const path = asString(body?.path, `content/plans/${plan.id}.json`);
+  const message = asString(body?.message, `chore(content): add generated plan ${plan.id}`);
+  if (!repo) return jsonError(c, 400, "GITHUB_REPO is not configured and repo was not provided");
+
+  const content = JSON.stringify(plan, null, 2) + "\n";
+  const result = await commitGitHubFile(c.env, { repo, path, content, message, branch });
+  if (!result.ok) {
+    return c.json({ ok: false, error: "GitHub commit failed", github: result.body, status: result.status, plan }, (result.status >= 400 ? result.status : 502) as any);
+  }
+  const commitBody = result.body as any;
+  plan.status = "committed";
+  plan.github = {
+    ...(plan.github || {}),
+    repo,
+    path,
+    commit_sha: commitBody?.commit?.sha,
+    commit_url: commitBody?.commit?.html_url,
+  };
+  const saved = await store.save(plan);
+  return c.json({ ok: true, plan: saved, github: result.body });
+});
+
+app.get("/api/github/status", async (c) => {
+  return c.json({ ok: true, github: await getGitHubRepoStatus(c.env), timestamp: new Date().toISOString() });
 });
 
 app.notFound((c) => jsonError(c, 404, "Not found", { path: c.req.path }));

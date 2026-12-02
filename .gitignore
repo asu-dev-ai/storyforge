@@ -66,3 +66,8 @@ output/dashboard_renders/
 
 cf-worker/node_modules/
 
+
+# AI provider secrets
+openrouter api.txt
+*openrouter*api*.txt
+

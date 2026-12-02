@@ -5,6 +5,9 @@
     templates: $("templatesOut"),
     jobs: $("jobsOut"),
     create: $("createOut"),
+    generate: $("generateOut"),
+    plan: $("planOut"),
+    plans: $("plansOut"),
   };
 
   function getApiBase() {
@@ -93,6 +96,65 @@
     }
   }
 
+  function renderPlan(plan) {
+    if (!plan) { out.plan.innerHTML = '<div class="muted">No plan generated yet.</div>'; return; }
+    const p = plan.plan || {};
+    const seo = p.seo || {};
+    const scenes = Array.isArray(p.scenes) ? p.scenes : [];
+    const titleOptions = Array.isArray(p.title_options) ? p.title_options : [];
+    out.plan.innerHTML = `
+      <div class="small muted">Plan <code>${esc(plan.id)}</code> · status <span class="pill ${esc(plan.status || 'draft')}">${esc(plan.status || 'draft')}</span></div>
+      <p><strong>Hook:</strong> ${esc(p.hook || '')}</p>
+      <p><strong>Angle:</strong> ${esc(p.angle || '')}</p>
+      <p><strong>Title options:</strong> ${titleOptions.length ? '<ul>' + titleOptions.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : '<span class="muted">none</span>'}</p>
+      <p><strong>Thumbnail prompt:</strong> ${esc(p.thumbnail_prompt || '')}</p>
+      <p><strong>Scenes:</strong> ${scenes.length}</p>
+      ${scenes.length ? `<div class="list"><table><thead><tr><th>#</th><th>Scene</th><th>Duration</th><th>On-screen</th></tr></thead><tbody>${scenes.map(s => `<tr><td>${esc(s.index)}</td><td><strong>${esc(s.title || '')}</strong><div class="small">${esc((s.narration || '').slice(0,140))}</div></td><td>${esc(s.duration_seconds)}s</td><td class="small">${esc(s.on_screen_text || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <details style="margin-top:10px;"><summary>SEO package</summary><pre>${fmtJson(seo)}</pre></details>
+      <details style="margin-top:10px;"><summary>Voiceover / captions</summary><pre>${fmtJson({ voiceover_script: p.voiceover_script, captions: p.captions, music_sfx_notes: p.music_sfx_notes })}</pre></details>
+      <details style="margin-top:10px;"><summary>Raw plan JSON</summary><pre>${fmtJson(plan)}</pre></details>
+    `;
+  }
+
+  async function loadPlans() {
+    if (!out.plans) return;
+    setStatus(out.plans, "Loading plans...", "muted");
+    try {
+      const data = await api("/api/plans");
+      const items = data.items || [];
+      if (!items.length) { out.plans.innerHTML = '<div class="muted">No plans yet.</div>'; return; }
+      out.plans.innerHTML = `<div class="list"><table><thead><tr><th>Plan</th><th>Status</th><th>Idea</th><th>Updated</th></tr></thead><tbody>${items.map(p => `<tr><td><code>${esc(p.id)}</code><div class="small">${esc(p.provider?.name || '')} ${esc(p.provider?.model || '')}</div></td><td><span class="pill ${esc(p.status)}">${esc(p.status)}</span></td><td class="small">${esc((p.input?.idea || '').slice(0,80))}</td><td class="small">${esc(p.updated_at || '')}</td></tr>`).join('')}</tbody></table></div>`;
+    } catch (e) {
+      out.plans.innerHTML = `<pre class="err">${fmtJson({ error: e.message, data: e.data })}</pre>`;
+    }
+  }
+
+  async function generatePlan() {
+    const btn = $("generatePlanBtn");
+    if (btn) btn.disabled = true;
+    setStatus(out.generate, "Generating plan... this may take a bit depending on provider.", "muted");
+    try {
+      const body = {
+        idea: $("planIdea").value.trim(),
+        audience: $("planAudience").value.trim() || undefined,
+        duration: $("planDuration").value.trim() || undefined,
+        platform: $("planPlatform").value.trim() || undefined,
+        tone: $("planTone").value.trim() || undefined,
+        provider: $("planProvider").value.trim() || undefined,
+        model: $("planModel").value.trim() || undefined,
+      };
+      if (!body.idea) throw new Error("Idea is required");
+      const data = await api("/api/generate/plan", { method: "POST", body: JSON.stringify(body) });
+      out.generate.innerHTML = `<span class="ok">Plan generated: <code>${esc(data.plan?.id || "")}</code></span>`;
+      renderPlan(data.plan);
+      await loadPlans();
+    } catch (e) {
+      out.generate.innerHTML = `<pre class="err">${fmtJson({ error: e.message, data: e.data })}</pre>`;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function createJob() {
     $("createBtn").disabled = true;
     setStatus(out.create, "Creating job...", "muted");
@@ -134,7 +196,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadHealth(), loadTemplates(), loadJobs()]);
+    await Promise.all([loadHealth(), loadTemplates(), loadJobs(), loadPlans()]);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -143,6 +205,10 @@
     $("resetApiBase").addEventListener("click", () => { setApiBase(""); refreshAll(); });
     $("refreshBtn").addEventListener("click", refreshAll);
     $("createBtn").addEventListener("click", createJob);
+    const genBtn = $("generatePlanBtn");
+    if (genBtn) genBtn.addEventListener("click", generatePlan);
+    const loadPlansBtn = $("loadPlansBtn");
+    if (loadPlansBtn) loadPlansBtn.addEventListener("click", loadPlans);
     $("jobPayload").value = JSON.stringify({
       project: "sample_project",
       title: "Demo Documentary",

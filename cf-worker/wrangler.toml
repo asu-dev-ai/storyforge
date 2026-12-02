@@ -4,16 +4,27 @@ compatibility_date = "2025-04-10"
 
 [vars]
 # Non-secret defaults. Override in Cloudflare dashboard or .dev.vars for local dev.
-ENVIRONMENT = "development"
+ENVIRONMENT = "production"
 CORS_ORIGIN = "*"
+AI_PROVIDER = "openrouter"
+AI_MODEL = "openrouter/auto"
 # GITHUB_REPO = "asu-dev-ai/storyforge"
 # GITHUB_WORKFLOW = "factory-render.yml"
+# AI_PROVIDER = "openrouter" # openrouter | nvidia | workers-ai | openai-compatible
+# AI_MODEL = ""
+# OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+# NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
+# AI_BASE_URL = "https://api.openai.com/v1" # generic OpenAI-compatible
 
-# KV binding for job storage.
+# KV binding for job + plan storage.
 [[kv_namespaces]]
 binding = "JOBS_KV"
 id = "85f0f213069743ce9f9dd474c3ce0240"
 preview_id = "85f0f213069743ce9f9dd474c3ce0240"
+
+# Optional Cloudflare Workers AI binding (for AI_PROVIDER=workers-ai)
+# [ai]
+# binding = "AI"
 
 # Optional D1 alternative (not used by default implementation):
 # [[d1_databases]]
@@ -22,6 +33,11 @@ preview_id = "85f0f213069743ce9f9dd474c3ce0240"
 # database_id = "<d1-id>"
 
 # Secrets (set via `wrangler secret put ...`, never commit):
-# - GITHUB_TOKEN            : GitHub PAT or fine-grained token for workflow dispatch / repo API
+# - GITHUB_TOKEN            : GitHub PAT or fine-grained token for workflow dispatch / repo contents API
 # - GITHUB_WEBHOOK_SECRET   : optional HMAC secret for verifying GitHub webhook signatures
 # - API_AUTH_TOKEN          : optional bearer token protecting write endpoints
+# - OPENROUTER_API_KEY      : OpenRouter API key
+# - NVIDIA_API_KEY          : NVIDIA NIM API key (OpenAI-compatible)
+# - AI_API_KEY              : generic OpenAI-compatible provider API key
+# - IMAGE_API_KEY           : optional external image generation provider key
+# - AUDIO_API_KEY           : optional external TTS/audio generation provider key

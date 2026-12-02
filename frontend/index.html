@@ -41,6 +41,59 @@
       </section>
     </div>
 
+    <section class="card" style="margin-top:16px;">
+      <div class="tag">Generate</div>
+      <h2>Generate Full Content Plan</h2>
+      <p class="muted small">Idea -> full video content plan via AI provider (OpenRouter/NVIDIA/Workers AI/OpenAI-compatible). Worker stores plan metadata in KV. Heavy rendering is not run on Worker; scene assets return prompts/TODOs unless external media APIs are configured.</p>
+      <div class="grid" style="margin-top:0;">
+        <div>
+          <label for="planIdea">Idea / topic</label>
+          <textarea id="planIdea" placeholder="e.g. A 60-second documentary about how coral reefs recover after bleaching"></textarea>
+        </div>
+        <div>
+          <label for="planAudience">Audience</label>
+          <input id="planAudience" placeholder="e.g. curious general audience" />
+          <label for="planDuration">Duration</label>
+          <input id="planDuration" placeholder="e.g. 60 seconds" value="60 seconds" />
+          <label for="planPlatform">Platform</label>
+          <input id="planPlatform" placeholder="e.g. YouTube Shorts" value="YouTube" />
+          <div class="row">
+            <div>
+              <label for="planProvider">Provider (optional)</label>
+              <select id="planProvider">
+                <option value="">Auto/default</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="nvidia">NVIDIA NIM</option>
+                <option value="workers-ai">Cloudflare Workers AI</option>
+                <option value="openai-compatible">OpenAI-compatible</option>
+              </select>
+            </div>
+            <div>
+              <label for="planModel">Model (optional)</label>
+              <input id="planModel" placeholder="provider model id" />
+            </div>
+          </div>
+          <label for="planTone">Tone / language (optional)</label>
+          <input id="planTone" placeholder="e.g. cinematic, English" />
+          <div class="row" style="margin-top:10px;">
+            <button id="generatePlanBtn">Generate Plan</button>
+            <button id="loadPlansBtn" class="secondary">Load Plans</button>
+          </div>
+          <div id="generateOut" class="status"></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <div class="tag">Plan Output</div>
+          <div id="planOut" class="muted">No plan generated yet.</div>
+        </div>
+        <div>
+          <div class="tag">Recent Plans</div>
+          <div id="plansOut" class="muted">Load plans to view.</div>
+        </div>
+      </div>
+    </section>
+
     <div class="grid">
       <section class="card">
         <div class="tag">Create Job</div>

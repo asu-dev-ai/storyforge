@@ -95,3 +95,83 @@ export async function dispatchGitHubWorkflow(
   try { body = text ? JSON.parse(text) : { ok: res.ok }; } catch { body = { raw: text }; }
   return { ok: res.ok, status: res.status, body };
 }
+
+function githubHeaders(token: string): Record<string, string> {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "User-Agent": "storyforge-cf-worker",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+}
+
+function encodeBase64Utf8(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary);
+}
+
+export function getGitHubRepoStatus(env: Env): Record<string, unknown> {
+  return {
+    configured: Boolean(env.GITHUB_TOKEN),
+    token_configured: Boolean(env.GITHUB_TOKEN),
+    repo: env.GITHUB_REPO || null,
+    workflow: env.GITHUB_WORKFLOW || null,
+    webhook_secret_configured: Boolean(env.GITHUB_WEBHOOK_SECRET),
+    capabilities: {
+      workflow_dispatch: Boolean(env.GITHUB_TOKEN && env.GITHUB_REPO),
+      contents_read_write: Boolean(env.GITHUB_TOKEN && env.GITHUB_REPO),
+    },
+  };
+}
+
+export async function readGitHubFile(
+  env: Env,
+  opts: { repo?: string; path: string; ref?: string },
+): Promise<{ ok: boolean; status: number; body: unknown }> {
+  const token = env.GITHUB_TOKEN;
+  const repo = opts.repo || env.GITHUB_REPO;
+  if (!token) return { ok: false, status: 400, body: { error: "GITHUB_TOKEN secret is not configured" } };
+  if (!repo) return { ok: false, status: 400, body: { error: "GITHUB_REPO is not configured" } };
+  const path = opts.path.replace(/^\/+/, "");
+  const url = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}${opts.ref ? `?ref=${encodeURIComponent(opts.ref)}` : ""}`;
+  const res = await fetch(url, { headers: githubHeaders(token) });
+  const text = await res.text();
+  let body: unknown = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = { raw: text }; }
+  return { ok: res.ok, status: res.status, body };
+}
+
+export async function commitGitHubFile(
+  env: Env,
+  opts: { repo?: string; path: string; content: string; message: string; branch?: string; sha?: string },
+): Promise<{ ok: boolean; status: number; body: unknown }> {
+  const token = env.GITHUB_TOKEN;
+  const repo = opts.repo || env.GITHUB_REPO;
+  if (!token) return { ok: false, status: 400, body: { error: "GITHUB_TOKEN secret is not configured" } };
+  if (!repo) return { ok: false, status: 400, body: { error: "GITHUB_REPO is not configured" } };
+  const path = opts.path.replace(/^\/+/, "");
+  const branch = opts.branch || "master";
+  // Auto-detect existing sha if not provided
+  let sha = opts.sha;
+  if (!sha) {
+    const existing = await readGitHubFile(env, { repo, path, ref: branch });
+    if (existing.ok && existing.body && typeof existing.body === "object" && "sha" in (existing.body as any)) {
+      sha = String((existing.body as any).sha);
+    }
+  }
+  const url = `https://api.github.com/repos/${repo}/contents/${encodeURIComponent(path).replace(/%2F/g, "/")}`;
+  const payload: Record<string, unknown> = {
+    message: opts.message,
+    content: encodeBase64Utf8(opts.content),
+    branch,
+  };
+  if (sha) payload.sha = sha;
+  const res = await fetch(url, { method: "PUT", headers: githubHeaders(token), body: JSON.stringify(payload) });
+  const text = await res.text();
+  let body: unknown = null;
+  try { body = text ? JSON.parse(text) : null; } catch { body = { raw: text }; }
+  return { ok: res.ok, status: res.status, body };
+}

@@ -27,6 +27,7 @@ export interface JobRecord {
 
 export interface Env {
   JOBS_KV?: KVNamespace;
+  AI?: Ai;
   ENVIRONMENT?: string;
   CORS_ORIGIN?: string;
   GITHUB_TOKEN?: string;
@@ -34,6 +35,20 @@ export interface Env {
   GITHUB_REPO?: string;
   GITHUB_WORKFLOW?: string;
   API_AUTH_TOKEN?: string;
+  // AI provider config (secrets via `wrangler secret put`)
+  AI_PROVIDER?: string; // openrouter | nvidia | workers-ai | openai-compatible
+  OPENROUTER_API_KEY?: string;
+  NVIDIA_API_KEY?: string;
+  AI_API_KEY?: string; // generic OpenAI-compatible key
+  AI_BASE_URL?: string; // generic OpenAI-compatible base URL
+  OPENROUTER_BASE_URL?: string;
+  NVIDIA_BASE_URL?: string;
+  AI_MODEL?: string; // default model override
+  // Optional external media providers for scene asset generation
+  IMAGE_API_KEY?: string;
+  IMAGE_API_BASE_URL?: string;
+  AUDIO_API_KEY?: string;
+  AUDIO_API_BASE_URL?: string;
 }
 
 export interface JobStore {
@@ -41,4 +56,75 @@ export interface JobStore {
   list(): Promise<JobRecord[]>;
   get(id: string): Promise<JobRecord | null>;
   save(job: JobRecord): Promise<JobRecord>;
+}
+
+export type PlanStatus = "draft" | "generated" | "committed" | "failed";
+
+export interface ScenePlan {
+  id: string;
+  index: number;
+  title: string;
+  duration_seconds: number;
+  narration: string;
+  visual_prompt: string;
+  image_prompt: string;
+  motion_camera: string;
+  sfx_music_cue: string;
+  on_screen_text: string;
+  voiceover_notes?: string;
+}
+
+export interface SeoPackage {
+  title: string;
+  description: string;
+  tags: string[];
+  hashtags: string[];
+  chapters: Array<{ time: string; title: string }>;
+}
+
+export interface ContentPlan {
+  id: string;
+  status: PlanStatus;
+  created_at: string;
+  updated_at: string;
+  input: {
+    idea: string;
+    audience?: string;
+    duration?: string;
+    platform?: string;
+    tone?: string;
+    language?: string;
+    provider?: string;
+    model?: string;
+    [key: string]: unknown;
+  };
+  plan: {
+    idea_summary?: string;
+    angle?: string;
+    target_audience?: string;
+    hook?: string;
+    title_options?: string[];
+    thumbnail_prompt?: string;
+    script?: string;
+    scenes?: ScenePlan[];
+    seo?: SeoPackage;
+    voiceover_script?: string;
+    music_sfx_notes?: string;
+    captions?: string[];
+    generation_meta?: Record<string, unknown>;
+    [key: string]: unknown;
+  };
+  provider?: {
+    name?: string;
+    model?: string;
+    base_url?: string;
+  };
+  error?: string | null;
+  github?: {
+    repo?: string;
+    path?: string;
+    commit_sha?: string;
+    commit_url?: string;
+  };
+  metadata?: Record<string, unknown>;
 }

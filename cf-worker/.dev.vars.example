@@ -1,8 +1,24 @@
-# Copy to .dev.vars for local wrangler dev. Never commit .dev.vars.
+﻿# Copy to .dev.vars for local wrangler dev. Never commit .dev.vars.
 ENVIRONMENT=development
 CORS_ORIGIN=*
 # GITHUB_REPO=asu-dev-ai/storyforge
 # GITHUB_WORKFLOW=factory-render.yml
+
+# AI provider (choose one or configure multiple; provider selected by request or AI_PROVIDER)
+# AI_PROVIDER=openrouter
+# AI_MODEL=
+# OPENROUTER_API_KEY=
+# NVIDIA_API_KEY=
+# AI_API_KEY=
+# AI_BASE_URL=https://api.openai.com/v1
+# OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+# NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+
+# Optional external media generation providers (scene-assets returns prompts/TODOs if unset)
+# IMAGE_API_KEY=
+# IMAGE_API_BASE_URL=
+# AUDIO_API_KEY=
+# AUDIO_API_BASE_URL=
 
 # Secrets (prefer `wrangler secret put` for deployed environments)
 # GITHUB_TOKEN=ghp_xxx
