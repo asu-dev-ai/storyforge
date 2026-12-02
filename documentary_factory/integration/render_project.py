@@ -506,26 +506,34 @@ def _ffmpeg_segment_cmd(mp4_path: Path, width: int, height: int, fps: int, crf: 
 def render_scene_segment(scene: Any, out_path: Path, width: int, height: int, fps: int, crf: int, preset: str, pal: Palette) -> dict[str, Any]:
     frame_count = max(1, int(round(float(scene.duration_s) * fps)))
     cmd = _ffmpeg_segment_cmd(out_path, width, height, fps, crf, preset)
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    qa_samples: list[dict[str, Any]] = []
-    sample_every = max(1, fps // 2)
-    t0 = time.perf_counter()
-    try:
-        assert proc.stdin is not None
-        for i in range(frame_count):
-            frame = render_scene_frame(scene, i, fps, width, height, pal)
-            if i % sample_every == 0 or i == frame_count - 1:
-                qa_samples.append({"frame": i, **analyze_frame(frame).to_dict()})
-            proc.stdin.write(frame.to_numpy_rgba().tobytes())
-        proc.stdin.close()
-        _, stderr = proc.communicate(timeout=300)
-    except Exception:
-        proc.kill()
-        proc.communicate()
-        raise
+    # ffmpeg stderr goes to a file (not a pipe) so a chatty encoder can never
+    # deadlock our stdin frame-writes, and so we avoid communicate() after
+    # closing stdin (which raises ValueError: flush of closed file on Linux).
+    ffmpeg_log = out_path.with_suffix(".ffmpeg.log")
+    with open(ffmpeg_log, "wb") as err_f:
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err_f)
+        qa_samples: list[dict[str, Any]] = []
+        sample_every = max(1, fps // 2)
+        t0 = time.perf_counter()
+        try:
+            assert proc.stdin is not None
+            for i in range(frame_count):
+                frame = render_scene_frame(scene, i, fps, width, height, pal)
+                if i % sample_every == 0 or i == frame_count - 1:
+                    qa_samples.append({"frame": i, **analyze_frame(frame).to_dict()})
+                proc.stdin.write(frame.to_numpy_rgba().tobytes())
+            proc.stdin.close()
+            proc.wait(timeout=300)
+        except Exception:
+            proc.kill()
+            proc.wait()
+            raise
     elapsed = time.perf_counter() - t0
     if proc.returncode != 0:
-        err = stderr.decode("utf-8", errors="replace")[-2000:]
+        try:
+            err = ffmpeg_log.read_text(encoding="utf-8", errors="replace")[-2000:]
+        except OSError:
+            err = "<ffmpeg log unavailable>"
         raise RuntimeError(f"ffmpeg failed for {scene.scene_id} ({proc.returncode}):\n{err}")
 
     warnings: list[str] = []
