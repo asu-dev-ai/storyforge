@@ -1,0 +1,76 @@
+name: Workflow Status Reporter
+
+on:
+  workflow_run:
+    workflows: ["Storyforge Render", "Remotion Render"]
+    types: [requested, in_progress, completed]
+
+permissions:
+  actions: read
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report workflow status
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const wr = context.payload.workflow_run;
+            const status = wr.status;
+            const conclusion = wr.conclusion || 'pending';
+            const name = wr.name;
+            const url = wr.html_url;
+            const sha = (wr.head_sha || '').slice(0, 12);
+            const branch = wr.head_branch;
+            const event = wr.event;
+            const runId = wr.id;
+            const title = `Workflow Status: ${name}`;
+            const body = [
+              `## ${name}`,
+              `- **Status:** ${status}`,
+              `- **Conclusion:** ${conclusion}`,
+              `- **Event:** ${event}`,
+              `- **Branch:** ${branch}`,
+              `- **Commit:** ${sha}`,
+              `- **Run:** ${url}`,
+              `- **Run ID:** ${runId}`,
+              `- **Updated:** ${new Date().toISOString()}`
+            ].join('\n');
+
+            // summary written later after jobsText
+
+
+            // On completed, include job conclusions
+            let jobsText = '';
+            if (status === 'completed') {
+              try {
+                const jobs = await github.rest.actions.listJobsForWorkflowRun({ owner: context.repo.owner, repo: context.repo.repo, run_id: runId });
+                jobsText = '\n\n### Jobs\n' + jobs.data.jobs.map(j => `- ${j.name}: ${j.status}/${j.conclusion} (${j.html_url})`).join('\n');
+              } catch (e) { jobsText = `\n\n_Jobs fetch failed: ${e.message}_`; }
+            }
+            const fullBody = body + jobsText;
+            core.summary.addHeading(title);
+            core.summary.addRaw(fullBody);
+            await core.summary.write();
+
+            const { owner, repo } = context.repo;
+            let issue;
+            try {
+              const issues = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+              issue = issues.data.find(i => i.title === 'Automated Workflow Status');
+              if (!issue) {
+                try {
+                  const created = await github.rest.issues.create({ owner, repo, title: 'Automated Workflow Status', body: 'This issue tracks automated workflow status updates.', labels: ['workflow-status'] });
+                  issue = created.data;
+                } catch (e) {
+                  const created = await github.rest.issues.create({ owner, repo, title: 'Automated Workflow Status', body: 'This issue tracks automated workflow status updates.' });
+                  issue = created.data;
+                }
+              }
+              await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body: fullBody });
+            } catch (e) {
+              core.warning(`Could not post issue comment: ${e.message}`);
+            }
