@@ -1,0 +1,198 @@
+{
+  "id": "plan_d6bb266b8277",
+  "status": "generated",
+  "created_at": "2026-12-03T07:19:18.140Z",
+  "updated_at": "2026-12-03T07:19:36.704Z",
+  "input": {
+    "idea": "How to make an Android mobile phone",
+    "audience": "",
+    "duration": "",
+    "duration_seconds": 60,
+    "category": "technology",
+    "style_mode": "dynamic",
+    "aspect_ratio": "16:9",
+    "voiceover": {
+      "language": "en",
+      "provider": "fish-audio",
+      "voice": "Ethan",
+      "reference_id": "536d3a5e000945adb7038665781a4aca",
+      "model": "s2.1-pro-free",
+      "status": "available"
+    },
+    "platform": "youtube",
+    "tone": "cinematic, clear, engineering-focused",
+    "language": "en",
+    "goal": "",
+    "brand": "",
+    "callToAction": "",
+    "extraInstructions": "",
+    "provider": "openrouter",
+    "model": "openai/gpt-4o-mini"
+  },
+  "plan": {
+    "idea_summary": "An educational guide on assembling an Android mobile phone.",
+    "angle": "A step-by-step breakdown of the assembly process.",
+    "target_audience": "General audience interested in technology and DIY projects.",
+    "hook": "Build your own Android phone today!",
+    "title_options": [
+      "Assemble Your Own Android Phone",
+      "DIY Android Phone Assembly Guide",
+      "How to Make an Android Phone",
+      "Build an Android Phone in Minutes",
+      "Create Your Own Android Mobile Device"
+    ],
+    "thumbnail_prompt": "A visually appealing image of an Android phone assembly setup with tools and components.",
+    "script": "In two thousand twenty-three, Maya sat at her table. She had a dream to build her own Android phone. With parts laid out, she felt excitement. The screen sparkled under the light. She picked up the motherboard, smooth and cold. Next, she inserted the processor. A satisfying click echoed in the quiet room. Connecting the battery was next. It felt warm in her hands. With each step, she was closer to her goal. Finally, the phone assembled, she pressed the power button. The screen lit up, colors bursting to life. Her heart raced. She created something amazing.",
+    "duration_seconds": 60,
+    "category": "technology",
+    "style_mode": "dynamic",
+    "aspect_ratio": "16:9",
+    "voiceover": {
+      "language": "en",
+      "provider": "fish-audio",
+      "voice": "Ethan",
+      "reference_id": "536d3a5e000945adb7038665781a4aca",
+      "model": "s2.1-pro-free",
+      "status": "available"
+    },
+    "scenes": [
+      {
+        "id": "scene_01",
+        "index": 1,
+        "title": "Introduction to Assembly",
+        "duration_seconds": 15,
+        "narration": "In two thousand twenty-three, Maya sat at her table. She had a dream to build her own Android phone.",
+        "visual_prompt": "A close-up of Maya at her work table, surrounded by phone components.",
+        "image_prompt": "Maya working on a table filled with electronic parts, tools visible.",
+        "motion_camera": "push_in",
+        "sfx_music_cue": "light_ambient",
+        "on_screen_text": "Build Your Own Android Phone",
+        "voiceover_notes": "Start strong with visual engagement."
+      },
+      {
+        "id": "scene_02",
+        "index": 2,
+        "title": "The Assembly Process",
+        "duration_seconds": 20,
+        "narration": "With parts laid out, she felt excitement. The screen sparkled under the light. She picked up the motherboard, smooth and cold.",
+        "visual_prompt": "Maya selecting the motherboard, focusing on the details.",
+        "image_prompt": "Close-up of the motherboard being picked up by Maya.",
+        "motion_camera": "pan_right",
+        "sfx_music_cue": "soft_build_up",
+        "on_screen_text": "Step 1: Pick Up Components",
+        "voiceover_notes": "Highlight excitement and tactile elements."
+      },
+      {
+        "id": "scene_03",
+        "index": 3,
+        "title": "Final Touches",
+        "duration_seconds": 25,
+        "narration": "Finally, the phone assembled, she pressed the power button. The screen lit up, colors bursting to life. Her heart raced.",
+        "visual_prompt": "Maya pressing the power button on the completed phone.",
+        "image_prompt": "A completed Android phone glowing as it powers on.",
+        "motion_camera": "zoom_punch",
+        "sfx_music_cue": "uplifting_tune",
+        "on_screen_text": "Power On Your Creation!",
+        "voiceover_notes": "End on a high, capturing achievement."
+      }
+    ],
+    "seo": {
+      "title": "How to Assemble Your Own Android Phone in 60 Seconds",
+      "description": "Learn how to build your own Android mobile phone with this quick 60-second guide. Follow Maya as she assembles her device step-by-step, showcasing the excitement of DIY technology. Perfect for tech enthusiasts and beginners alike!",
+      "tags": [
+        "Android",
+        "DIY",
+        "Mobile Phone",
+        "Technology",
+        "Assembly",
+        "How To",
+        "Smartphone",
+        "Electronics",
+        "Gadgets",
+        "Education",
+        "Build Your Own"
+      ],
+      "hashtags": [
+        "#DIY",
+        "#Android",
+        "#MobilePhone",
+        "#Technology",
+        "#Smartphone"
+      ],
+      "chapters": [
+        {
+          "time": "00:00",
+          "title": "Introduction to Assembly"
+        },
+        {
+          "time": "00:15",
+          "title": "The Assembly Process"
+        },
+        {
+          "time": "00:35",
+          "title": "Final Touches"
+        }
+      ]
+    },
+    "voiceover_script": "In two thousand twenty-three, Maya sat at her table. She had a dream to build her own Android phone. With parts laid out, she felt excitement. The screen sparkled under the light. She picked up the motherboard, smooth and cold. Next, she inserted the processor. A satisfying click echoed in the quiet room. Connecting the battery was next. It felt warm in her hands. With each step, she was closer to her goal. Finally, the phone assembled, she pressed the power button. The screen lit up, colors bursting to life. Her heart raced. She created something amazing.",
+    "music_sfx_notes": "Light ambient music during assembly, soft build-up for tension, uplifting tune for final reveal.",
+    "captions": [
+      "Build Your Own Android Phone",
+      "Step 1: Pick Up Components",
+      "Power On Your Creation!"
+    ],
+    "generation_meta": {
+      "assumptions": "The script is based on general knowledge of Android assembly processes.",
+      "provider_agnostic": true,
+      "VERIFY": [],
+      "generated_at": "2026-12-03T07:19:36.704Z",
+      "duration_tier": "short",
+      "stages_run": [
+        "full_plan",
+        "self_check"
+      ],
+      "llm_calls": 2,
+      "self_check": {
+        "scores": {
+          "dim1": 5,
+          "dim2": 8,
+          "dim3": 7,
+          "dim4": 6,
+          "dim5": 8,
+          "dim6": 9,
+          "dim7": 8,
+          "dim8": 9
+        },
+        "avg": 7.5,
+        "lowest_dims": [
+          "dim1",
+          "dim4"
+        ],
+        "rewrite_required": true,
+        "fixes": [
+          "Improve the hook to include a specific dated incident.",
+          "Add more sensory details to meet the requirement of at least one per 30 seconds."
+        ]
+      },
+      "provider": "openrouter",
+      "model": "openai/gpt-4o-mini"
+    }
+  },
+  "provider": {
+    "name": "openrouter",
+    "model": "openai/gpt-4o-mini",
+    "base_url": "https://openrouter.ai/api/v1"
+  },
+  "error": null,
+  "metadata": {
+    "storage": "kv",
+    "generating_stage": "done",
+    "stages_run": [
+      "full_plan"
+    ],
+    "ai_provider": "openrouter",
+    "ai_model": "openai/gpt-4o-mini",
+    "duration_tier": "short",
+    "llm_calls": 2
+  }
+}
