@@ -1,0 +1,36 @@
+name: R2 Setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  r2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: R2 diagnostics (list + create bucket on the deploy account)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          echo "== account id from secrets =="
+          echo "$CF_ACCOUNT"
+          echo "== accounts visible to this token =="
+          curl -s -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts?per_page=100" | head -c 800
+          echo ""
+          echo "== r2 buckets: list =="
+          curl -s -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/r2/buckets" | head -c 800
+          echo ""
+          echo "== r2 buckets: create storyforge-assets =="
+          curl -s -X POST -H "Authorization: Bearer $CF_TOKEN" -H "Content-Type: application/json" \
+            -d '{"name":"storyforge-assets"}' \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/r2/buckets" | head -c 800
+          echo ""
+          echo "== r2 buckets: final list =="
+          curl -s -H "Authorization: Bearer $CF_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/r2/buckets" | head -c 800
+          echo ""
