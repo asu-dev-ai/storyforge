@@ -1,0 +1,53 @@
+{
+  "project_id": "test_upgrade",
+  "title": "Test Upgrade Video",
+  "description": "Testing upgraded render pipeline",
+  "visual_style": {"palette": "documentary", "width": 1280, "height": 720, "fps": 30},
+  "render_settings": {"width": 1280, "height": 720, "fps": 30, "crf": 18, "preset": "veryfast"},
+  "metadata": {"source": "test", "model_free": true, "total_duration_s": 15, "scene_count": 3},
+  "scenes": [
+    {
+      "scene_id": "scene_01",
+      "duration_s": 5.0,
+      "narration": "Welcome to the documentary upgrade test. This is scene one with smooth camera movement.",
+      "environment": "office",
+      "background": "office",
+      "characters": [
+        {"id": "host", "role": "presenter", "pose": "presenting", "expression": "happy", "x": 430, "y": 430, "facing": 1}
+      ],
+      "objects": [
+        {"type": "label", "text": "Scene One: Introduction", "x": 70, "y": 300}
+      ],
+      "camera": {"type": "zoom_in", "amount": 0.15},
+      "transitions": {"to_next": "fade", "duration_s": 0.8},
+      "sfx_cues": [{"t": 0.2, "type": "whoosh", "duration_s": 0.4, "volume": 0.12}]
+    },
+    {
+      "scene_id": "scene_02",
+      "duration_s": 6.0,
+      "narration": "In scene two we pan across the view with a different angle and smoother transitions.",
+      "environment": "city",
+      "background": "city",
+      "characters": [
+        {"id": "host", "role": "presenter", "pose": "presenting", "expression": "neutral", "x": 500, "y": 430, "facing": 1}
+      ],
+      "camera": {"type": "pan_right", "amount": 0.15},
+      "transitions": {"to_next": "fade", "duration_s": 0.8},
+      "sfx_cues": [{"t": 0.3, "type": "pop", "duration_s": 0.25, "volume": 0.15}]
+    },
+    {
+      "scene_id": "scene_03",
+      "duration_s": 4.0,
+      "narration": "And finally scene three concludes with a zoom punch emphasis on the key point.",
+      "environment": "landscape",
+      "background": "landscape",
+      "characters": [],
+      "objects": [
+        {"type": "label", "text": "Scene Three: Conclusion", "x": 70, "y": 300}
+      ],
+      "camera": {"type": "zoom_punch"},
+      "transitions": {"to_next": "cut", "duration_s": 0.4},
+      "sfx_cues": []
+    }
+  ]
+}

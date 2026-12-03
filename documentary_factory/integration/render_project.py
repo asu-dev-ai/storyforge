@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import shutil
 import subprocess
 import time
@@ -73,17 +74,22 @@ def _get_render_settings(project: Project) -> dict[str, Any]:
     return settings
 
 
-def _pick_background(name: str):
-    n = (name or "").lower()
-    if "office" in n:
-        return draw_office
-    if "city" in n or "street" in n or "night" in n:
+def _pick_background(name: str, narration: str = ""):
+    combined = f"{name or ''} {narration or ''}".lower()
+    if any(k in combined for k in ("city", "street", "urban", "night", "town")):
         return draw_city
-    if "landscape" in n or "outdoor" in n:
+    if any(k in combined for k in ("landscape", "outdoor", "green", "forest", "nature", "mountain")):
         return draw_landscape
-    if "infographic" in n or "chart" in n or "metric" in n:
+    if any(k in combined for k in ("infographic", "chart", "graph", "metric", "data", "stats")):
         return draw_infographic_background
+    # office / tech / assembly / build / phone / computer / default
     return draw_office
+
+
+def _scene_tint(scene: Any, idx: int) -> str:
+    """Subtle per-scene color tint so each video looks unique."""
+    tints = ["#E8F4FD", "#FDF3E7", "#EFF6EE", "#F3EEF8", "#FDF1F1", "#F0F4F0", "#F7F1E3", "#E7F0F7"]
+    return tints[idx % len(tints)]
 
 
 def _pose_from_name(name: str, t: float):
@@ -116,21 +122,85 @@ def _char_spec(char: dict[str, Any], idx: int) -> CharacterSpec:
     )
 
 
-def _camera_for_scene(scene: Any, progress: float) -> Camera:
+_CAM_KEN_BURNS = {
+    "zoom_in":   {"start_zoom": 1.00, "end_zoom": 1.18, "x": 0.0,  "y": 0.0},
+    "zoom_out":  {"start_zoom": 1.18, "end_zoom": 1.00, "x": 0.0,  "y": 0.0},
+    "pan_left":  {"start_zoom": 1.12, "end_zoom": 1.00, "x": -90, "y": 0.0},
+    "pan_right": {"start_zoom": 1.12, "end_zoom": 1.00, "x":  90, "y": 0.0},
+    "orbit":     {"start_zoom": 1.10, "end_zoom": 1.10, "x": -60, "y":  60},
+    "zoom_punch":{"start_zoom": 1.00, "end_zoom": 1.00, "x": 0.0,  "y": 0.0, "punch": True},
+}
+
+def _shot_camera(scene: Any, shot_index: int, shot_count: int, progress: float) -> Camera:
+    """Ken Burns camera for a sub-shot within a scene.
+
+    Each sub-shot gets a slightly different start camera so consecutive shots
+    feel like a documentary cutting between angles. Max hold per shot is ~5s.
+    """
     cam_data = scene.camera if isinstance(scene.camera, dict) else {}
-    start_d = cam_data.get("start", {}) if isinstance(cam_data, dict) else {}
-    end_d = cam_data.get("end", cam_data) if isinstance(cam_data, dict) else {}
+    cam_type = str(cam_data.get("type", "zoom_in")).lower()
+    amount = float(cam_data.get("amount", 0.15))
+
+    kb = _CAM_KEN_BURNS.get(cam_type, _CAM_KEN_BURNS["zoom_in"])
+
+    # per-shot offset so shots differ (documentary multi-angle feel)
+    shot_offset_x = (shot_index - (shot_count - 1) / 2.0) * 30.0
+    shot_offset_y = (shot_index % 2) * 20.0
+
     start = Camera(
-        x=float(start_d.get("x", 0.0)),
-        y=float(start_d.get("y", 0.0)),
-        zoom=float(start_d.get("zoom", 1.0)),
+        x=float(cam_data.get("start_x", kb["x"] + shot_offset_x)),
+        y=float(cam_data.get("start_y", kb["y"] + shot_offset_y)),
+        zoom=float(cam_data.get("start_zoom", kb["start_zoom"])),
     )
     end = Camera(
-        x=float(end_d.get("x", start.x)),
-        y=float(end_d.get("y", start.y)),
-        zoom=float(end_d.get("zoom", start.zoom)),
+        x=float(cam_data.get("end_x", -kb["x"] + shot_offset_x)),
+        y=float(cam_data.get("end_y", -kb["y"] + shot_offset_y)),
+        zoom=float(cam_data.get("end_zoom", kb["end_zoom"])),
     )
-    return end.transformed(ease_in_out(progress), start=start)
+
+    cam = end.transformed(ease_in_out(progress), start=start)
+
+    # zoom_punch: quick punch at 30% of shot, return by 60%
+    if kb.get("punch"):
+        punch_progress = progress
+        if punch_progress < 0.30:
+            # ease into punch
+            p = ease_in_out(punch_progress / 0.30)
+            cam.zoom = start.zoom + (1.28 - start.zoom) * p
+        elif punch_progress < 0.60:
+            # ease back out
+            p = ease_in_out((punch_progress - 0.30) / 0.30)
+            cam.zoom = 1.28 + (start.zoom - 1.28) * p
+        else:
+            cam.zoom = start.zoom + (end.zoom - start.zoom) * ease_in_out((punch_progress - 0.60) / 0.40)
+
+    return cam
+
+
+def _subshot_count(duration_s: float) -> int:
+    """Number of sub-shots per scene. Max ~5s hold per shot."""
+    d = max(1.0, float(duration_s))
+    if d <= 15.0:
+        return 1
+    if d <= 30.0:
+        return 2
+    return 3
+
+
+def _shot_index_at(t: float, duration_s: float) -> int:
+    count = _subshot_count(duration_s)
+    if count <= 1:
+        return 0
+    shot_dur = duration_s / count
+    return min(count - 1, int(t / shot_dur))
+
+
+def _camera_for_scene(scene: Any, t: float, duration_s: float) -> Camera:
+    count = _subshot_count(duration_s)
+    shot_idx = _shot_index_at(t, duration_s)
+    shot_dur = duration_s / max(1, count)
+    shot_progress = min(1.0, max(0.0, (t - shot_idx * shot_dur) / shot_dur))
+    return _shot_camera(scene, shot_idx, count, shot_progress)
 
 
 def _draw_objects(canvas: Canvas, scene: Any, t: float, progress: float, pal: Palette) -> None:
@@ -177,7 +247,7 @@ def _scene_transition(scene: Any) -> dict[str, Any]:
     return {}
 
 
-def _transition_to_next(scene: Any, default: str = "cut") -> str:
+def _transition_to_next(scene: Any, default: str = "fade") -> str:
     tr = _scene_transition(scene)
     val = str(tr.get("to_next") or tr.get("out") or tr.get("type") or default).lower()
     return "fade" if "fade" in val else "cut"
@@ -248,6 +318,45 @@ def _synth_tone(kind: str, duration_s: float, sr: int = AUDIO_SR, freq: float = 
     return (sig / peak * float(volume)).astype(np.float32)
 
 
+def _synthesize_voiceover(text: str, output_wav: Path, api_key: str | None,
+                          voice_ref: str | None, model: str | None,
+                          timeout: int = 60) -> bool:
+    """Fish Audio TTS. Falls back gracefully (returns False) on any failure
+    so the render never breaks because of TTS."""
+    if not text or not text.strip():
+        return False
+    if not api_key:
+        return False
+    try:
+        import urllib.request, urllib.error
+        import json as _json
+        body = _json.dumps({
+            "text": text.strip(),
+            "reference_id": voice_ref or "536d3a5e000945adb7038665781a4aca",
+            "model": model or "s2.1-pro-free",
+            "format": "wav",
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.fish.audio/v1/tts",
+            data=body,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "storyforge-render/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status == 200:
+                data = resp.read()
+                output_wav.parent.mkdir(parents=True, exist_ok=True)
+                output_wav.write_bytes(data)
+                return True
+    except Exception:
+        pass
+    return False
+
+
 def _scene_narration_audio(scene: Any, project_base: Path) -> Path | None:
     candidates = []
     for key in ("narration_audio", "audio", "voiceover", "narration_wav"):
@@ -285,7 +394,10 @@ def _scene_bed_audio(scene: Any, project: Project, project_base: Path) -> Path |
     return None
 
 
-def _build_scene_audio(scene: Any, project: Project, project_base: Path, out_wav: Path) -> dict[str, Any]:
+def _build_scene_audio(scene: Any, project: Project, project_base: Path, out_wav: Path,
+                       tts_api_key: str | None = None,
+                       tts_voice_ref: str | None = None,
+                       tts_model: str | None = None) -> dict[str, Any]:
     duration = max(0.1, float(scene.duration_s))
     sr = AUDIO_SR
     total = int(round(duration * sr))
@@ -293,6 +405,16 @@ def _build_scene_audio(scene: Any, project: Project, project_base: Path, out_wav
 
     narration_path = _scene_narration_audio(scene, project_base)
     used_narration = None
+
+    # Try Fish Audio TTS first when no existing narration file is present
+    if narration_path is None and scene.narration and scene.narration.strip():
+        tts_wav = out_wav.with_suffix(".tts.wav")
+        tts_ok = _synthesize_voiceover(
+            scene.narration, tts_wav, tts_api_key, tts_voice_ref, tts_model,
+        )
+        if tts_ok and tts_wav.exists():
+            narration_path = tts_wav
+
     if narration_path is not None:
         used_narration = str(narration_path)
         # decode to wav via ffmpeg
@@ -312,6 +434,26 @@ def _build_scene_audio(scene: Any, project: Project, project_base: Path, out_wav
                 pass
         else:
             used_narration = None
+
+    # Fallback: synthesized narration tone if no audio source at all
+    if used_narration is None and scene.narration and scene.narration.strip():
+        # synthesize a speaking-like tone (warm voice approximation)
+        t = np.arange(total, dtype=np.float32) / float(sr)
+        base = 165.0  # warm male-ish base
+        vib = np.sin(2 * math.pi * 5.5 * t) * 0.02
+        sig = (np.sin(2 * math.pi * base * t) +
+               0.5 * np.sin(2 * math.pi * base * 2 * t) +
+               0.25 * np.sin(2 * math.pi * base * 3 * t)) * (1.0 + vib)
+        env = np.ones_like(t)
+        fade = int(0.15 * sr)
+        if fade > 0:
+            ramp = np.linspace(0, 1, fade, dtype=np.float32)
+            env[:fade] = ramp
+            env[-fade:] = ramp[::-1]
+        sig = sig * env * 0.35
+        mix[:total] += sig
+        used_narration = "<synthesized>"
+
 
     # SFX cues
     sfx_events = []
@@ -445,11 +587,13 @@ def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height:
     t = frame_idx / max(1, fps)
     duration = max(1e-6, float(scene.duration_s))
     progress = min(1.0, max(0.0, t / duration))
-    cam = _camera_for_scene(scene, progress)
+    cam = _camera_for_scene(scene, t, duration)
 
     canvas = Canvas(width, height, pal.background)
     bg_name = scene.background or scene.environment or "office"
-    bg_draw = _pick_background(bg_name)
+    narration = (scene.narration or "").strip()
+    bg_draw = _pick_background(bg_name, narration)
+    tint = _scene_tint(scene, getattr(scene, "_scene_index", 0))
 
     canvas.save()
     apply_camera(canvas, Camera(x=cam.x * 0.25, y=cam.y * 0.25, zoom=1.0))
@@ -457,6 +601,9 @@ def render_scene_frame(scene: Any, frame_idx: int, fps: int, width: int, height:
         bg_draw(canvas, t=t, palette=pal, camera_x=cam.x, camera_y=cam.y)
     except TypeError:
         bg_draw(canvas, t=t, palette=pal)
+    # subtle per-scene tint overlay for visual uniqueness
+    if tint:
+        canvas.round_rect(0, 0, width, height, 0, hex_color(tint, alpha=0.18))
     canvas.restore()
 
     canvas.save()
@@ -819,6 +966,9 @@ def render_project(
     crf = int(settings.get("crf", 18))
     preset = str(settings.get("preset", "veryfast"))
     pal = Palette.documentary()
+    tts_api_key = os.environ.get("FISH_API_KEY")
+    tts_voice_ref = os.environ.get("FISH_VOICE_REF", "536d3a5e000945adb7038665781a4aca")
+    tts_model = os.environ.get("FISH_MODEL", "s2.1-pro-free")
 
     scenes = project.all_scenes()
     if not scenes:
@@ -828,13 +978,17 @@ def render_project(
     scene_reports: list[dict[str, Any]] = []
     total_t0 = time.perf_counter()
     for i, scene in enumerate(scenes):
+        scene._scene_index = i
         silent_seg = out_dir / f"_segment_{i:02d}_{scene.scene_id}_silent.mp4"
         seg_path = out_dir / f"_segment_{i:02d}_{scene.scene_id}.mp4"
         scene_report = render_scene_segment(scene, silent_seg, width, height, fps, crf, preset, pal)
 
         # audio
         audio_wav = out_dir / f"_segment_{i:02d}_{scene.scene_id}.wav"
-        audio_report = _build_scene_audio(scene, project, project_base, audio_wav)
+        audio_report = _build_scene_audio(scene, project, project_base, audio_wav,
+                                          tts_api_key=tts_api_key,
+                                          tts_voice_ref=tts_voice_ref,
+                                          tts_model=tts_model)
         _mux_audio(silent_seg, audio_wav, seg_path)
         scene_report["audio"] = audio_report
         scene_report["segment_path"] = str(seg_path)
