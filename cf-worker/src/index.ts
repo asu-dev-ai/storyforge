@@ -10,7 +10,8 @@ import {
   mapWorkflowStatus,
   verifyGitHubSignature,
 } from "./github";
-import { buildFullPlanPrompt, buildSceneAssetPrompt, seoLimitsFor, type PlanInput } from "./prompt-engine";
+import { buildSceneAssetPrompt, seoLimitsFor, type PlanInput, type PromptMessage } from "./prompt-engine";
+import { runDirector, type DirectorCall } from "./director";
 import { getPlanStore } from "./plan-store";
 import {
   ARTIFACT_KEY_PREFIX,
@@ -804,26 +805,57 @@ app.post("/api/generate/plan", async (c) => {
   });
 
   try {
-    const messages = buildFullPlanPrompt(input);
-    const { data, ai } = await generateJSON<Record<string, unknown>>(c.env, messages, {
-      provider: providerName,
-      model: input.model,
-      temperature: 0.7,
-      maxTokens: 5000,
+    const call: DirectorCall = <T>(messages: PromptMessage[], opts?: { maxTokens?: number; temperature?: number }) =>
+      generateJSON<T>(c.env, messages, {
+        provider: providerName,
+        model: input.model,
+        temperature: opts?.temperature,
+        maxTokens: opts?.maxTokens,
+      });
+
+    const run = await runDirector(input, call, {
+      onProgress: async (stage, partial) => {
+        draft.plan = { ...(draft.plan || {}), ...partial };
+        const prior = Array.isArray(draft.metadata?.stages_run)
+          ? (draft.metadata!.stages_run as string[])
+          : [];
+        draft.metadata = {
+          ...(draft.metadata || {}),
+          generating_stage: stage,
+          stages_run: [...prior, stage],
+        };
+        await planStore.save(draft);
+      },
     });
-    const coerced = coercePlan(data, input);
+
+    const coerced = coercePlan(run.plan, input);
     coerced.generation_meta = {
       ...(coerced.generation_meta || {}),
       provider_agnostic: true,
       generated_at: new Date().toISOString(),
-      provider: ai.provider,
-      model: ai.model,
+      duration_tier: run.duration_tier,
+      stages_run: run.stages_run,
+      llm_calls: run.llm_calls,
+      self_check: run.self_check ?? "unavailable",
+      ...(run.fallback_used ? { fallback_used: run.fallback_used } : {}),
+      ...(run.errors.length ? { director_errors: run.errors } : {}),
+      provider: run.ai?.provider ?? providerName,
+      model: run.ai?.model ?? input.model,
     };
     draft.status = "generated";
     draft.plan = coerced;
-    draft.provider = { name: ai.provider, model: ai.model, base_url: ai.baseUrl };
+    if (run.ai) {
+      draft.provider = { name: run.ai.provider, model: run.ai.model, base_url: run.ai.baseUrl };
+    }
     draft.error = null;
-    draft.metadata = { ...(draft.metadata || {}), ai_provider: ai.provider, ai_model: ai.model };
+    draft.metadata = {
+      ...(draft.metadata || {}),
+      ai_provider: run.ai?.provider ?? providerName,
+      ai_model: run.ai?.model ?? input.model,
+      duration_tier: run.duration_tier,
+      llm_calls: run.llm_calls,
+      generating_stage: "done",
+    };
     const saved = await planStore.save(draft);
     return c.json({ plan: saved, ok: true }, 201);
   } catch (err) {

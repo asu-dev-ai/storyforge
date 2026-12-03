@@ -18,7 +18,7 @@
  * output. Wiring into /api/generate/plan is done in index.ts.
  */
 
-import type { PromptMessage } from "./prompt-engine";
+import { buildFullPlanPrompt, type PlanInput, type PromptMessage } from "./prompt-engine";
 
 export const WORDS_PER_SECOND = 2.55; // 153 wpm natural documentary voice
 export const MIN_DURATION_S = 30;
@@ -261,6 +261,7 @@ ${JSON.stringify(
     end_s: chapter.end_s,
     duration_s: chapter.end_s - chapter.start_s,
     word_budget: wb,
+    beats: chapter.beats,
     previous_chapters: priorChapterTitles,
   },
   null,
@@ -348,5 +349,211 @@ export function planMode(durationSeconds: number): {
     tier,
     stages: ["beat_sheet", "chapter_scenes xN", "assembly", "self_check"],
     estimated_llm_calls: 2 + chapters,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Orchestrator — runs the tiered pipeline through an injected LLM call.
+// This module never talks to a provider directly; index.ts wires generateJSON.
+// ---------------------------------------------------------------------------
+
+export interface DirectorCallOptions {
+  maxTokens?: number;
+  temperature?: number;
+}
+
+export interface DirectorAIInfo {
+  provider: string;
+  model: string;
+  baseUrl?: string;
+}
+
+export type DirectorCall = <T>(
+  messages: PromptMessage[],
+  opts?: DirectorCallOptions,
+) => Promise<{ data: T; ai: DirectorAIInfo }>;
+
+export interface DirectorProgress {
+  onProgress?: (stage: string, partialPlan: Record<string, unknown>) => Promise<void> | void;
+}
+
+export interface DirectorRunResult {
+  plan: Record<string, unknown>;
+  ai: DirectorAIInfo | null;
+  duration_tier: DurationTier;
+  stages_run: string[];
+  llm_calls: number;
+  self_check: Record<string, unknown> | null;
+  fallback_used: string | null;
+  errors: string[];
+}
+
+function toPlanInput(input: DirectorInput): PlanInput {
+  return {
+    idea: input.idea,
+    duration: `${Math.round(clampDuration(input.duration_seconds ?? 60))} seconds`,
+    platform: input.platform,
+    tone: input.tone,
+    language: input.language,
+  };
+}
+
+/** Single-pass prompt = existing full-plan prompt + director craft rules + budgets. */
+export function buildEnhancedFullPlanPrompt(input: DirectorInput): PromptMessage[] {
+  const base = buildFullPlanPrompt(toPlanInput(input));
+  const d = clampDuration(input.duration_seconds ?? 60);
+  const wb = wordBudget(d);
+  const sb = sceneBudget(d);
+  const rules = `${PROSE_CRAFT_RULES}
+
+${ACT_STRUCTURE_RULES}
+
+${VISUAL_CRAFT_RULES}
+
+Hard budgets:
+- Word budget for narration: ${wb.target} (allowed ${wb.min}-${wb.max})
+- Scene budget: ${sb.scenes_min}-${sb.scenes_max} scenes, ~${sb.avg_scene_s}s average each
+- Duration tier: ${planTier(d)} (${d}s)
+- scene durations must sum to ${d} (±3s)`;
+  const last = base[base.length - 1];
+  return [...base.slice(0, -1), { ...last, content: `${last.content}\n\n${rules}` }];
+}
+
+async function bestEffortSelfCheck(
+  call: DirectorCall,
+  plan: Record<string, unknown>,
+  llm: { count: number },
+  stages: string[],
+  errors: string[],
+): Promise<Record<string, unknown> | null> {
+  try {
+    const { data } = await call<Record<string, unknown>>(
+      buildSelfCheckPrompt(JSON.stringify(plan).slice(0, 60000)),
+      { maxTokens: 1500, temperature: 0.2 },
+    );
+    llm.count += 1;
+    stages.push("self_check");
+    return data;
+  } catch (err) {
+    errors.push(`self_check_failed: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+}
+
+/**
+ * Run the duration-tiered plan generation.
+ * short  -> enhanced single-pass + self-check
+ * medium/long -> beat sheet -> per-chapter scenes -> assembly + self-check;
+ *                any stage failure falls back to enhanced single-pass once.
+ */
+export async function runDirector(
+  input: DirectorInput,
+  call: DirectorCall,
+  progress: DirectorProgress = {},
+): Promise<DirectorRunResult> {
+  const d = clampDuration(input.duration_seconds ?? 60);
+  const tier = planTier(d);
+  const stages: string[] = [];
+  const errors: string[] = [];
+  const llm = { count: 0 };
+  let ai: DirectorAIInfo | null = null;
+
+  const singlePass = async (): Promise<Record<string, unknown>> => {
+    const { data, ai: a } = await call<Record<string, unknown>>(buildEnhancedFullPlanPrompt(input), {
+      maxTokens: 6000,
+      temperature: 0.7,
+    });
+    llm.count += 1;
+    ai = a;
+    return data;
+  };
+
+  let plan: Record<string, unknown> | null = null;
+  let fallback: string | null = null;
+
+  if (tier === "short") {
+    plan = await singlePass();
+    stages.push("full_plan");
+    await progress.onProgress?.("full_plan", plan);
+  } else {
+    try {
+      // Stage 1 — beat sheet
+      const beat = await call<Record<string, unknown>>(buildBeatSheetPrompt(input), {
+        maxTokens: 3000,
+        temperature: 0.7,
+      });
+      llm.count += 1;
+      ai = beat.ai;
+      stages.push("beat_sheet");
+      await progress.onProgress?.("beat_sheet", beat.data);
+
+      // Deterministic chapter timing; enrich titles/beats from the beat sheet.
+      const beatChapters = Array.isArray(beat.data.chapters) ? (beat.data.chapters as any[]) : [];
+      const chapters = chapterPlan(d).map((ch, i) => ({
+        ...ch,
+        title_hint: typeof beatChapters[i]?.title === "string" ? beatChapters[i].title : ch.title_hint,
+        beats: Array.isArray(beatChapters[i]?.key_beats) ? beatChapters[i].key_beats : [],
+      }));
+
+      // Stage 2 — scenes per chapter (keeps every LLM call small)
+      const priorTitles: string[] = [];
+      const chapterPayload: Array<Record<string, unknown>> = [];
+      for (const ch of chapters) {
+        const { data, ai: a } = await call<Record<string, unknown>>(
+          buildChapterScenesPrompt(input, ch, priorTitles),
+          { maxTokens: 5000, temperature: 0.7 },
+        );
+        llm.count += 1;
+        ai = a;
+        stages.push(`chapter_${ch.index}`);
+        chapterPayload.push({
+          chapter: {
+            index: ch.index,
+            act: ch.act,
+            title: ch.title_hint,
+            start_s: ch.start_s,
+            end_s: ch.end_s,
+            beats: ch.beats,
+          },
+          scenes: Array.isArray(data.scenes) ? data.scenes : [],
+        });
+        priorTitles.push(ch.title_hint);
+        await progress.onProgress?.(`chapter_${ch.index}`, {
+          partial_chapters: chapterPayload,
+        });
+      }
+
+      // Stage 3 — assembly
+      const asm = await call<Record<string, unknown>>(
+        buildAssemblyPrompt(input, JSON.stringify(chapterPayload)),
+        { maxTokens: tier === "long" ? 16000 : 10000, temperature: 0.6 },
+      );
+      llm.count += 1;
+      ai = asm.ai;
+      stages.push("assembly");
+      plan = asm.data;
+      await progress.onProgress?.("assembly", plan);
+    } catch (err) {
+      errors.push(`hierarchical_failed: ${err instanceof Error ? err.message : String(err)}`);
+      fallback = "enhanced_single_pass";
+      plan = await singlePass();
+      stages.push("fallback_full_plan");
+      await progress.onProgress?.("fallback_full_plan", plan);
+    }
+  }
+
+  if (!plan) throw new Error("Director produced no plan");
+
+  const selfCheck = await bestEffortSelfCheck(call, plan, llm, stages, errors);
+
+  return {
+    plan,
+    ai,
+    duration_tier: tier,
+    stages_run: stages,
+    llm_calls: llm.count,
+    self_check: selfCheck,
+    fallback_used: fallback,
+    errors,
   };
 }
