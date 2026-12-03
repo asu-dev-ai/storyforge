@@ -487,9 +487,12 @@
         const target = Number(btn.getAttribute("data-goto"));
         if (target === state.step || target > state.maxStep) return;
         if (target > state.step) {
+          // Validate every step being left (state.step .. target-1), not the
+          // destination step — the destination is where the user is going to
+          // fill things in, so it must not block the jump.
           for (let i = state.step; i < target; i++) {
-            if (!validateStep(i + 1)) {
-              failToStep(i + 1);
+            if (!validateStep(i)) {
+              failToStep(i);
               return;
             }
           }
@@ -1427,7 +1430,10 @@
         generatePlan();
         return;
       }
-      if (!validateStep(state.step + 1)) return;
+      // Validate the step we are ON before leaving it. Validating step+1 here
+      // made the next step's error (e.g. "Choose a category.") appear while the
+      // current panel (Duration) was still visible.
+      if (!validateStep(state.step)) return;
       showStep(state.step + 1);
     });
 
