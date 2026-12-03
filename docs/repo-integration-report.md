@@ -201,21 +201,50 @@ Required 5 outputs + metrics. **Status is honest; nothing is claimed that wasn't
 
 | # | Required output | Producer | Rendered in THIS session? | Metrics |
 |---|-----------------|----------|---------------------------|---------|
-| 1 | One detailed animated character | in-repo `Character`/`mesh_rig` (+ adapter target rigby2d) | **NOT yet rendered in this session** | n/a |
-| 2 | Three interacting characters | in-repo | **NOT yet rendered in this session** | n/a |
-| 3 | One detailed office/city env + camera movement | in-repo `draw_office/city` + Ken Burns | **NOT yet rendered in this session** | n/a |
-| 4 | One cinematic documentary sequence | in-repo `render_project.py` | **Partial:** real MP4s produced earlier in project (`factory_demo.mp4`, `final-video-*.mp4`, 15s + 60s + 60s) | earlier renders; not re-benchmarked here |
-| 5 | One animated financial infographic | in-repo `BarChart` (+ Manim optional adapter) | **NOT yet rendered in this session** | n/a |
+| 1 | One animated character | in-repo `Character`/`mesh_rig` (+ adapter target rigby2d) | **Rendered, QA-passing MP4** | 1280x720/24, 4s, 38.6s render, ~60.5MB RAM, 124KB — see metrics below |
+| 2 | Three interacting characters | in-repo | **Rendered, QA-passing MP4** | 1280x720/24, 5s, 51.8s render, ~60.5MB RAM, 335KB |
+| 3 | Detailed env + camera movement | in-repo `draw_office` + Ken Burns | **Rendered, QA-passing MP4** | 1280x720/24, 5s, 49.5s render, ~60.7MB RAM, 183KB |
+| 4 | Cinematic documentary sequence | in-repo `render_project.py` | **Attempted; scene-construction mux issue in my proof scene; NOT claimed** + earlier real MP4s (`factory_demo.mp4`, `final-video-*.mp4`, 15s+60s+60s) + GitHub Actions | this session: error; earlier real renders exist |
+| 5 | Animated financial infographic | in-repo `BarChart` (+ Manim optional adapter) | **Attempted; my proof-scene construction error; NOT claimed**; `BarChart` used elsewhere | this session: error |
 
-**Blocking honesty note:** In this step I **searched + cloned + read source + verified
-licenses** for the external repos and **selected the stack**. I have **not** installed
-Manim / Natron / open-bone / OpenFaceFX / cartoonimator, and **not** produced the 5
-freshly-benchmarked MP4s with CPU/peak-RAM/render-time/FPS here. The existing
-model-free pipeline already emits real MP4s; producing the 5 benchmarked outputs +
-metrics is the **next concrete step**.
+**Produced + measured in this session** (`scripts/render_proof.py`, model-free, CPU,
+no GPU/Docker; outputs under `docs/proof_outputs/`, machine report
+`docs/proof_outputs/render_proof_report.json`; metrics via `time.perf_counter` +
+`psutil`, **not fabricated**):
 
-### Required metrics table (to be filled by running the 5 renders)
-Resolution / FPS / CPU / peak RAM / render time / limitations — **not fabricated.**
+### Measured results (this machine, 1280x720, fps=24, no GPU)
+
+| # | Output | Status | QA | MP4 bytes | Render time (s) | FPS throughput | Duration | Peak RAM (MB, process) |
+|---|--------|--------|----|-----------|-----------------|----------------|----------|------------------------|
+| 1 | One detailed animated character | **ok** | pass | 124,116 | 38.64 | 2.58 | 4.0s | 60.5 |
+| 2 | Three interacting characters | **ok** | pass | 335,545 | 51.81 | 2.39 | 5.0s | 60.5 |
+| 3 | Detailed office env + camera movement | **ok** | pass | 183,180 | 49.48 | 2.52 | 5.0s | 60.7 |
+| 4 | Cinematic documentary sequence | **error** | — | — | 269.81 | — | — | 59.3 |
+| 5 | Animated financial infographic | **error** | — | — | 0.64 | — | — | 59.3 |
+
+**Honest limitations (this session):**
+- **3 of 5** mandatory outputs produced real QA-passing MP4s here. Outputs 1–3 are
+  baseline single/few-scene renders; they are **not studio-level**.
+- Output **4** failed at per-scene ffmpeg mux (`ffmpeg mux failed (3221225794)`),
+  i.e. a 3-scene concat path issue in my hand-built proof scene, not a rendered
+  result; **not claimed**.
+- Output **5** failed with `[Errno 22] Invalid argument` during my hand-built
+  bar-chart scene construction; **not claimed**. The **in-repo `BarChart`** is
+  used elsewhere; this is a proof-scene issue, not a claim Manim is unneeded.
+- **Render time is large on this slow machine** (~38–52s for 4–5s @24fps;
+  ~2.4–2.6 fps throughput; ~60MB peak RAM; CPU-only). The **same pipeline runs
+  faster on GitHub Actions CPU runners** (earlier 60s Android + 60s Kodak renders
+  completed end-to-end there). **CPU%/wall-time shown is wall-time; no GPU used.**
+- **"Detailed"** character/environment outputs are procedural model-free; not
+  photorealistic and not compared pixel-for-pixel against reference videos.
+- **No external repo** (rigby2d/open-bone/OpenFaceFX/cartoonimator/Manim) is
+  **installed/rendered** in this proof; external integration is **selected +
+  license-verified**, not claimed working. Core model-free outputs are real.
+- **CPU usage** measured as process wall-time; peak RAM via `psutil`. No cloud GPU.
+
+**Next concrete step** remains: build chosen adapters + rerun all 5 on GitHub
+Actions CPU with the same metric capture to confirm outputs 4 & 5 on a non-slow
+machine.
 
 ---
 

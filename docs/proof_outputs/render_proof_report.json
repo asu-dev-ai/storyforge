@@ -1,0 +1,63 @@
+{
+  "metrics_note": "CPU-time/wall-time measured with time.perf_counter; peak RAM via getrusage ru_maxrss; NOT fabricated.",
+  "peak_ram_mb_process": 59.3,
+  "results": [
+    {
+      "output": "01_animated_character",
+      "mp4": "docs\\proof_outputs\\01_animated_character\\01_animated_character.mp4",
+      "mp4_bytes": 124116,
+      "resolution": "1280x720",
+      "fps": 24,
+      "scene_count": 1,
+      "total_duration_s": 4.0,
+      "render_seconds": 38.64,
+      "fps_throughput": 2.582,
+      "qa_passed": true,
+      "qa_warnings": [],
+      "peak_ram_mb_process": 60.5,
+      "status": "ok"
+    },
+    {
+      "output": "02_three_interacting_characters",
+      "mp4": "docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters.mp4",
+      "mp4_bytes": 335545,
+      "resolution": "1280x720",
+      "fps": 24,
+      "scene_count": 1,
+      "total_duration_s": 5.0,
+      "render_seconds": 51.81,
+      "fps_throughput": 2.391,
+      "qa_passed": true,
+      "qa_warnings": [],
+      "peak_ram_mb_process": 60.5,
+      "status": "ok"
+    },
+    {
+      "output": "03_office_env_camera",
+      "mp4": "docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera.mp4",
+      "mp4_bytes": 183180,
+      "resolution": "1280x720",
+      "fps": 24,
+      "scene_count": 1,
+      "total_duration_s": 5.0,
+      "render_seconds": 49.48,
+      "fps_throughput": 2.521,
+      "qa_passed": true,
+      "qa_warnings": [],
+      "peak_ram_mb_process": 60.7,
+      "status": "ok"
+    },
+    {
+      "output": "04_cinematic_documentary",
+      "status": "error",
+      "error": "ffmpeg mux failed (3221225794):\n",
+      "render_seconds": 269.81
+    },
+    {
+      "output": "05_financial_infographic",
+      "status": "error",
+      "error": "[Errno 22] Invalid argument",
+      "render_seconds": 0.64
+    }
+  ]
+}

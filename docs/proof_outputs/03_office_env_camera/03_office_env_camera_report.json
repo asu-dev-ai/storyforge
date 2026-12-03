@@ -1,0 +1,544 @@
+{
+  "project_path": "C:\\Users\\asu\\AppData\\Local\\Temp\\render_proof_zo7rsjft\\03_office_env_camera.json",
+  "project_id": "p3",
+  "title": "Detailed Environment + Camera",
+  "model_free": true,
+  "output_video": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera.mp4",
+  "output_srt": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera.srt",
+  "output_report": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera_report.json",
+  "render_settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "crf": 20,
+    "preset": "veryfast"
+  },
+  "scene_count": 1,
+  "total_duration_s": 5.0,
+  "total_frames": 120,
+  "total_render_seconds": 47.595,
+  "overall_fps_throughput": 2.521,
+  "scene_reports": [
+    {
+      "scene_id": "s1",
+      "duration_s": 5.0,
+      "frames": 120,
+      "fps": 24,
+      "segment_path": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_segment_00_s1.mp4",
+      "segment_bytes": 183180,
+      "render_seconds": 47.059,
+      "fps_render_throughput": 2.55,
+      "qa_samples": [
+        {
+          "frame": 0,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8212587237358093,
+          "contrast": 0.15480640530586243,
+          "edge_density": 0.023858506944444444,
+          "empty_space_ratio": 0.9691286892361111,
+          "center_of_mass": [
+            0.47737896040505357,
+            0.6107949881626253
+          ],
+          "third_rule_offset": 0.15450173829877792,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 12,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8212581276893616,
+          "contrast": 0.1552632600069046,
+          "edge_density": 0.024635416666666667,
+          "empty_space_ratio": 0.9677777777777777,
+          "center_of_mass": [
+            0.4773511036116881,
+            0.6107853687187129
+          ],
+          "third_rule_offset": 0.15447924655531223,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 24,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.821263313293457,
+          "contrast": 0.15524956583976746,
+          "edge_density": 0.024619140625,
+          "empty_space_ratio": 0.9677864583333333,
+          "center_of_mass": [
+            0.47734204536726693,
+            0.6107764205894869
+          ],
+          "third_rule_offset": 0.1544740390753091,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 36,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8212658166885376,
+          "contrast": 0.15524975955486298,
+          "edge_density": 0.024599609375,
+          "empty_space_ratio": 0.9676171875,
+          "center_of_mass": [
+            0.4773220784840001,
+            0.6107659678399753
+          ],
+          "third_rule_offset": 0.154459207752002,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 48,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8211844563484192,
+          "contrast": 0.155495285987854,
+          "edge_density": 0.024853515625,
+          "empty_space_ratio": 0.9675868055555555,
+          "center_of_mass": [
+            0.47721751912680355,
+            0.6107883194834808
+          ],
+          "third_rule_offset": 0.15435364785250302,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 60,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8205254077911377,
+          "contrast": 0.15752138197422028,
+          "edge_density": 0.025478515625,
+          "empty_space_ratio": 0.96671875,
+          "center_of_mass": [
+            0.4763319309757924,
+            0.6109077293766008
+          ],
+          "third_rule_offset": 0.153485041666696,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 72,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8194710612297058,
+          "contrast": 0.16003398597240448,
+          "edge_density": 0.025736762152777776,
+          "empty_space_ratio": 0.9676540798611111,
+          "center_of_mass": [
+            0.47547363399793047,
+            0.6113764667819548
+          ],
+          "third_rule_offset": 0.15251515097298848,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 84,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8192904591560364,
+          "contrast": 0.1604672074317932,
+          "edge_density": 0.025856119791666667,
+          "empty_space_ratio": 0.9663693576388889,
+          "center_of_mass": [
+            0.4753165731743624,
+            0.61145283090921
+          ],
+          "third_rule_offset": 0.1523410911566757,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 96,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8192701935768127,
+          "contrast": 0.16047969460487366,
+          "edge_density": 0.026027560763888888,
+          "empty_space_ratio": 0.9662337239583333,
+          "center_of_mass": [
+            0.47531974293463086,
+            0.61147254815799
+          ],
+          "third_rule_offset": 0.1523369004194889,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 108,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8192762732505798,
+          "contrast": 0.16046950221061707,
+          "edge_density": 0.02597873263888889,
+          "empty_space_ratio": 0.966259765625,
+          "center_of_mass": [
+            0.4753143120602305,
+            0.6114627262108139
+          ],
+          "third_rule_offset": 0.15233539760049522,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 119,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8192782402038574,
+          "contrast": 0.16003502905368805,
+          "edge_density": 0.02523220486111111,
+          "empty_space_ratio": 0.966982421875,
+          "center_of_mass": [
+            0.4753396927160443,
+            0.61147113744295
+          ],
+          "third_rule_offset": 0.15235600595781523,
+          "warnings": [
+            "large_empty_space"
+          ]
+        }
+      ],
+      "qa_warnings_union": [
+        "large_empty_space"
+      ],
+      "audio": {
+        "audio_path": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_segment_00_s1.wav",
+        "narration_audio": "<synthesized>",
+        "bed_audio": null,
+        "sfx_events": [
+          {
+            "type": "whoosh",
+            "t": 0.2,
+            "duration_s": 0.3
+          }
+        ],
+        "duration_s": 5.0
+      },
+      "silent_segment_path": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_segment_00_s1_silent.mp4"
+    }
+  ],
+  "srt": {
+    "srt_path": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera.srt",
+    "entry_count": 1,
+    "total_duration_s": 5.0
+  },
+  "ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "level": 31,
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "has_b_frames": 2,
+        "pix_fmt": "yuv420p",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 61440,
+        "duration": "5.000000",
+        "bit_rate": "159550",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "120",
+        "extradata_size": 45,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.24.100 libx264"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "22050",
+        "channels": 1,
+        "channel_layout": "mono",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "seek_preroll": 1024,
+        "id": "0x2",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/22050",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 110250,
+        "duration": "5.000000",
+        "bit_rate": "124862",
+        "nb_frames": "109",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      }
+    ],
+    "format": {
+      "duration": "5.000000",
+      "size": "183180",
+      "bit_rate": "293088"
+    }
+  },
+  "qa": {
+    "video_path": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera.mp4",
+    "gates": {
+      "duration": {
+        "expected_s": 5.0,
+        "actual_s": 5.0,
+        "tolerance_s": 1.0,
+        "ok": true
+      },
+      "resolution": {
+        "expected": [
+          1280,
+          720
+        ],
+        "actual": [
+          1280,
+          720
+        ],
+        "ok": true
+      },
+      "black_frames": {
+        "sampled": 5,
+        "black_frames": 0,
+        "black_ratio": 0.0,
+        "ok": true
+      },
+      "contrast": {
+        "sampled": 5,
+        "low_contrast_frames": 0,
+        "low_contrast_ratio": 0.0,
+        "ok": true
+      },
+      "first_frame_decode": {
+        "ok": true,
+        "size": [
+          1280,
+          720
+        ]
+      }
+    },
+    "warnings": [],
+    "passed": true,
+    "ffprobe": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "level": 31,
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.64001f",
+          "width": 1280,
+          "height": 720,
+          "coded_width": 1280,
+          "coded_height": 720,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 61440,
+          "duration": "5.000000",
+          "bit_rate": "159550",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "120",
+          "extradata_size": 45,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc63.24.100 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "22050",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "seek_preroll": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/22050",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 110250,
+          "duration": "5.000000",
+          "bit_rate": "124862",
+          "nb_frames": "109",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "183180",
+        "bit_rate": "293088"
+      }
+    },
+    "frame_count_probe": 120,
+    "fps_probe": 24.0
+  },
+  "artifacts": {
+    "segments": [
+      "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_segment_00_s1.mp4"
+    ],
+    "silent_segments": [
+      "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_segment_00_s1_silent.mp4"
+    ],
+    "audio_wavs": [
+      "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_segment_00_s1.wav"
+    ],
+    "concat_list": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\_03_office_env_camera_concat_list.txt",
+    "srt": "D:\\New folder (2)\\docs\\proof_outputs\\03_office_env_camera\\03_office_env_camera.srt"
+  }
+}

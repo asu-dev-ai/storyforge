@@ -1,0 +1,544 @@
+{
+  "project_path": "C:\\Users\\asu\\AppData\\Local\\Temp\\render_proof_zo7rsjft\\02_three_interacting_characters.json",
+  "project_id": "p2",
+  "title": "Three Interacting Characters",
+  "model_free": true,
+  "output_video": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters.mp4",
+  "output_srt": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters.srt",
+  "output_report": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters_report.json",
+  "render_settings": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "crf": 20,
+    "preset": "veryfast"
+  },
+  "scene_count": 1,
+  "total_duration_s": 5.0,
+  "total_frames": 120,
+  "total_render_seconds": 50.194,
+  "overall_fps_throughput": 2.391,
+  "scene_reports": [
+    {
+      "scene_id": "s1",
+      "duration_s": 5.0,
+      "frames": 120,
+      "fps": 24,
+      "segment_path": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_segment_00_s1.mp4",
+      "segment_bytes": 335545,
+      "render_seconds": 49.672,
+      "fps_render_throughput": 2.416,
+      "qa_samples": [
+        {
+          "frame": 0,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.815314531326294,
+          "contrast": 0.16531939804553986,
+          "edge_density": 0.027599826388888887,
+          "empty_space_ratio": 0.9650748697916667,
+          "center_of_mass": [
+            0.5022992613199323,
+            0.6095976038168668
+          ],
+          "third_rule_offset": 0.17399287880534672,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 12,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8154768347740173,
+          "contrast": 0.1662144958972931,
+          "edge_density": 0.029334852430555555,
+          "empty_space_ratio": 0.9623253038194445,
+          "center_of_mass": [
+            0.5017766557277817,
+            0.609501381314895
+          ],
+          "third_rule_offset": 0.17451815251364272,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 24,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8155332207679749,
+          "contrast": 0.16569989919662476,
+          "edge_density": 0.02931423611111111,
+          "empty_space_ratio": 0.9619813368055555,
+          "center_of_mass": [
+            0.5016569777911353,
+            0.6091781712408211
+          ],
+          "third_rule_offset": 0.17473730148175895,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 36,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8158854842185974,
+          "contrast": 0.16571982204914093,
+          "edge_density": 0.02865451388888889,
+          "empty_space_ratio": 0.9609364149305556,
+          "center_of_mass": [
+            0.5007524164440215,
+            0.6092945540962217
+          ],
+          "third_rule_offset": 0.1755536890177427,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 48,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.815656304359436,
+          "contrast": 0.16513176262378693,
+          "edge_density": 0.029893663194444444,
+          "empty_space_ratio": 0.9608387586805556,
+          "center_of_mass": [
+            0.49865430653994347,
+            0.6091379521219912
+          ],
+          "third_rule_offset": 0.17504450056812257,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 60,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8154017925262451,
+          "contrast": 0.16345293819904327,
+          "edge_density": 0.028607855902777778,
+          "empty_space_ratio": 0.9630718315972222,
+          "center_of_mass": [
+            0.4829416965017974,
+            0.6094771094065706
+          ],
+          "third_rule_offset": 0.16016650021010276,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 72,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8178831934928894,
+          "contrast": 0.1611047387123108,
+          "edge_density": 0.028916015625,
+          "empty_space_ratio": 0.9629915364583334,
+          "center_of_mass": [
+            0.46663622910185976,
+            0.6078592922060172
+          ],
+          "third_rule_offset": 0.14569821313670825,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 84,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8182629346847534,
+          "contrast": 0.16053327918052673,
+          "edge_density": 0.02738498263888889,
+          "empty_space_ratio": 0.9617990451388889,
+          "center_of_mass": [
+            0.4643023533104881,
+            0.6073832665519883
+          ],
+          "third_rule_offset": 0.14376162813119991,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 96,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.818579375743866,
+          "contrast": 0.16036897897720337,
+          "edge_density": 0.027964409722222222,
+          "empty_space_ratio": 0.9633626302083333,
+          "center_of_mass": [
+            0.46376781666736283,
+            0.6074590357485211
+          ],
+          "third_rule_offset": 0.14324349200419043,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 108,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8183883428573608,
+          "contrast": 0.1602519452571869,
+          "edge_density": 0.027905815972222223,
+          "empty_space_ratio": 0.9637955729166666,
+          "center_of_mass": [
+            0.4639919914521364,
+            0.6073161288125971
+          ],
+          "third_rule_offset": 0.14350669421658907,
+          "warnings": [
+            "large_empty_space"
+          ]
+        },
+        {
+          "frame": 119,
+          "width": 1280,
+          "height": 720,
+          "brightness": 0.8181243538856506,
+          "contrast": 0.15979452431201935,
+          "edge_density": 0.026340060763888888,
+          "empty_space_ratio": 0.9649229600694444,
+          "center_of_mass": [
+            0.46448149029752706,
+            0.6076141952499181
+          ],
+          "third_rule_offset": 0.1438298767834093,
+          "warnings": [
+            "large_empty_space"
+          ]
+        }
+      ],
+      "qa_warnings_union": [
+        "large_empty_space"
+      ],
+      "audio": {
+        "audio_path": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_segment_00_s1.wav",
+        "narration_audio": "<synthesized>",
+        "bed_audio": null,
+        "sfx_events": [
+          {
+            "type": "whoosh",
+            "t": 0.2,
+            "duration_s": 0.3
+          }
+        ],
+        "duration_s": 5.0
+      },
+      "silent_segment_path": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_segment_00_s1_silent.mp4"
+    }
+  ],
+  "srt": {
+    "srt_path": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters.srt",
+    "entry_count": 1,
+    "total_duration_s": 5.0
+  },
+  "ffprobe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "level": 31,
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "has_b_frames": 2,
+        "pix_fmt": "yuv420p",
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 61440,
+        "duration": "5.000000",
+        "bit_rate": "403449",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "120",
+        "extradata_size": 45,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler",
+          "encoder": "Lavc63.24.100 libx264"
+        }
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_long_name": "AAC (Advanced Audio Coding)",
+        "profile": "LC",
+        "codec_type": "audio",
+        "codec_tag_string": "mp4a",
+        "codec_tag": "0x6134706d",
+        "mime_codec_string": "mp4a.40.2",
+        "sample_fmt": "fltp",
+        "sample_rate": "22050",
+        "channels": 1,
+        "channel_layout": "mono",
+        "bits_per_sample": 0,
+        "initial_padding": 1024,
+        "seek_preroll": 1024,
+        "id": "0x2",
+        "r_frame_rate": "0/0",
+        "avg_frame_rate": "0/0",
+        "time_base": "1/22050",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 110250,
+        "duration": "5.000000",
+        "bit_rate": "124862",
+        "nb_frames": "109",
+        "extradata_size": 5,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "SoundHandler"
+        }
+      }
+    ],
+    "format": {
+      "duration": "5.000000",
+      "size": "335545",
+      "bit_rate": "536872"
+    }
+  },
+  "qa": {
+    "video_path": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters.mp4",
+    "gates": {
+      "duration": {
+        "expected_s": 5.0,
+        "actual_s": 5.0,
+        "tolerance_s": 1.0,
+        "ok": true
+      },
+      "resolution": {
+        "expected": [
+          1280,
+          720
+        ],
+        "actual": [
+          1280,
+          720
+        ],
+        "ok": true
+      },
+      "black_frames": {
+        "sampled": 5,
+        "black_frames": 0,
+        "black_ratio": 0.0,
+        "ok": true
+      },
+      "contrast": {
+        "sampled": 5,
+        "low_contrast_frames": 0,
+        "low_contrast_ratio": 0.0,
+        "ok": true
+      },
+      "first_frame_decode": {
+        "ok": true,
+        "size": [
+          1280,
+          720
+        ]
+      }
+    },
+    "warnings": [],
+    "passed": true,
+    "ffprobe": {
+      "streams": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+          "profile": "High",
+          "level": 31,
+          "codec_type": "video",
+          "codec_tag_string": "avc1",
+          "codec_tag": "0x31637661",
+          "mime_codec_string": "avc1.64001f",
+          "width": 1280,
+          "height": 720,
+          "coded_width": 1280,
+          "coded_height": 720,
+          "has_b_frames": 2,
+          "pix_fmt": "yuv420p",
+          "chroma_location": "left",
+          "field_order": "progressive",
+          "is_avc": "true",
+          "nal_length_size": "4",
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 61440,
+          "duration": "5.000000",
+          "bit_rate": "403449",
+          "bits_per_raw_sample": "8",
+          "nb_frames": "120",
+          "extradata_size": 45,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "VideoHandler",
+            "encoder": "Lavc63.24.100 libx264"
+          }
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_long_name": "AAC (Advanced Audio Coding)",
+          "profile": "LC",
+          "codec_type": "audio",
+          "codec_tag_string": "mp4a",
+          "codec_tag": "0x6134706d",
+          "mime_codec_string": "mp4a.40.2",
+          "sample_fmt": "fltp",
+          "sample_rate": "22050",
+          "channels": 1,
+          "channel_layout": "mono",
+          "bits_per_sample": 0,
+          "initial_padding": 1024,
+          "seek_preroll": 1024,
+          "id": "0x2",
+          "r_frame_rate": "0/0",
+          "avg_frame_rate": "0/0",
+          "time_base": "1/22050",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 110250,
+          "duration": "5.000000",
+          "bit_rate": "124862",
+          "nb_frames": "109",
+          "extradata_size": 5,
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "language": "und",
+            "handler_name": "SoundHandler"
+          }
+        }
+      ],
+      "format": {
+        "duration": "5.000000",
+        "size": "335545",
+        "bit_rate": "536872"
+      }
+    },
+    "frame_count_probe": 120,
+    "fps_probe": 24.0
+  },
+  "artifacts": {
+    "segments": [
+      "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_segment_00_s1.mp4"
+    ],
+    "silent_segments": [
+      "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_segment_00_s1_silent.mp4"
+    ],
+    "audio_wavs": [
+      "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_segment_00_s1.wav"
+    ],
+    "concat_list": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\_02_three_interacting_characters_concat_list.txt",
+    "srt": "D:\\New folder (2)\\docs\\proof_outputs\\02_three_interacting_characters\\02_three_interacting_characters.srt"
+  }
+}
