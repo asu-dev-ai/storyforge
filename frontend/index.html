@@ -25,31 +25,31 @@
     <section class="panel" id="wizardView" aria-label="Video plan wizard">
       <div class="panel-head">
         <h2>Create your video plan</h2>
-        <p class="hint">6 quick steps — sirf idea do, baaki sab yahan ho jayega. You can go Back any time.</p>
+        <p class="hint">6 quick steps — just bring your idea, everything else happens here. You can go Back any time.</p>
       </div>
 
       <ol class="stepper" id="stepper" aria-label="Steps"></ol>
 
       <!-- Step 1: Idea -->
       <div class="step-panel" data-step="1">
-        <h3>Apna video idea likho</h3>
+        <h3>Write your video idea</h3>
         <p class="hint">One idea is enough. Example: &ldquo;How coral reefs recover after bleaching&rdquo; or &ldquo;The rise and fall of Blockbuster&rdquo;.</p>
-        <textarea id="idea" rows="6" placeholder="Mera video idea: ...&#10;&#10;Ek do line bhi theek hai — AI khud script, scenes aur SEO bana lega." aria-describedby="ideaHelp"></textarea>
-        <p class="hint small" id="ideaHelp" style="margin-top:8px;">Tip: be specific agar ho sake (kis cheez ke baare mein, kya angle) — better result.</p>
+        <textarea id="idea" rows="6" placeholder="My video idea: ...&#10;&#10;A couple of lines is fine — the AI will build the script, scenes and SEO itself." aria-describedby="ideaHelp"></textarea>
+        <p class="hint small" id="ideaHelp" style="margin-top:8px;">Tip: be specific (what it is about, what angle) — better results.</p>
       </div>
 
       <!-- Step 2: Duration -->
       <div class="step-panel" data-step="2" hidden>
-        <h3>Video kitna lamba ho?</h3>
-        <p class="hint">Duration choose karo. Total seconds neeche dikhenge.</p>
+        <h3>How long should the video be?</h3>
+        <p class="hint">Choose a duration. The total seconds appear below.</p>
         <div class="chips" id="durationChips" role="radiogroup" aria-label="Video duration"></div>
         <p class="duration-value" id="durationValue">Selected: 60 seconds</p>
       </div>
 
       <!-- Step 3: Category -->
       <div class="step-panel" data-step="3" hidden>
-        <h3>Category choose karo</h3>
-        <p class="hint">Topic ka type — isse tone aur structure set hota hai.</p>
+        <h3>Choose a category</h3>
+        <p class="hint">The topic type — it sets the tone and structure.</p>
         <div class="cards" id="categoryGrid">
           <div class="muted">Loading categories&hellip;</div>
         </div>
@@ -61,24 +61,24 @@
 
       <!-- Step 4: Style -->
       <div class="step-panel" data-step="4" hidden>
-        <h3>Style choose karo</h3>
-        <p class="hint">Video ka look kaisa chahiye?</p>
+        <h3>Choose a style</h3>
+        <p class="hint">What look should the video have?</p>
         <div class="cards two" id="styleCards">
           <button type="button" class="card-opt" data-style="reference">
             <span class="tick" aria-hidden="true">&#10003;</span>
             <strong>Reference style</strong>
-            <span class="sub">Kisi aur video jaisa look — apna link ya notes paste karo.</span>
+            <span class="sub">Look like another video — paste your link or notes.</span>
           </button>
           <button type="button" class="card-opt selected" data-style="dynamic">
             <span class="tick" aria-hidden="true">&#10003;</span>
             <strong>Dynamic</strong>
-            <span class="sub">Auto creative — AI khud fresh, original style banayega.</span>
+            <span class="sub">Auto creative — the AI builds a fresh, original style on its own.</span>
           </button>
         </div>
         <div class="ref-row" id="referenceRow" hidden>
           <label class="field" for="referenceNotes">
             <span>Reference link / notes (optional)</span>
-            <input id="referenceNotes" placeholder="https://youtube.com/watch?v=... ya &quot;dark, slow, cinematic voice&quot;" />
+            <input id="referenceNotes" placeholder="https://youtube.com/watch?v=... or &quot;dark, slow, cinematic voice&quot;" />
           </label>
         </div>
       </div>
@@ -86,7 +86,7 @@
       <!-- Step 5: Aspect ratio -->
       <div class="step-panel" data-step="5" hidden>
         <h3>Aspect ratio</h3>
-        <p class="hint">Video kis shape mein banega?</p>
+        <p class="hint">What shape will the video be?</p>
         <div class="cards two" id="aspectCards">
           <button type="button" class="card-opt selected" data-aspect="16:9">
             <span class="tick" aria-hidden="true">&#10003;</span>
@@ -105,8 +105,8 @@
 
       <!-- Step 6: Voiceover + advanced + generate -->
       <div class="step-panel" data-step="6" hidden>
-        <h3>Voiceover choose karo</h3>
-        <p class="hint">Narration ka voice/language.</p>
+        <h3>Choose a voiceover</h3>
+        <p class="hint">The voice and language for narration.</p>
         <div class="cards" id="voiceCards">
           <button type="button" class="card-opt selected" data-language="english" data-provider="fish_audio" data-voice="ethan">
             <span class="tick" aria-hidden="true">&#10003;</span>
@@ -115,7 +115,7 @@
           </button>
           <button type="button" class="card-opt disabled" disabled aria-disabled="true" data-coming-soon="hindi">
             <span class="card-top"><strong>Hindi</strong><span class="badge soon">Coming soon</span></span>
-            <span class="sub">Hindi narration — jaldi aa raha hai.</span>
+            <span class="sub">Hindi narration — coming soon.</span>
           </button>
           <button type="button" class="card-opt disabled" disabled aria-disabled="true" data-coming-soon="more">
             <span class="card-top"><strong>More languages</strong><span class="badge soon">Coming soon</span></span>
@@ -177,12 +177,17 @@
       <div class="result-head">
         <div style="min-width:0;">
           <div class="kicker">Content plan ready</div>
-          <h2 id="resultTitle">—</h2>
+          <div class="title-row">
+            <h2 id="resultTitle">—</h2>
+            <span id="titleCopySlot"></span>
+          </div>
           <div class="result-meta" id="resultMeta"></div>
         </div>
         <div class="result-actions">
           <button type="button" class="btn ghost" id="copyBtn">Copy</button>
+          <button type="button" class="btn ghost" id="copyPromptsBtn">Copy all prompts</button>
           <button type="button" class="btn ghost" id="downloadBtn">Download JSON</button>
+          <button type="button" class="btn ghost" id="downloadMdBtn">Download prompts (.md)</button>
           <button type="button" class="btn primary" id="renderBtn">Send to Render</button>
           <button type="button" class="btn ghost" id="editBtn">&larr; Edit inputs</button>
         </div>
@@ -194,6 +199,7 @@
         <button type="button" class="tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
         <button type="button" class="tab" role="tab" data-tab="script" aria-selected="false">Script</button>
         <button type="button" class="tab" role="tab" data-tab="scenes" aria-selected="false">Scenes</button>
+        <button type="button" class="tab" role="tab" data-tab="assets" aria-selected="false">Assets</button>
         <button type="button" class="tab" role="tab" data-tab="seo" aria-selected="false">SEO</button>
         <button type="button" class="tab" role="tab" data-tab="voice" aria-selected="false">Voiceover</button>
         <button type="button" class="tab" role="tab" data-tab="thumb" aria-selected="false">Thumbnail</button>
@@ -203,8 +209,7 @@
     </section>
 
     <footer class="site-foot">
-      Storyforge — plan runs on the Cloudflare Worker control plane, heavy render runs on GitHub Actions.<br />
-      Frontend: Cloudflare Pages (static, no build step).
+      Storyforge — plan runs on the Cloudflare Worker control plane, heavy render runs on GitHub Actions.
     </footer>
   </main>
 
@@ -216,6 +221,9 @@
     </button>
     <button type="button" class="bar-item" id="plansBtn" aria-haspopup="dialog" aria-expanded="false">
       Recent plans <span class="badge" id="plansCount">&ndash;</span>
+    </button>
+    <button type="button" class="bar-item" id="tasksBtn" aria-haspopup="dialog" aria-expanded="false">
+      Tasks <span class="badge" id="tasksCount">&ndash;</span>
     </button>
     <span class="bar-item" id="apiMode" title="API base in use">same-origin /api/*</span>
     <button type="button" class="bar-item icon" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" title="Settings" aria-label="Settings">&#9881;</button>
@@ -239,16 +247,25 @@
     <div class="pop-body" id="plansList"><span class="muted">Loading&hellip;</span></div>
   </div>
 
+  <!-- Tasks popover -->
+  <div class="popover right" id="tasksPopover" hidden role="dialog" aria-label="Tasks">
+    <div class="pop-head">
+      <span>Tasks</span>
+      <button type="button" class="btn ghost" id="tasksRefresh">Refresh</button>
+    </div>
+    <div class="pop-body" id="tasksList"><span class="muted">Loading&hellip;</span></div>
+  </div>
+
   <!-- Settings modal -->
   <div class="modal" id="settingsModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <h3 id="settingsTitle">API settings</h3>
-      <p class="hint">Default is same-origin <code>/api/*</code> (Cloudflare Pages Function proxy). Cross-origin Worker base URL bhi set kar sakte ho — saved in this browser (localStorage).</p>
+      <p class="hint">Default is same-origin <code>/api/*</code> (Cloudflare Pages Function proxy). You can also set a cross-origin Worker base URL — it is saved in this browser (localStorage).</p>
       <label class="field" for="apiBaseInput">
         <span>Worker API base URL (empty = same-origin /api/*)</span>
         <input id="apiBaseInput" placeholder="https://storyforge-control-plane.&lt;account&gt;.workers.dev" />
       </label>
-      <p class="small muted">Tip: URL param bhi chalta hai — <code>?api=https://your-worker.workers.dev</code>.</p>
+      <p class="small muted">Tip: a URL parameter also works — <code>?api=https://your-worker.workers.dev</code>.</p>
       <div class="modal-actions">
         <button type="button" class="btn primary" id="saveApiBase">Save</button>
         <button type="button" class="btn ghost" id="resetApiBase">Use same origin</button>

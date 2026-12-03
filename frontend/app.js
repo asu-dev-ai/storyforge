@@ -33,7 +33,7 @@
     { n: 6, label: "Voice" },
   ];
 
-  const TABS = ["overview", "script", "scenes", "seo", "voice", "thumb", "raw"];
+  const TABS = ["overview", "script", "scenes", "assets", "seo", "voice", "thumb", "raw"];
 
   const state = {
     step: 1,
@@ -83,6 +83,65 @@
       .filter(Boolean)
       .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
+  }
+
+  function humanSize(bytes) {
+    const n = Number(bytes);
+    if (!isFinite(n) || n <= 0) return "";
+    if (n < 1024) return `${n} B`;
+    const units = ["KB", "MB", "GB", "TB"];
+    let v = n / 1024;
+    let i = 0;
+    while (v >= 1024 && i < units.length - 1) {
+      v /= 1024;
+      i++;
+    }
+    return `${v >= 10 ? v.toFixed(0) : v.toFixed(1)} ${units[i]}`;
+  }
+
+  function relTime(iso) {
+    if (!iso) return "";
+    const t = Date.parse(iso);
+    if (Number.isNaN(t)) return "";
+    const s = Math.max(0, Math.round((Date.now() - t) / 1000));
+    if (s < 60) return "updated just now";
+    const m = Math.floor(s / 60);
+    if (m < 60) return `updated ${m}m ago`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `updated ${h}h ago`;
+    const d = Math.floor(h / 24);
+    return `updated ${d}d ago`;
+  }
+
+  /* ---- shared clipboard helper (used by every Copy button) ---- */
+
+  const copyStore = new Map();
+  let copySeq = 0;
+
+  async function copyText(text) {
+    if (text == null || text === "") return false;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+
+  // Registers the payload and returns a small Copy button that reads it back via [data-copy].
+  function copyBtnHTML(text, label) {
+    const key = `c${++copySeq}`;
+    copyStore.set(key, text == null ? "" : String(text));
+    return `<button type="button" class="btn-copy" data-copy="${key}" aria-label="Copy ${esc(label || "content")}">Copy</button>`;
   }
 
   /* ================================================================
@@ -227,10 +286,10 @@
     }
     box.hidden = false;
     box.className = "error-box";
-    box.innerHTML = `<strong>AI provider configured nahi hai.</strong>
-      <span class="sub">Generation fail hoga jab tak Worker par AI secret set na ho
+    box.innerHTML = `<strong>AI provider is not configured.</strong>
+      <span class="sub">Generation will fail until an AI secret is set on the Worker
       (OPENROUTER_API_KEY / NVIDIA_API_KEY / AI binding / AI_API_KEY+AI_BASE_URL).
-      Worker health mein check karo, phir generate karo.</span>`;
+      Check Worker health first, then generate.</span>`;
   }
 
   function fillProviderSelect(health) {
@@ -472,16 +531,16 @@
     if (n === 1) {
       const v = $("idea").value.trim();
       if (!v) {
-        showStepError("Pehle apna video idea likho.");
+        showStepError("First, write your video idea.");
         return false;
       }
       if (v.length < 8) {
-        showStepError("Idea thoda aur detail mein likho (kam se kam 8 characters).");
+        showStepError("Add a little more detail to your idea (at least 8 characters).");
         return false;
       }
     }
     if (n === 3 && state.templatesLoaded && state.templates.length && !state.category) {
-      showStepError("Ek category choose karo.");
+      showStepError("Choose a category.");
       return false;
     }
     return true;
@@ -653,6 +712,7 @@
     const titles = p.title_options || [];
     const title = seo.title || titles[0] || (plan.input && plan.input.idea) || "Untitled plan";
     $("resultTitle").textContent = title;
+    $("titleCopySlot").innerHTML = copyBtnHTML(title, "plan title");
     const bits = [
       `<span class="pill ${esc(plan.status || "draft")}">${esc(plan.status || "draft")}</span>`,
       `<code>${esc(plan.id)}</code>`,
@@ -673,6 +733,7 @@
       t.setAttribute("aria-selected", String(active));
     });
     $("tabPanels").innerHTML = `<div class="tab-panel">${tabContent(key)}</div>`;
+    if (key === "assets") loadAssets();
   }
 
   function tabContent(key) {
@@ -689,18 +750,21 @@
           ${section("Angle", p.angle)}
           ${section("Idea summary", p.idea_summary)}
           ${section("Target audience", p.target_audience)}
-          ${titles.length ? `<h4>Title options</h4><ol class="title-list">${titles.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
+          ${titles.length ? `<div class="sec-head"><h4>Title options</h4>${copyBtnHTML(titles.join("\n"), "title options")}</div><ol class="title-list">${titles.map((t) => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}
           ${section("Music / SFX notes", p.music_sfx_notes)}
         `;
 
       case "script":
         return p.script
-          ? `<h4>Full script</h4><p>${esc(p.script)}</p>`
+          ? `<div class="sec-head"><h4>Full script</h4>${copyBtnHTML(p.script, "script")}</div><p>${esc(p.script)}</p>`
           : '<span class="muted">No script in this plan.</span>';
 
       case "scenes":
         if (!scenes.length) return '<span class="muted">No scenes in this plan.</span>';
         return `<h4>${scenes.length} scene${scenes.length > 1 ? "s" : ""}</h4>` + scenes.map(sceneCard).join("");
+
+      case "assets":
+        return '<div class="assets-body"><span class="muted">Loading assets&hellip;</span></div>';
 
       case "seo":
         return `
@@ -714,7 +778,7 @@
       case "voice":
         return `
           ${section("Voiceover script", p.voiceover_script)}
-          ${p.captions && p.captions.length ? `<h4>Captions</h4><ol class="title-list">${p.captions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}
+          ${p.captions && p.captions.length ? `<div class="sec-head"><h4>Captions</h4>${copyBtnHTML(p.captions.join("\n"), "captions")}</div><ol class="title-list">${p.captions.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>` : ""}
           ${section("Music / SFX", p.music_sfx_notes)}
         `;
 
@@ -723,7 +787,7 @@
           '<span class="muted">No thumbnail prompt in this plan.</span>';
 
       case "raw":
-        return `<h4>Raw plan JSON</h4><pre class="raw-json">${esc(JSON.stringify(plan, null, 2))}</pre>`;
+        return `<div class="sec-head"><h4>Raw plan JSON</h4>${copyBtnHTML(JSON.stringify(plan, null, 2), "raw JSON")}</div><pre class="raw-json">${esc(JSON.stringify(plan, null, 2))}</pre>`;
 
       default:
         return "";
@@ -732,21 +796,31 @@
 
   function section(label, value) {
     if (!value) return "";
-    return `<h4>${esc(label)}</h4><p>${esc(value)}</p>`;
+    return `<div class="sec-head"><h4>${esc(label)}</h4>${copyBtnHTML(value, label)}</div><p>${esc(value)}</p>`;
   }
 
   function tagBlock(label, arr, cls) {
     if (!Array.isArray(arr) || !arr.length) return "";
-    return `<h4>${esc(label)}</h4><div class="tag-row">${arr
+    const joined = arr.join(cls === "hash" ? " " : ", ");
+    return `<div class="sec-head"><h4>${esc(label)}</h4>${copyBtnHTML(joined, label)}</div><div class="tag-row">${arr
       .map((t) => `<span class="tag-chip ${cls}">${esc(t)}</span>`)
       .join("")}</div>`;
   }
 
   function chapterBlock(chapters) {
     if (!Array.isArray(chapters) || !chapters.length) return "";
-    return `<h4>Chapters</h4><table class="chapters"><tbody>${chapters
+    const text = chapters.map((c) => `${c.time} ${c.title}`).join("\n");
+    return `<div class="sec-head"><h4>Chapters</h4>${copyBtnHTML(text, "chapters")}</div><table class="chapters"><tbody>${chapters
       .map((c) => `<tr><td>${esc(c.time)}</td><td>${esc(c.title)}</td></tr>`)
       .join("")}</tbody></table>`;
+  }
+
+  function sceneField(label, value) {
+    if (!value) return "";
+    return `<div class="scene-cell">
+      <div class="scene-cell-head"><span class="k">${esc(label)}</span>${copyBtnHTML(value, label)}</div>
+      <p>${esc(value)}</p>
+    </div>`;
   }
 
   function sceneCard(s, i) {
@@ -757,14 +831,16 @@
           <span class="scene-idx">${esc(idx)}</span>
           <strong>${esc(s.title || `Scene ${idx}`)}</strong>
           ${s.duration_seconds ? `<span class="pill">${esc(s.duration_seconds)}s</span>` : ""}
-          ${s.on_screen_text ? `<span class="badge accent">${esc(s.on_screen_text)}</span>` : ""}
+          ${s.on_screen_text ? `<span class="badge accent">${esc(s.on_screen_text)}</span>${copyBtnHTML(s.on_screen_text, `scene ${idx} on-screen text`)}` : ""}
+          ${s.narration ? `<span class="scene-head-copy">${copyBtnHTML(s.narration, `scene ${idx} narration`)}</span>` : ""}
         </header>
-        <p class="narration">${esc(s.narration || "")}</p>
+        ${s.narration ? `<p class="narration">${esc(s.narration)}</p>` : ""}
         <div class="scene-grid">
-          ${s.visual_prompt || s.image_prompt ? `<div><span class="k">Visual prompt</span><p>${esc(s.visual_prompt || s.image_prompt)}</p></div>` : ""}
-          ${s.motion_camera ? `<div><span class="k">Camera / motion</span><p>${esc(s.motion_camera)}</p></div>` : ""}
-          ${s.sfx_music_cue ? `<div><span class="k">Music / SFX</span><p>${esc(s.sfx_music_cue)}</p></div>` : ""}
-          ${s.voiceover_notes ? `<div><span class="k">Voice direction</span><p>${esc(s.voiceover_notes)}</p></div>` : ""}
+          ${sceneField("Visual prompt", s.visual_prompt)}
+          ${sceneField("Image prompt", s.image_prompt)}
+          ${sceneField("Camera / motion", s.motion_camera)}
+          ${sceneField("Music / SFX", s.sfx_music_cue)}
+          ${sceneField("Voice direction", s.voiceover_notes)}
         </div>
       </article>`;
   }
@@ -806,35 +882,257 @@
   async function copyPlan() {
     if (!state.plan) return;
     const text = planToText(state.plan);
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { ok = document.execCommand("copy"); } catch { ok = false; }
-      document.body.removeChild(ta);
-    }
-    toast(ok ? "Copied to clipboard" : "Copy failed — use Download JSON");
+    const ok = await copyText(text);
+    toast(ok ? "Copied ✓" : "Copy failed — use Download JSON");
   }
 
-  function downloadPlan() {
-    if (!state.plan) return;
-    const blob = new Blob([JSON.stringify(state.plan, null, 2)], { type: "application/json" });
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `storyforge-plan-${state.plan.id || "plan"}.json`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function downloadPlan() {
+    if (!state.plan) return;
+    downloadBlob(
+      `storyforge-plan-${state.plan.id || "plan"}.json`,
+      JSON.stringify(state.plan, null, 2),
+      "application/json"
+    );
     toast("JSON downloaded");
+  }
+
+  /* ---------- copy all prompts / download markdown ---------- */
+
+  function planTitle(plan) {
+    const p = (plan && plan.plan) || {};
+    const seo = p.seo || {};
+    const titles = Array.isArray(p.title_options) ? p.title_options : [];
+    return seo.title || titles[0] || (plan && plan.input && plan.input.idea) || "Untitled plan";
+  }
+
+  function allPromptsText() {
+    const plan = state.plan;
+    if (!plan) return "";
+    const p = plan.plan || {};
+    const scenes = Array.isArray(p.scenes) ? p.scenes : [];
+    const L = [`PROMPTS — ${planTitle(plan)}`, ""];
+    scenes.forEach((s, i) => {
+      const idx = s.index != null ? s.index : i + 1;
+      L.push(`Scene ${idx}${s.title ? ` — ${s.title}` : ""}`);
+      if (s.narration) L.push(`Narration: ${s.narration}`);
+      if (s.image_prompt) L.push(`Image prompt: ${s.image_prompt}`);
+      if (s.visual_prompt) L.push(`Visual prompt: ${s.visual_prompt}`);
+      if (s.motion_camera) L.push(`Camera / motion: ${s.motion_camera}`);
+      L.push("");
+    });
+    if (p.thumbnail_prompt) L.push("Thumbnail prompt:", p.thumbnail_prompt, "");
+    return L.join("\n").trim();
+  }
+
+  async function copyAllPrompts() {
+    const text = allPromptsText();
+    if (!text) {
+      toast("No prompts in this plan");
+      return;
+    }
+    const ok = await copyText(text);
+    toast(ok ? "Copied ✓" : "Copy failed — try Download prompts (.md)");
+  }
+
+  function planToMarkdown(plan) {
+    const p = (plan && plan.plan) || {};
+    const seo = p.seo || {};
+    const scenes = Array.isArray(p.scenes) ? p.scenes : [];
+    const titles = Array.isArray(p.title_options) ? p.title_options : [];
+    const L = [];
+
+    L.push(`# ${planTitle(plan)}`, "");
+    if (p.hook) L.push(`**Hook:** ${p.hook}`, "");
+    if (p.angle) L.push(`**Angle:** ${p.angle}`, "");
+    if (p.idea_summary) L.push(`**Idea summary:** ${p.idea_summary}`, "");
+    if (p.target_audience) L.push(`**Target audience:** ${p.target_audience}`, "");
+    if (titles.length) {
+      L.push("## Title options", "");
+      titles.forEach((t, i) => L.push(`${i + 1}. ${t}`));
+      L.push("");
+    }
+    if (p.script) L.push("## Script", "", p.script, "");
+
+    if (scenes.length) {
+      L.push(`## Scenes (${scenes.length})`, "");
+      scenes.forEach((s, i) => {
+        const idx = s.index != null ? s.index : i + 1;
+        L.push(`### Scene ${idx}${s.title ? ` — ${s.title}` : ""}`);
+        if (s.duration_seconds) L.push(`**Duration:** ${s.duration_seconds}s`);
+        if (s.narration) L.push(`**Narration:** ${s.narration}`);
+        if (s.visual_prompt) L.push(`**Visual prompt:** ${s.visual_prompt}`);
+        if (s.image_prompt) L.push(`**Image prompt:** ${s.image_prompt}`);
+        if (s.motion_camera) L.push(`**Camera / motion:** ${s.motion_camera}`);
+        if (s.sfx_music_cue) L.push(`**Music / SFX:** ${s.sfx_music_cue}`);
+        if (s.on_screen_text) L.push(`**On-screen text:** ${s.on_screen_text}`);
+        if (s.voiceover_notes) L.push(`**Voice direction:** ${s.voiceover_notes}`);
+        L.push("");
+      });
+    }
+
+    if (seo.title || seo.description || (seo.tags || []).length || (seo.hashtags || []).length || (seo.chapters || []).length) {
+      L.push("## SEO", "");
+      if (seo.title) L.push(`**Title:** ${seo.title}`, "");
+      if (seo.description) L.push(`**Description:** ${seo.description}`, "");
+      if ((seo.tags || []).length) L.push(`**Tags:** ${seo.tags.join(", ")}`, "");
+      if ((seo.hashtags || []).length) L.push(`**Hashtags:** ${seo.hashtags.join(" ")}`, "");
+      if ((seo.chapters || []).length) {
+        L.push("**Chapters:**", "");
+        seo.chapters.forEach((c) => L.push(`- ${c.time} ${c.title}`));
+        L.push("");
+      }
+    }
+
+    if (p.voiceover_script || (p.captions || []).length || p.music_sfx_notes) {
+      L.push("## Voiceover", "");
+      if (p.voiceover_script) L.push(p.voiceover_script, "");
+      if ((p.captions || []).length) {
+        L.push("**Captions:**", "");
+        p.captions.forEach((c) => L.push(`- ${c}`));
+        L.push("");
+      }
+      if (p.music_sfx_notes) L.push(`**Music / SFX:** ${p.music_sfx_notes}`, "");
+    }
+
+    if (p.thumbnail_prompt) L.push("## Thumbnail prompt", "", p.thumbnail_prompt, "");
+    if (p.music_sfx_notes && !p.voiceover_script) L.push(`## Music / SFX notes`, "", p.music_sfx_notes, "");
+
+    return L.join("\n").trim() + "\n";
+  }
+
+  function downloadPromptsMd() {
+    if (!state.plan) return;
+    const name = `${state.plan.id || "plan"}-prompts.md`;
+    downloadBlob(name, planToMarkdown(state.plan), "text/markdown;charset=utf-8");
+    toast("Prompts (.md) downloaded");
+  }
+
+  /* ================================================================
+   * Assets gallery (tab)
+   * ================================================================ */
+
+  const ASSETS_EMPTY = "No assets yet — render the plan to get video, voiceover and images here.";
+
+  function assetKind(item) {
+    const t = String((item && item.type) || "").toLowerCase();
+    if (t === "video" || t === "image" || t === "audio" || t === "other") return t;
+    const ct = String((item && item.content_type) || "").toLowerCase();
+    if (ct.startsWith("video/")) return "video";
+    if (ct.startsWith("image/")) return "image";
+    if (ct.startsWith("audio/")) return "audio";
+    return "other";
+  }
+
+  function assetMeta(item) {
+    const name = (item && item.name) || (item && item.key) || "file";
+    const size = humanSize(item && item.size);
+    return `<span class="asset-info"><span class="asset-name">${esc(name)}</span>${
+      size ? `<span class="asset-size">${esc(size)}</span>` : ""
+    }</span>`;
+  }
+
+  function assetDownload(item) {
+    const url = (item && item.url) || "";
+    if (!url) return "";
+    const name = (item && item.name) || (item && item.key) || "file";
+    return `<a class="btn ghost" href="${esc(url)}" download="${esc(name)}">Download</a>`;
+  }
+
+  function assetRow(item, kind) {
+    const url = (item && item.url) || "";
+    let media = "";
+    if (url && kind === "video") {
+      media = `<video class="asset-media" controls preload="metadata" src="${esc(url)}"></video>`;
+    } else if (url && kind === "audio") {
+      media = `<audio class="asset-media" controls preload="metadata" src="${esc(url)}"></audio>`;
+    }
+    const kindTag = `<span class="badge accent">${esc(kind)}</span>`;
+    const note = !url
+      ? `<span class="muted small">Download unavailable</span>`
+      : kind === "other"
+        ? `<span class="muted small">${esc((item && item.content_type) || "file")}</span>`
+        : "";
+    return `<div class="asset-row">
+      ${media}
+      ${assetMeta(item)}
+      ${kindTag}
+      ${note}
+      ${assetDownload(item)}
+    </div>`;
+  }
+
+  function assetCard(item) {
+    const url = (item && item.url) || "";
+    const name = (item && item.name) || (item && item.key) || "image";
+    return `<div class="asset-card">
+      ${
+        url
+          ? `<a class="asset-thumb" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(name)}">
+              <img src="${esc(url)}" alt="${esc(name)}" loading="lazy" />
+            </a>`
+          : `<div class="asset-thumb missing muted small">Preview unavailable</div>`
+      }
+      ${assetMeta(item)}
+      <div class="asset-card-actions">${assetDownload(item)}</div>
+    </div>`;
+  }
+
+  function renderAssets(items) {
+    const groups = [
+      { label: "Videos", kind: "video" },
+      { label: "Images", kind: "image" },
+      { label: "Audio", kind: "audio" },
+      { label: "Files", kind: "other" },
+    ];
+    return groups
+      .map((g) => {
+        const list = items.filter((it) => assetKind(it) === g.kind);
+        if (!list.length) return "";
+        const body =
+          g.kind === "image"
+            ? `<div class="asset-grid">${list.map(assetCard).join("")}</div>`
+            : list.map((it) => assetRow(it, g.kind)).join("");
+        return `<div class="asset-group"><h4>${g.label} <span class="muted">(${list.length})</span></h4>${body}</div>`;
+      })
+      .join("");
+  }
+
+  async function loadAssets() {
+    const planId = state.plan && state.plan.id;
+    const findBody = () => document.querySelector("#tabPanels .assets-body");
+    const body = findBody();
+    if (!body) return;
+    if (!planId) {
+      body.innerHTML = `<span class="muted">${esc(ASSETS_EMPTY)}</span>`;
+      return;
+    }
+    try {
+      const data = await api(`/api/artifacts?plan_id=${encodeURIComponent(planId)}`);
+      if (state.activeTab !== "assets") return;
+      const target = findBody();
+      if (!target) return;
+      const items = (data && data.items) || [];
+      target.innerHTML = items.length
+        ? renderAssets(items)
+        : `<span class="muted">${esc(ASSETS_EMPTY)}</span>`;
+    } catch {
+      // Endpoint missing or unreachable — show the friendly empty state, never an error.
+      if (state.activeTab !== "assets") return;
+      const target = findBody();
+      if (target) target.innerHTML = `<span class="muted">${esc(ASSETS_EMPTY)}</span>`;
+    }
   }
 
   /* ---------- send to render ---------- */
@@ -924,25 +1222,149 @@
   }
 
   /* ================================================================
+   * Tasks panel (jobs popover)
+   * ================================================================ */
+
+  const TASK_BADGE = {
+    queued: "task-queued",
+    running: "task-running",
+    completed: "task-completed",
+    failed: "task-failed",
+    cancelled: "task-cancelled",
+  };
+
+  const TASKS_EMPTY = "No tasks yet — send a plan to render and its jobs will show up here.";
+  const TASKS_UNAVAILABLE = "Tasks API not available yet";
+
+  let tasksTimer = null;
+
+  function taskRowHTML(job) {
+    const id = (job && job.id) || "";
+    const st = String((job && job.status) || "queued");
+    const type = (job && job.type) || "job";
+    const meta = (job && job.metadata) || {};
+    const planId = meta.plan_id || "";
+    const runUrl = meta.run_url || "";
+    const badgeCls = TASK_BADGE[st] || "task-queued";
+    const canResume = st === "failed" || st === "cancelled" || st === "queued";
+    const canCancel = st === "queued" || st === "running";
+    return `<div class="task-row" data-task-id="${esc(id)}" data-task-status="${esc(st)}">
+      <div class="task-top">
+        <span class="badge ${badgeCls}">${esc(st)}</span>
+        <span class="task-type">${esc(type)}</span>
+        <span class="task-time">${esc(relTime(job.updated_at || job.created_at))}</span>
+      </div>
+      <span class="task-plan"><code>${esc(id)}</code>${planId ? ` &middot; plan <code>${esc(planId)}</code>` : ""}</span>
+      <div class="task-actions">
+        ${canResume ? `<button type="button" class="btn ghost" data-task-action="resume" aria-label="Resume job ${esc(id)}">Resume</button>` : ""}
+        ${canCancel ? `<button type="button" class="btn ghost" data-task-action="cancel" aria-label="Cancel job ${esc(id)}">Cancel</button>` : ""}
+        ${runUrl ? `<a class="task-run" href="${esc(runUrl)}" target="_blank" rel="noopener noreferrer">View run &#8599;</a>` : ""}
+      </div>
+    </div>`;
+  }
+
+  async function loadTasks() {
+    const list = $("tasksList");
+    if (!list) return;
+    try {
+      const data = await api("/api/jobs?limit=20");
+      const items = (data && data.items) || [];
+      $("tasksCount").textContent = String(items.length);
+      if (!items.length) {
+        list.innerHTML = `<span class="muted">${esc(TASKS_EMPTY)}</span>`;
+        return;
+      }
+      list.innerHTML = items.map(taskRowHTML).join("");
+      list.querySelectorAll("[data-task-action]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const row = btn.closest("[data-task-id]");
+          if (!row) return;
+          runTaskAction(
+            row.getAttribute("data-task-id"),
+            btn.getAttribute("data-task-action"),
+            row.getAttribute("data-task-status")
+          );
+        });
+      });
+    } catch (e) {
+      $("tasksCount").textContent = "!";
+      list.innerHTML =
+        e.status === 404
+          ? `<span class="muted">${esc(TASKS_UNAVAILABLE)}</span>`
+          : `<span class="muted">Could not load tasks right now — use Refresh to try again.</span>`;
+    }
+  }
+
+  async function runTaskAction(jobId, action, status) {
+    if (!jobId || (action !== "resume" && action !== "cancel")) return;
+    const label = action === "resume" ? "Resume" : "Cancel";
+    const question =
+      action === "resume"
+        ? `Resume this job?\n\n${jobId} (status: ${status})`
+        : `Cancel this job?\n\n${jobId} (status: ${status})`;
+    if (!window.confirm(question)) return;
+    try {
+      const r = await api(`/api/jobs/${encodeURIComponent(jobId)}/${action}`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      const newStatus = (r && r.job && r.job.status) || "unknown";
+      toast(`${label} requested — status: ${newStatus}`);
+    } catch (e) {
+      toast(`${label} failed: ${e.message}`);
+    }
+    loadTasks();
+  }
+
+  function startTasksAutoRefresh() {
+    stopTasksAutoRefresh();
+    tasksTimer = setInterval(() => {
+      if (!$("tasksPopover").hidden) loadTasks();
+    }, 15000);
+  }
+
+  function stopTasksAutoRefresh() {
+    if (tasksTimer) {
+      clearInterval(tasksTimer);
+      tasksTimer = null;
+    }
+  }
+
+  function openTasks() {
+    loadTasks();
+    startTasksAutoRefresh();
+  }
+
+  /* ================================================================
    * Popovers / modal
    * ================================================================ */
 
+  const POPOVERS = {
+    health: { pop: "healthPopover", btn: "healthBtn" },
+    plans: { pop: "plansPopover", btn: "plansBtn" },
+    tasks: { pop: "tasksPopover", btn: "tasksBtn" },
+  };
+
   function closePopovers() {
-    $("healthPopover").hidden = true;
-    $("plansPopover").hidden = true;
-    $("healthBtn").setAttribute("aria-expanded", "false");
-    $("plansBtn").setAttribute("aria-expanded", "false");
+    Object.keys(POPOVERS).forEach((name) => {
+      $(POPOVERS[name].pop).hidden = true;
+      $(POPOVERS[name].btn).setAttribute("aria-expanded", "false");
+    });
+    stopTasksAutoRefresh();
   }
 
   function togglePopover(name) {
-    const pop = $(name === "health" ? "healthPopover" : "plansPopover");
-    const btn = $(name === "health" ? "healthBtn" : "plansBtn");
+    const cfg = POPOVERS[name];
+    if (!cfg) return;
+    const pop = $(cfg.pop);
+    const btn = $(cfg.btn);
     const willOpen = pop.hidden;
     closePopovers();
     if (willOpen) {
       pop.hidden = false;
       btn.setAttribute("aria-expanded", "true");
       if (name === "plans") loadPlans();
+      if (name === "tasks") openTasks();
     }
   }
 
@@ -1014,15 +1436,40 @@
       t.addEventListener("click", () => renderTab(t.getAttribute("data-tab")));
     });
     $("copyBtn").addEventListener("click", copyPlan);
+    $("copyPromptsBtn").addEventListener("click", copyAllPrompts);
     $("downloadBtn").addEventListener("click", downloadPlan);
+    $("downloadMdBtn").addEventListener("click", downloadPromptsMd);
     $("renderBtn").addEventListener("click", sendToRender);
     $("editBtn").addEventListener("click", showWizard);
+
+    // every Copy button in the result view (registered via copyBtnHTML)
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-copy]");
+      if (!btn) return;
+      const text = copyStore.get(btn.getAttribute("data-copy"));
+      if (text == null) return;
+      const ok = await copyText(text);
+      if (!ok) {
+        toast("Copy failed — try Download JSON");
+        return;
+      }
+      const prev = btn.textContent;
+      btn.textContent = "Copied ✓";
+      btn.classList.add("copied");
+      toast("Copied ✓");
+      setTimeout(() => {
+        btn.textContent = prev;
+        btn.classList.remove("copied");
+      }, 1600);
+    });
 
     // bottom bar
     $("healthBtn").addEventListener("click", () => togglePopover("health"));
     $("plansBtn").addEventListener("click", () => togglePopover("plans"));
+    $("tasksBtn").addEventListener("click", () => togglePopover("tasks"));
     $("healthRefresh").addEventListener("click", loadHealth);
     $("plansRefresh").addEventListener("click", loadPlans);
+    $("tasksRefresh").addEventListener("click", loadTasks);
     $("settingsBtn").addEventListener("click", openSettings);
 
     // settings modal
