@@ -19,9 +19,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # NOTE: wrangler resolves the `functions/` directory relative to the
+      # current working directory, NOT the directory passed to `pages deploy`.
+      # Running from the repo root silently skips frontend/functions, so /api/*
+      # falls through to index.html. We must run from frontend/ and deploy ".".
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy frontend --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'storyforge-factory' }} --branch=${{ github.ref_name }} --commit-dirty=true
+          workingDirectory: frontend
+          command: pages deploy . --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'storyforge-factory' }} --branch=${{ github.ref_name }} --commit-dirty=true

@@ -11,8 +11,10 @@ AI_MODEL = "openrouter/auto"
 # Public base URL of this Worker (not a secret). Default status-callback target for
 # GitHub Actions runs dispatched by POST /api/jobs/:id/render-dispatch.
 WORKER_URL = "https://storyforge-control-plane.asifaliasmr05.workers.dev"
-# GITHUB_REPO = "asu-dev-ai/storyforge"
-# GITHUB_WORKFLOW = "factory-render.yml"
+# GitHub integration: lets POST /api/jobs/:id/render-dispatch and resume
+# workflow_dispatch the render workflow without per-request repo/workflow.
+GITHUB_REPO = "asu-dev-ai/storyforge"
+GITHUB_WORKFLOW = "render-content-plan.yml"
 # AI_PROVIDER = "openrouter" # openrouter | nvidia | workers-ai | openai-compatible
 # AI_MODEL = ""
 # OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
