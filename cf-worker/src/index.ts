@@ -10,10 +10,11 @@ import {
   mapWorkflowStatus,
   verifyGitHubSignature,
 } from "./github";
-import { buildFullPlanPrompt, buildSceneAssetPrompt, type PlanInput } from "./prompt-engine";
+import { buildFullPlanPrompt, buildSceneAssetPrompt, seoLimitsFor, type PlanInput } from "./prompt-engine";
 import { getPlanStore } from "./plan-store";
 import { getStore, storageWarning } from "./store";
-import type { ContentPlan, Env, JobRecord, JobStatus, ScenePlan, SeoPackage } from "./types";
+import { VOICEOVER_PROVIDERS, normalizeVoiceover, voiceoverProvidersSummary } from "./voiceover";
+import type { AspectRatio, ContentPlan, Env, JobRecord, JobStatus, ScenePlan, SeoPackage, StyleMode } from "./types";
 
 type AppEnv = { Bindings: Env };
 
@@ -66,14 +67,83 @@ function asNumber(v: unknown, fallback: number): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
+/**
+ * Resolve the repo path of the content plan a render job should consume.
+ * Order: request body -> job payload -> plan id -> content/plans/<plan_id>.json.
+ * Returns "" when it cannot be resolved; callers must then omit the input.
+ */
+function resolveRenderPlanPath(body: any, job: JobRecord): string {
+  const direct = asString(body?.plan_path ?? body?.planPath);
+  if (direct) return direct;
+  const payload = job.payload && typeof job.payload === "object" ? (job.payload as Record<string, unknown>) : {};
+  const fromPayload = asString(payload.plan_path);
+  if (fromPayload) return fromPayload;
+  const planId =
+    asString(body?.plan_id ?? body?.planId) ||
+    asString(payload.plan_id) ||
+    asString(job.metadata?.plan_id);
+  return planId ? `content/plans/${planId}.json` : "";
+}
+
+const KNOWN_CATEGORIES = new Set(["history", "technology", "business_finance", "science", "biography"]);
+const KNOWN_PLATFORMS = new Set(["youtube", "instagram", "tiktok"]);
+
+/** Clamp duration_seconds into 30..1200; non-numeric falls back to 60. */
+function normalizeDurationSeconds(v: unknown): number {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
+  if (!Number.isFinite(n)) return 60;
+  return Math.min(1200, Math.max(30, Math.round(n)));
+}
+
+/** Normalize aspect ratio to "16:9" | "9:16"; anything else -> "16:9". */
+function normalizeAspectRatio(v: unknown): AspectRatio {
+  const s = typeof v === "string" ? v.trim().toLowerCase().replace(/\s+/g, "") : "";
+  if (s === "9:16" || s === "9x16" || s === "portrait" || s === "vertical") return "9:16";
+  return "16:9";
+}
+
+/** Normalize style mode to "reference" | "dynamic"; default "dynamic". */
+function normalizeStyleMode(v: unknown): StyleMode {
+  return typeof v === "string" && v.trim().toLowerCase() === "reference" ? "reference" : "dynamic";
+}
+
+/** Normalize platform to youtube|instagram|tiktok (free text falls back to youtube). */
+function normalizePlatform(v: unknown): string {
+  const s = typeof v === "string" ? v.trim().toLowerCase() : "";
+  if (KNOWN_PLATFORMS.has(s)) return s;
+  if (s.includes("tiktok")) return "tiktok";
+  if (s.includes("instagram") || s.includes("reels")) return "instagram";
+  if (s.includes("youtube") || s.includes("shorts")) return "youtube";
+  return s || "youtube";
+}
+
+/** Category: known slugs pass through lowercased; free text is kept trimmed. */
+function normalizeCategory(v: unknown): string {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (!s) return "";
+  const lower = s.toLowerCase().replace(/[\s-]+/g, "_");
+  if (KNOWN_CATEGORIES.has(lower)) return lower;
+  return s;
+}
+
 function normalizePlanInput(body: any): PlanInput & { provider?: string; model?: string } {
+  const style_mode = normalizeStyleMode(body?.style_mode);
+  const reference_notes = asString(body?.reference_notes);
   return {
     idea: asString(body?.idea),
     audience: asString(body?.audience),
     duration: asString(body?.duration),
-    platform: asString(body?.platform),
+    duration_seconds: normalizeDurationSeconds(body?.duration_seconds),
+    category: normalizeCategory(body?.category),
+    template_variant: asString(body?.template_variant || body?.templateVariant),
+    style_mode,
+    reference_notes,
+    aspect_ratio: normalizeAspectRatio(body?.aspect_ratio || body?.aspectRatio),
+    voiceover: normalizeVoiceover(body?.voiceover),
+    platform: normalizePlatform(body?.platform),
     tone: asString(body?.tone),
     language: asString(body?.language),
+    seo_language: asString(body?.seo_language || body?.seoLanguage),
     goal: asString(body?.goal),
     brand: asString(body?.brand),
     callToAction: asString(body?.callToAction || body?.call_to_action),
@@ -83,7 +153,7 @@ function normalizePlanInput(body: any): PlanInput & { provider?: string; model?:
   };
 }
 
-function coerceScenes(raw: unknown, durationHint: string): ScenePlan[] {
+function coerceScenes(raw: unknown, durationHint: string, aspectRatio: AspectRatio = "16:9"): ScenePlan[] {
   const arr = Array.isArray(raw) ? raw : [];
   const scenes = arr.map((item, i) => {
     const s = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
@@ -106,14 +176,15 @@ function coerceScenes(raw: unknown, durationHint: string): ScenePlan[] {
   if (scenes.length) return scenes;
   return [{
     id: "scene_01", index: 1, title: "Opening Hook", duration_seconds: 8,
-    narration: "Introduce the core idea with a strong hook.", visual_prompt: "Cinematic opening visual related to the idea.",
-    image_prompt: "Cinematic opening visual related to the idea, high detail, 16:9", motion_camera: "slow push-in",
+    narration: "Introduce the core idea with a strong hook.", visual_prompt: `Cinematic opening visual related to the idea, ${aspectRatio} framing.`,
+    image_prompt: `Cinematic opening visual related to the idea, high detail, ${aspectRatio}`, motion_camera: "slow push-in",
     sfx_music_cue: "light tension build", on_screen_text: "Hook", voiceover_notes: "Energetic delivery"
   }];
 }
 
 function coerceSeo(raw: unknown, input: PlanInput, scenes: ScenePlan[]): SeoPackage {
   const s = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const limits = seoLimitsFor(input.platform);
   const chaptersRaw = Array.isArray(s.chapters) ? s.chapters : [];
   const chapters = chaptersRaw.map((c, i) => {
     const ch = c && typeof c === "object" ? (c as Record<string, unknown>) : {};
@@ -134,20 +205,26 @@ function coerceSeo(raw: unknown, input: PlanInput, scenes: ScenePlan[]): SeoPack
     const mm = Math.floor(total / 60); const ss = Math.floor(total % 60);
     return { time: `${String(mm).padStart(2, "0")}:${String(ss).padStart(2, "0")}`, title: sc.title };
   }) : [{ time: "00:00", title: "Intro" }];
+  const hashtags = asStringArray(s.hashtags, []).slice(0, limits.hashtag_max);
   return {
-    title: asString(s.title, asString(input.idea).slice(0, 80) || "Video Title"),
-    description: asString(s.description, asString(input.idea)),
+    title: asString(s.title, asString(input.idea).slice(0, limits.title_max) || "Video Title").slice(0, limits.title_max),
+    description: asString(s.description, asString(input.idea)).slice(0, limits.description_max),
     tags: asStringArray(s.tags, []),
-    hashtags: asStringArray(s.hashtags, []),
-    chapters: chapters.length ? chapters : fallbackChapters,
+    hashtags,
+    // Instagram/TikTok have no chapter markers — return [] instead of fake timestamps.
+    chapters: !limits.chapters ? [] : chapters.length ? chapters : fallbackChapters,
   };
 }
 
 function coercePlan(raw: unknown, input: PlanInput): ContentPlan["plan"] {
   const p = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
-  const scenes = coerceScenes(p.scenes, input.duration || "");
+  const aspectRatio: AspectRatio = input.aspect_ratio || normalizeAspectRatio(p.aspect_ratio);
+  const scenes = coerceScenes(p.scenes, input.duration || "", aspectRatio);
   const seo = coerceSeo(p.seo, input, scenes);
   const titleOptions = asStringArray(p.title_options ?? p.titleOptions, [seo.title].filter(Boolean));
+  // Config echoes come from the normalized request input (authoritative), not model output.
+  const styleMode: StyleMode = input.style_mode || normalizeStyleMode(p.style_mode);
+  const voiceover = input.voiceover || normalizeVoiceover(p.voiceover);
   return {
     idea_summary: asString(p.idea_summary ?? p.ideaSummary, input.idea),
     angle: asString(p.angle, ""),
@@ -156,6 +233,11 @@ function coercePlan(raw: unknown, input: PlanInput): ContentPlan["plan"] {
     title_options: titleOptions.length ? titleOptions : [seo.title],
     thumbnail_prompt: asString(p.thumbnail_prompt ?? p.thumbnailPrompt, ""),
     script: asString(p.script, ""),
+    duration_seconds: normalizeDurationSeconds(input.duration_seconds ?? p.duration_seconds),
+    category: input.category || asString(p.category),
+    style_mode: styleMode,
+    aspect_ratio: aspectRatio,
+    voiceover,
     scenes,
     seo,
     voiceover_script: asString(p.voiceover_script ?? p.voiceoverScript, asString(p.script, "")),
@@ -167,6 +249,12 @@ function coercePlan(raw: unknown, input: PlanInput): ContentPlan["plan"] {
 
 function buildSceneAssetRequests(plan: ContentPlan, sceneIds?: string[]) {
   const scenes = (plan.plan.scenes || []).filter((s) => !sceneIds?.length || sceneIds.includes(s.id) || sceneIds.includes(String(s.index)));
+  const aspectRatio: AspectRatio =
+    plan.plan.aspect_ratio ||
+    plan.input.aspect_ratio ||
+    // legacy plans (pre-aspect_ratio): preserve the old shorts->vertical heuristic
+    (plan.input.platform && plan.input.platform.toLowerCase().includes("short") ? "9:16" : "16:9");
+  const voiceover = plan.plan.voiceover || plan.input.voiceover;
   return scenes.map((scene) => {
     const imageConfigured = Boolean(false); // external media generation not wired by default
     const audioConfigured = Boolean(false);
@@ -178,13 +266,15 @@ function buildSceneAssetRequests(plan: ContentPlan, sceneIds?: string[]) {
       image_request: {
         prompt: scene.image_prompt || scene.visual_prompt,
         negative_prompt: "blurry, watermark, low quality, distorted text, extra limbs",
-        aspect_ratio: plan.input.platform?.toLowerCase().includes("short") ? "9:16" : "16:9",
+        aspect_ratio: aspectRatio,
         style_notes: "cinematic, high clarity, suitable for video storyboard/frame generation",
         status: imageConfigured ? "ready_for_external_provider" : "prompt_only",
       },
       audio_request: {
         voiceover_text: scene.narration,
-        voice_style: "clear, natural, platform-appropriate",
+        voice_style: voiceover
+          ? `${voiceover.language}/${voiceover.voice || "default"} via ${voiceover.provider || "provider"}${voiceover.status === "coming_soon" ? " (status: coming_soon — not yet synthesizable)" : ""}`
+          : "clear, natural, platform-appropriate",
         music_cue: scene.sfx_music_cue,
         sfx_cue: scene.sfx_music_cue,
         status: audioConfigured ? "ready_for_external_provider" : "prompt_only",
@@ -226,6 +316,7 @@ app.get("/api/health", (c) => {
       default_provider: normalizeProviderName(c.env.AI_PROVIDER, c.env),
       providers: getProviderStatus(c.env),
     },
+    voiceover: voiceoverProvidersSummary(),
     notes: [
       "Heavy rendering (Skia/ffmpeg/Manim) does NOT run on Cloudflare Workers. This Worker is a control plane/API/job metadata service.",
       "Use GitHub Actions/self-hosted runners or external render APIs for actual rendering.",
@@ -240,6 +331,12 @@ app.get("/api/templates", (c) => {
     items: templates,
     count: Array.isArray(templates) ? templates.length : 0,
   });
+});
+
+app.get("/api/voiceover/providers", (c) => {
+  // Static public config list — no secrets, no runtime calls.
+  // Response body IS the array, per API contract.
+  return c.json(VOICEOVER_PROVIDERS);
 });
 
 app.get("/api/jobs", async (c) => {
@@ -443,23 +540,44 @@ app.post("/api/jobs/:id/render-dispatch", async (c) => {
   if (!job) return jsonError(c, 404, "Job not found");
   let body: any = {};
   try { body = await c.req.json(); } catch { body = {}; }
+
+  // Inputs consumed by .github/workflows/render-content-plan.yml:
+  // plan_path (repo path to the plan JSON), job_id + job_type (always sent),
+  // worker_url (base URL the workflow POSTs /api/jobs/<job_id>/status to).
+  const planPath = resolveRenderPlanPath(body, job);
+  const workerUrl = asString(body.worker_url ?? body.workerUrl, asString(c.env.WORKER_URL));
+
   const dispatch = await dispatchGitHubWorkflow(c.env, job, {
     repo: typeof body.repo === "string" ? body.repo : undefined,
     workflow: typeof body.workflow === "string" ? body.workflow : undefined,
     ref: typeof body.ref === "string" ? body.ref : undefined,
+    inputs: {
+      plan_path: planPath,
+      worker_url: workerUrl,
+    },
   });
   job.github = {
     ...(job.github || {}),
-    repo: typeof body.repo === "string" ? body.repo : job.github?.repo || c.env.GITHUB_REPO,
-    workflow: typeof body.workflow === "string" ? body.workflow : job.github?.workflow || c.env.GITHUB_WORKFLOW,
-    ref: typeof body.ref === "string" ? body.ref : job.github?.ref || "master",
+    repo: dispatch.request?.repo || (typeof body.repo === "string" ? body.repo : job.github?.repo || c.env.GITHUB_REPO),
+    workflow: dispatch.request?.workflow || (typeof body.workflow === "string" ? body.workflow : job.github?.workflow || c.env.GITHUB_WORKFLOW),
+    ref: dispatch.request?.ref || (typeof body.ref === "string" ? body.ref : job.github?.ref || "master"),
     dispatch_response: dispatch.body,
   };
   job.status = dispatch.ok ? "queued" : job.status;
   job.error = dispatch.ok ? null : job.error;
-  job.metadata = { ...(job.metadata || {}), last_render_dispatch_status: dispatch.status, last_render_dispatch_ok: dispatch.ok, render_dispatch: true };
+  job.metadata = {
+    ...(job.metadata || {}),
+    last_render_dispatch_status: dispatch.status,
+    last_render_dispatch_ok: dispatch.ok,
+    render_dispatch: true,
+    dispatched_at: new Date().toISOString(),
+    ...(planPath ? { plan_path: planPath } : {}),
+    ...(workerUrl ? { worker_url: workerUrl } : {}),
+    ...(dispatch.request ? { dispatch_inputs: dispatch.request.inputs } : {}),
+    ...(dispatch.ok ? {} : { render_dispatch_error: dispatch.body }),
+  };
   const saved = await store.save(job);
-  return c.json({ ok: dispatch.ok, dispatch_status: dispatch.status, dispatch: dispatch.body, job: sanitizeJob(saved) }, dispatch.ok ? 200 : 502);
+  return c.json({ ok: dispatch.ok, dispatch_status: dispatch.status, dispatch: dispatch.body, inputs: dispatch.request?.inputs || null, job: sanitizeJob(saved) }, dispatch.ok ? 200 : 502);
 });
 
 app.post("/api/generate/plan", async (c) => {
@@ -488,9 +606,17 @@ app.post("/api/generate/plan", async (c) => {
       idea: input.idea,
       audience: input.audience,
       duration: input.duration,
+      duration_seconds: input.duration_seconds,
+      category: input.category || undefined,
+      template_variant: input.template_variant || undefined,
+      style_mode: input.style_mode,
+      reference_notes: input.reference_notes || undefined,
+      aspect_ratio: input.aspect_ratio,
+      voiceover: input.voiceover,
       platform: input.platform,
       tone: input.tone,
       language: input.language,
+      seo_language: input.seo_language || undefined,
       goal: input.goal,
       brand: input.brand,
       callToAction: input.callToAction,

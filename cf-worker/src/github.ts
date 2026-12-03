@@ -60,17 +60,53 @@ export function extractJobIdFromWebhook(payload: any): string | null {
   return null;
 }
 
+export interface DispatchOptions {
+  ref?: string;
+  workflow?: string;
+  repo?: string;
+  /**
+   * Extra workflow_dispatch inputs. Keys with empty values are dropped.
+   * GitHub rejects inputs the target workflow does not declare (422
+   * "Unexpected inputs provided"), so only send inputs the workflow defines.
+   */
+  inputs?: Record<string, string | undefined | null>;
+}
+
+export interface DispatchResult {
+  ok: boolean;
+  status: number;
+  body: unknown;
+  /** Resolved request actually sent to the GitHub API (no secrets). */
+  request?: {
+    repo: string;
+    workflow: string;
+    ref: string;
+    inputs: Record<string, string>;
+  };
+}
+
 export async function dispatchGitHubWorkflow(
   env: Env,
   job: JobRecord,
-  opts: { ref?: string; workflow?: string; repo?: string } = {},
-): Promise<{ ok: boolean; status: number; body: unknown }> {
+  opts: DispatchOptions = {},
+): Promise<DispatchResult> {
   const token = env.GITHUB_TOKEN;
   const repo = opts.repo || job.github?.repo || env.GITHUB_REPO;
   const workflow = opts.workflow || job.github?.workflow || env.GITHUB_WORKFLOW || "factory-render.yml";
   const ref = opts.ref || job.github?.ref || "master";
   if (!token) return { ok: false, status: 400, body: { error: "GITHUB_TOKEN secret is not configured" } };
   if (!repo) return { ok: false, status: 400, body: { error: "GITHUB_REPO is not configured" } };
+
+  // Base inputs are always sent for backwards compatibility; callers can add more
+  // (e.g. plan_path + worker_url for render-content-plan.yml).
+  const inputs: Record<string, string> = {
+    job_id: job.id,
+    job_type: job.type,
+  };
+  for (const [key, value] of Object.entries(opts.inputs || {})) {
+    const v = typeof value === "string" ? value.trim() : "";
+    if (v) inputs[key] = v;
+  }
 
   const url = `https://api.github.com/repos/${repo}/actions/workflows/${encodeURIComponent(workflow)}/dispatches`;
   const res = await fetch(url, {
@@ -84,16 +120,13 @@ export async function dispatchGitHubWorkflow(
     },
     body: JSON.stringify({
       ref,
-      inputs: {
-        job_id: job.id,
-        job_type: job.type,
-      },
+      inputs,
     }),
   });
   let body: unknown = null;
   const text = await res.text();
   try { body = text ? JSON.parse(text) : { ok: res.ok }; } catch { body = { raw: text }; }
-  return { ok: res.ok, status: res.status, body };
+  return { ok: res.ok, status: res.status, body, request: { repo, workflow, ref, inputs } };
 }
 
 function githubHeaders(token: string): Record<string, string> {

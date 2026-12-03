@@ -34,6 +34,8 @@ export interface Env {
   GITHUB_WEBHOOK_SECRET?: string;
   GITHUB_REPO?: string;
   GITHUB_WORKFLOW?: string;
+  /** Public base URL of this Worker, used as the default status-callback target. */
+  WORKER_URL?: string;
   API_AUTH_TOKEN?: string;
   // AI provider config (secrets via `wrangler secret put`)
   AI_PROVIDER?: string; // openrouter | nvidia | workers-ai | openai-compatible
@@ -59,6 +61,32 @@ export interface JobStore {
 }
 
 export type PlanStatus = "draft" | "generated" | "committed" | "failed";
+
+export type AspectRatio = "16:9" | "9:16";
+export type StyleMode = "reference" | "dynamic";
+export type VoiceoverStatus = "available" | "coming_soon";
+
+/** Resolved voiceover configuration attached to a plan request/response. */
+export interface VoiceoverConfig {
+  /** BCP-47-ish language code. Only "en" is currently available for synthesis. */
+  language: string;
+  provider?: string;
+  voice?: string;
+  /** Fish Audio reference/voicebook id (public config, not a secret). */
+  reference_id?: string;
+  model?: string;
+  status: VoiceoverStatus;
+}
+
+/** Static entry served by GET /api/voiceover/providers (no secrets). */
+export interface VoiceoverProviderInfo {
+  language: string;
+  label: string;
+  voice?: string;
+  provider?: string;
+  model?: string;
+  status: VoiceoverStatus;
+}
 
 export interface ScenePlan {
   id: string;
@@ -91,9 +119,19 @@ export interface ContentPlan {
     idea: string;
     audience?: string;
     duration?: string;
+    /** Target total duration in seconds (clamped 30..1200). */
+    duration_seconds?: number;
+    /** history | technology | business_finance | science | biography | free text. */
+    category?: string;
+    template_variant?: string;
+    style_mode?: StyleMode;
+    reference_notes?: string;
+    aspect_ratio?: AspectRatio;
+    voiceover?: VoiceoverConfig;
     platform?: string;
     tone?: string;
     language?: string;
+    seo_language?: string;
     provider?: string;
     model?: string;
     [key: string]: unknown;
@@ -109,6 +147,12 @@ export interface ContentPlan {
     scenes?: ScenePlan[];
     seo?: SeoPackage;
     voiceover_script?: string;
+    /** Echo of the resolved voiceover config used for this plan. */
+    voiceover?: VoiceoverConfig;
+    aspect_ratio?: AspectRatio;
+    category?: string;
+    style_mode?: StyleMode;
+    duration_seconds?: number;
     music_sfx_notes?: string;
     captions?: string[];
     generation_meta?: Record<string, unknown>;

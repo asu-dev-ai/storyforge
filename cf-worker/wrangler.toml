@@ -8,6 +8,9 @@ ENVIRONMENT = "production"
 CORS_ORIGIN = "*"
 AI_PROVIDER = "openrouter"
 AI_MODEL = "openrouter/auto"
+# Public base URL of this Worker (not a secret). Default status-callback target for
+# GitHub Actions runs dispatched by POST /api/jobs/:id/render-dispatch.
+WORKER_URL = "https://storyforge-control-plane.asifaliasmr05.workers.dev"
 # GITHUB_REPO = "asu-dev-ai/storyforge"
 # GITHUB_WORKFLOW = "factory-render.yml"
 # AI_PROVIDER = "openrouter" # openrouter | nvidia | workers-ai | openai-compatible
