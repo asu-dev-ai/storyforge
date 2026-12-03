@@ -10,6 +10,8 @@ export interface AIRequestOptions {
   maxTokens?: number;
   timeoutMs?: number;
   baseUrl?: string; // only used for openai-compatible/generic overrides; ignored for secret-bearing providers unless safe
+  /** Constrain the model to emit valid JSON (OpenAI-compatible `response_format`). */
+  jsonMode?: boolean;
 }
 
 export interface AIResult {
@@ -157,6 +159,10 @@ async function generateOpenAICompatible(
     max_tokens: typeof opts.maxTokens === "number" ? opts.maxTokens : 4000,
     stream: false,
   };
+  // Constrain output to valid JSON when the caller needs structured data.
+  if (opts.jsonMode) {
+    (body as Record<string, unknown>).response_format = { type: "json_object" };
+  }
   const res = await fetchWithTimeout(url, { method: "POST", headers, body: JSON.stringify(body) }, opts.timeoutMs ?? 90000);
   const rawText = await res.text();
   let data: any = null;
@@ -249,7 +255,7 @@ export function extractJsonObject(text: string): unknown {
 }
 
 export async function generateJSON<T = unknown>(env: Env, messages: PromptMessage[], opts: AIRequestOptions = {}): Promise<{ data: T; ai: AIResult }> {
-  const first = await generateText(env, messages, opts);
+  const first = await generateText(env, messages, { ...opts, jsonMode: true });
   try {
     return { data: extractJsonObject(first.text) as T, ai: first };
   } catch (err) {
@@ -258,7 +264,7 @@ export async function generateJSON<T = unknown>(env: Env, messages: PromptMessag
       { role: "system", content: "You convert text into valid JSON. Return ONLY valid JSON. No markdown fences, no commentary." },
       { role: "user", content: `Convert the following into valid JSON. Preserve all information. If it is already almost JSON, fix syntax only.\n\n${first.text}` },
     ];
-    const second = await generateText(env, repairMessages, { ...opts, temperature: 0 });
+    const second = await generateText(env, repairMessages, { ...opts, temperature: 0, jsonMode: true });
     const data = extractJsonObject(second.text) as T;
     return { data, ai: { ...second, raw: { first: first.raw, repair: second.raw } } };
   }

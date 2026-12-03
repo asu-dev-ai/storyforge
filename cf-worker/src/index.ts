@@ -345,6 +345,20 @@ app.get("/api/templates", (c) => {
   });
 });
 
+/** Recent/used template history. No persistent history yet -> empty list (never 404). */
+app.get("/api/templates/history", (c) => {
+  return c.json({ items: [], count: 0 });
+});
+
+/** Single template detail by id. 404 only if no such template. */
+app.get("/api/templates/:id", (c) => {
+  const id = c.req.param("id");
+  const list = Array.isArray(templates) ? (templates as Array<{ id?: string }>) : [];
+  const found = list.find((t) => t && t.id === id);
+  if (!found) return jsonError(c, 404, "Template not found", { id });
+  return c.json(found);
+});
+
 app.get("/api/voiceover/providers", (c) => {
   // Static public config list — no secrets, no runtime calls.
   // Response body IS the array, per API contract.
