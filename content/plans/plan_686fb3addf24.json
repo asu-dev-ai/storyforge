@@ -1,0 +1,221 @@
+{
+  "id": "plan_686fb3addf24",
+  "status": "generated",
+  "created_at": "2026-12-03T08:09:11.601Z",
+  "updated_at": "2026-12-03T08:09:33.945Z",
+  "input": {
+    "idea": "The rise and fall of Kodak: how a giant missed the digital revolution",
+    "audience": "",
+    "duration": "",
+    "duration_seconds": 60,
+    "category": "business_finance",
+    "style_mode": "dynamic",
+    "aspect_ratio": "16:9",
+    "voiceover": {
+      "language": "en",
+      "provider": "fish-audio",
+      "voice": "Ethan",
+      "reference_id": "536d3a5e000945adb7038665781a4aca",
+      "model": "s2.1-pro-free",
+      "status": "available"
+    },
+    "platform": "youtube",
+    "tone": "cinematic, clear, retrospective",
+    "language": "en",
+    "goal": "",
+    "brand": "",
+    "callToAction": "",
+    "extraInstructions": "",
+    "provider": "openrouter",
+    "model": "openai/gpt-4o-mini"
+  },
+  "plan": {
+    "idea_summary": "This video explores Kodak's rise and fall, focusing on its failure to adapt to digital technology.",
+    "angle": "A retrospective analysis of Kodak's missed opportunities in the digital age.",
+    "target_audience": "general audience",
+    "hook": "From film to failure – how Kodak fell.",
+    "title_options": [
+      "Kodak: The Rise and Fall of a Giant",
+      "How Kodak Missed the Digital Revolution",
+      "The Kodak Story: A Cautionary Tale",
+      "From Glory to Obscurity: Kodak's Journey",
+      "Kodak's Digital Downfall: Lessons Learned"
+    ],
+    "thumbnail_prompt": "A split image showing a vintage Kodak camera and a modern smartphone, with bold text overlay: 'Kodak's Downfall'.",
+    "script": "In nineteen eighty-two, Kodak launched the first digital camera. It was a leap. But they hesitated. Fear of cannibalizing film sales held them back. Competitors surged ahead. By two thousand and one, Kodak filed for bankruptcy. This giant missed the digital wave. The ink froze in the pen. Kodak's legacy is a warning. Embrace change or fade away.",
+    "duration_seconds": 60,
+    "category": "business_finance",
+    "style_mode": "dynamic",
+    "aspect_ratio": "16:9",
+    "voiceover": {
+      "language": "en",
+      "provider": "fish-audio",
+      "voice": "Ethan",
+      "reference_id": "536d3a5e000945adb7038665781a4aca",
+      "model": "s2.1-pro-free",
+      "status": "available"
+    },
+    "scenes": [
+      {
+        "id": "scene_01",
+        "index": 1,
+        "title": "Kodak's Early Innovation",
+        "duration_seconds": 15,
+        "narration": "In nineteen eighty-two, Kodak launched the first digital camera. It was a leap.",
+        "visual_prompt": "Vintage Kodak camera with film reels in the background.",
+        "image_prompt": "Close-up of the Kodak camera against a blurred backdrop.",
+        "motion_camera": "push_in",
+        "sfx_music_cue": "soft suspenseful music",
+        "on_screen_text": "Kodak's Early Innovation",
+        "voiceover_notes": "Emphasize excitement about innovation."
+      },
+      {
+        "id": "scene_02",
+        "index": 2,
+        "title": "The Hesitation",
+        "duration_seconds": 15,
+        "narration": "But they hesitated. Fear of cannibalizing film sales held them back.",
+        "visual_prompt": "Footage of employees in a boardroom looking concerned.",
+        "image_prompt": "Close-up of worried expressions and hands on heads.",
+        "motion_camera": "pan_left",
+        "sfx_music_cue": "tense strings",
+        "on_screen_text": "The Hesitation",
+        "voiceover_notes": "Convey tension and uncertainty."
+      },
+      {
+        "id": "scene_03",
+        "index": 3,
+        "title": "The Consequence",
+        "duration_seconds": 15,
+        "narration": "By two thousand and one, Kodak filed for bankruptcy. This giant missed the digital wave.",
+        "visual_prompt": "Footage of a 'Bankruptcy' sign on a Kodak storefront.",
+        "image_prompt": "Wide shot of an empty Kodak store with a 'Closed' sign.",
+        "motion_camera": "pull_back",
+        "sfx_music_cue": "somber music",
+        "on_screen_text": "The Consequence",
+        "voiceover_notes": "Highlight the gravity of the situation."
+      },
+      {
+        "id": "scene_04",
+        "index": 4,
+        "title": "The Lesson",
+        "duration_seconds": 15,
+        "narration": "Kodak's legacy is a warning. Embrace change or fade away.",
+        "visual_prompt": "A sunset over a camera lens symbolizing end of an era.",
+        "image_prompt": "Close-up of a sunset reflecting off a camera lens.",
+        "motion_camera": "rotate_cw",
+        "sfx_music_cue": "uplifting yet reflective music",
+        "on_screen_text": "The Lesson",
+        "voiceover_notes": "End with a powerful tone."
+      }
+    ],
+    "seo": {
+      "title": "Kodak: The Rise and Fall of a Giant",
+      "description": "Explore Kodak's journey from a pioneering photography giant to its downfall in the digital age. This documentary highlights how fear and hesitation led to its tragic bankruptcy.",
+      "tags": [
+        "Kodak",
+        "digital revolution",
+        "photography",
+        "documentary",
+        "business failure",
+        "technology",
+        "history",
+        "innovation",
+        "bankruptcy",
+        "cautionary tale"
+      ],
+      "hashtags": [
+        "#Kodak",
+        "#DigitalRevolution",
+        "#Photography",
+        "#Documentary",
+        "#BusinessFailure"
+      ],
+      "chapters": [
+        {
+          "time": "0:00",
+          "title": "Kodak's Early Innovation"
+        },
+        {
+          "time": "0:15",
+          "title": "The Hesitation"
+        },
+        {
+          "time": "0:30",
+          "title": "The Consequence"
+        },
+        {
+          "time": "0:45",
+          "title": "The Lesson"
+        }
+      ]
+    },
+    "voiceover_script": "In nineteen eighty-two, Kodak launched the first digital camera. It was a leap. But they hesitated. Fear of cannibalizing film sales held them back. Competitors surged ahead. By two thousand and one, Kodak filed for bankruptcy. This giant missed the digital wave. The ink froze in the pen. Kodak's legacy is a warning. Embrace change or fade away.",
+    "music_sfx_notes": "Use soft suspenseful music for the first scene, tense strings for the second, somber music for the third, and uplifting yet reflective music for the fourth.",
+    "captions": [
+      "In nineteen eighty-two, Kodak launched the first digital camera.",
+      "But they hesitated.",
+      "Fear of cannibalizing film sales held them back.",
+      "By two thousand and one, Kodak filed for bankruptcy.",
+      "This giant missed the digital wave.",
+      "Kodak's legacy is a warning.",
+      "Embrace change or fade away."
+    ],
+    "generation_meta": {
+      "assumptions": {
+        "voiceover_script": "Written based on the video theme and structure provided.",
+        "scene_durations": "Balanced to meet the target runtime of 60 seconds."
+      },
+      "provider_agnostic": true,
+      "VERIFY": [],
+      "generated_at": "2026-12-03T08:09:33.945Z",
+      "duration_tier": "short",
+      "stages_run": [
+        "full_plan",
+        "self_check"
+      ],
+      "llm_calls": 2,
+      "self_check": {
+        "scores": {
+          "dim1": 7,
+          "dim2": 8,
+          "dim3": 8,
+          "dim4": 6,
+          "dim5": 8,
+          "dim6": 9,
+          "dim7": 8,
+          "dim8": 9
+        },
+        "avg": 7.875,
+        "lowest_dims": [
+          "dim1",
+          "dim4"
+        ],
+        "rewrite_required": true,
+        "fixes": [
+          "Improve the hook to land within the first ten words with a specific dated incident.",
+          "Add at least one sensory detail in each scene to meet the requirement of one per 30 seconds."
+        ]
+      },
+      "provider": "openrouter",
+      "model": "openai/gpt-4o-mini"
+    }
+  },
+  "provider": {
+    "name": "openrouter",
+    "model": "openai/gpt-4o-mini",
+    "base_url": "https://openrouter.ai/api/v1"
+  },
+  "error": null,
+  "metadata": {
+    "storage": "kv",
+    "generating_stage": "done",
+    "stages_run": [
+      "full_plan"
+    ],
+    "ai_provider": "openrouter",
+    "ai_model": "openai/gpt-4o-mini",
+    "duration_tier": "short",
+    "llm_calls": 2
+  }
+}
