@@ -388,6 +388,34 @@ export interface DirectorRunResult {
   errors: string[];
 }
 
+/**
+ * LLM call that tolerates credit/quota limits on max_tokens.
+ * Providers like OpenRouter reject a request whose max_tokens exceeds the
+ * remaining credit allowance ("402 ... can only afford N tokens"). Retrying with
+ * a smaller budget succeeds instead of failing the whole plan.
+ */
+async function callBudgeted<T>(
+  call: DirectorCall,
+  messages: PromptMessage[],
+  opts: DirectorCallOptions = {},
+): Promise<{ data: T; ai: DirectorAIInfo }> {
+  try {
+    return await call<T>(messages, opts);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const creditLimited = /402|more credits|fewer max_tokens|can only afford|insufficient/i.test(msg);
+    if (!creditLimited) throw err;
+    const requested = opts.maxTokens ?? 4000;
+    // Prefer the exact allowance if the provider reported it.
+    const afford = msg.match(/can only afford\s+(\d+)/i);
+    let next = afford ? Math.floor(Number(afford[1]) * 0.9) : Math.floor(requested * 0.5);
+    if (!Number.isFinite(next) || next <= 0) next = Math.floor(requested * 0.5);
+    next = Math.max(1024, Math.min(next, requested - 1));
+    if (requested <= 1024) throw err;
+    return call<T>(messages, { ...opts, maxTokens: next });
+  }
+}
+
 function toPlanInput(input: DirectorInput): PlanInput {
   return {
     idea: input.idea,
@@ -427,7 +455,8 @@ async function bestEffortSelfCheck(
   errors: string[],
 ): Promise<Record<string, unknown> | null> {
   try {
-    const { data } = await call<Record<string, unknown>>(
+    const { data } = await callBudgeted<Record<string, unknown>>(
+      call,
       buildSelfCheckPrompt(JSON.stringify(plan).slice(0, 60000)),
       { maxTokens: 1500, temperature: 0.2 },
     );
@@ -459,8 +488,8 @@ export async function runDirector(
   let ai: DirectorAIInfo | null = null;
 
   const singlePass = async (): Promise<Record<string, unknown>> => {
-    const { data, ai: a } = await call<Record<string, unknown>>(buildEnhancedFullPlanPrompt(input), {
-      maxTokens: 6000,
+    const { data, ai: a } = await callBudgeted<Record<string, unknown>>(call, buildEnhancedFullPlanPrompt(input), {
+      maxTokens: 4000,
       temperature: 0.7,
     });
     llm.count += 1;
@@ -478,7 +507,7 @@ export async function runDirector(
   } else {
     try {
       // Stage 1 — beat sheet
-      const beat = await call<Record<string, unknown>>(buildBeatSheetPrompt(input), {
+      const beat = await callBudgeted<Record<string, unknown>>(call, buildBeatSheetPrompt(input), {
         maxTokens: 3000,
         temperature: 0.7,
       });
@@ -499,7 +528,8 @@ export async function runDirector(
       const priorTitles: string[] = [];
       const chapterPayload: Array<Record<string, unknown>> = [];
       for (const ch of chapters) {
-        const { data, ai: a } = await call<Record<string, unknown>>(
+        const { data, ai: a } = await callBudgeted<Record<string, unknown>>(
+          call,
           buildChapterScenesPrompt(input, ch, priorTitles),
           { maxTokens: 5000, temperature: 0.7 },
         );
@@ -524,7 +554,8 @@ export async function runDirector(
       }
 
       // Stage 3 — assembly
-      const asm = await call<Record<string, unknown>>(
+      const asm = await callBudgeted<Record<string, unknown>>(
+        call,
         buildAssemblyPrompt(input, JSON.stringify(chapterPayload)),
         { maxTokens: tier === "long" ? 16000 : 10000, temperature: 0.6 },
       );
