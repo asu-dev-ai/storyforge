@@ -3,162 +3,262 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Storyforge Documentary Factory</title>
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Storyforge — simple wizard to turn one video idea into a full documentary content plan." />
+  <title>Storyforge — Video Plan Wizard</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <section class="hero">
-      <span class="tag">Cloudflare Pages + Worker Control Plane</span>
-      <h1>Storyforge Documentary Factory</h1>
-      <p class="muted">Model-free documentary production pipeline. This static frontend can call the Cloudflare Worker control plane API for templates, jobs, retries, and GitHub dispatch status. Heavy rendering (Skia/FFmpeg/Manim/OpenCV) does <strong>not</strong> run on Workers.</p>
-      <div class="row" style="margin-top:14px;">
-        <div>
-          <label for="apiBase">Worker API base URL (empty = same-origin <code>/api/*</code>)</label>
-          <input id="apiBase" placeholder="https://storyforge-control-plane.&lt;account&gt;.workers.dev" />
-        </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">SF</span>
+      <div class="brand-text">
+        <strong>Storyforge</strong>
+        <span>Documentary Factory</span>
       </div>
-      <div class="row" style="margin-top:10px;">
-        <button id="saveApiBase">Save API Base</button>
-        <button id="resetApiBase" class="secondary">Use Same Origin</button>
-        <button id="refreshBtn" class="secondary">Refresh</button>
-      </div>
-      <p class="status">API status: <strong id="apiStatus" class="muted">unknown</strong></p>
-      <p class="small">Tip: you can also pass <code>?api=https://your-worker.workers.dev</code>. For Cloudflare Pages behind Worker/route proxying, leave base URL empty to use same-origin <code>/api/*</code>.</p>
-    </section>
-
-    <div class="grid">
-      <section class="card">
-        <div class="tag">Health</div>
-        <h2>Worker Health</h2>
-        <div id="healthOut" class="muted">Loading...</div>
-      </section>
-
-      <section class="card">
-        <div class="tag">Templates</div>
-        <h2>Template Summary</h2>
-        <div id="templatesOut" class="muted">Loading...</div>
-      </section>
     </div>
+    <span class="top-tag">Plan wizard</span>
+  </header>
 
-    <section class="card" style="margin-top:16px;">
-      <div class="tag">Generate</div>
-      <h2>Generate Full Content Plan</h2>
-      <p class="muted small">Idea -> full video content plan via AI provider (OpenRouter/NVIDIA/Workers AI/OpenAI-compatible). Worker stores plan metadata in KV. Heavy rendering is not run on Worker; scene assets return prompts/TODOs unless external media APIs are configured.</p>
-      <div class="grid" style="margin-top:0;">
-        <div>
-          <label for="planIdea">Idea / topic</label>
-          <textarea id="planIdea" placeholder="e.g. A 60-second documentary about how coral reefs recover after bleaching"></textarea>
+  <main class="container">
+    <!-- ============ WIZARD ============ -->
+    <section class="panel" id="wizardView" aria-label="Video plan wizard">
+      <div class="panel-head">
+        <h2>Create your video plan</h2>
+        <p class="hint">6 quick steps — sirf idea do, baaki sab yahan ho jayega. You can go Back any time.</p>
+      </div>
+
+      <ol class="stepper" id="stepper" aria-label="Steps"></ol>
+
+      <!-- Step 1: Idea -->
+      <div class="step-panel" data-step="1">
+        <h3>Apna video idea likho</h3>
+        <p class="hint">One idea is enough. Example: &ldquo;How coral reefs recover after bleaching&rdquo; or &ldquo;The rise and fall of Blockbuster&rdquo;.</p>
+        <textarea id="idea" rows="6" placeholder="Mera video idea: ...&#10;&#10;Ek do line bhi theek hai — AI khud script, scenes aur SEO bana lega." aria-describedby="ideaHelp"></textarea>
+        <p class="hint small" id="ideaHelp" style="margin-top:8px;">Tip: be specific agar ho sake (kis cheez ke baare mein, kya angle) — better result.</p>
+      </div>
+
+      <!-- Step 2: Duration -->
+      <div class="step-panel" data-step="2" hidden>
+        <h3>Video kitna lamba ho?</h3>
+        <p class="hint">Duration choose karo. Total seconds neeche dikhenge.</p>
+        <div class="chips" id="durationChips" role="radiogroup" aria-label="Video duration"></div>
+        <p class="duration-value" id="durationValue">Selected: 60 seconds</p>
+      </div>
+
+      <!-- Step 3: Category -->
+      <div class="step-panel" data-step="3" hidden>
+        <h3>Category choose karo</h3>
+        <p class="hint">Topic ka type — isse tone aur structure set hota hai.</p>
+        <div class="cards" id="categoryGrid">
+          <div class="muted">Loading categories&hellip;</div>
         </div>
-        <div>
-          <label for="planAudience">Audience</label>
-          <input id="planAudience" placeholder="e.g. curious general audience" />
-          <label for="planDuration">Duration</label>
-          <input id="planDuration" placeholder="e.g. 60 seconds" value="60 seconds" />
-          <label for="planPlatform">Platform</label>
-          <input id="planPlatform" placeholder="e.g. YouTube Shorts" value="YouTube" />
-          <div class="row">
-            <div>
-              <label for="planProvider">Provider (optional)</label>
-              <select id="planProvider">
-                <option value="">Auto/default</option>
-                <option value="openrouter">OpenRouter</option>
-                <option value="nvidia">NVIDIA NIM</option>
-                <option value="workers-ai">Cloudflare Workers AI</option>
-                <option value="openai-compatible">OpenAI-compatible</option>
+        <div class="variant-row" id="variantRow" hidden>
+          <span class="k">Template variant (optional)</span>
+          <div class="chips" id="variantChips"></div>
+        </div>
+      </div>
+
+      <!-- Step 4: Style -->
+      <div class="step-panel" data-step="4" hidden>
+        <h3>Style choose karo</h3>
+        <p class="hint">Video ka look kaisa chahiye?</p>
+        <div class="cards two" id="styleCards">
+          <button type="button" class="card-opt" data-style="reference">
+            <span class="tick" aria-hidden="true">&#10003;</span>
+            <strong>Reference style</strong>
+            <span class="sub">Kisi aur video jaisa look — apna link ya notes paste karo.</span>
+          </button>
+          <button type="button" class="card-opt selected" data-style="dynamic">
+            <span class="tick" aria-hidden="true">&#10003;</span>
+            <strong>Dynamic</strong>
+            <span class="sub">Auto creative — AI khud fresh, original style banayega.</span>
+          </button>
+        </div>
+        <div class="ref-row" id="referenceRow" hidden>
+          <label class="field" for="referenceNotes">
+            <span>Reference link / notes (optional)</span>
+            <input id="referenceNotes" placeholder="https://youtube.com/watch?v=... ya &quot;dark, slow, cinematic voice&quot;" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Step 5: Aspect ratio -->
+      <div class="step-panel" data-step="5" hidden>
+        <h3>Aspect ratio</h3>
+        <p class="hint">Video kis shape mein banega?</p>
+        <div class="cards two" id="aspectCards">
+          <button type="button" class="card-opt selected" data-aspect="16:9">
+            <span class="tick" aria-hidden="true">&#10003;</span>
+            <span class="ratio ratio-wide" aria-hidden="true"></span>
+            <strong>16:9 — YouTube</strong>
+            <span class="sub">Widescreen, full-length video.</span>
+          </button>
+          <button type="button" class="card-opt" data-aspect="9:16">
+            <span class="tick" aria-hidden="true">&#10003;</span>
+            <span class="ratio ratio-tall" aria-hidden="true"></span>
+            <strong>9:16 — Shorts / Reels</strong>
+            <span class="sub">Vertical — Shorts, Reels, TikTok.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 6: Voiceover + advanced + generate -->
+      <div class="step-panel" data-step="6" hidden>
+        <h3>Voiceover choose karo</h3>
+        <p class="hint">Narration ka voice/language.</p>
+        <div class="cards" id="voiceCards">
+          <button type="button" class="card-opt selected" data-language="english" data-provider="fish_audio" data-voice="ethan">
+            <span class="tick" aria-hidden="true">&#10003;</span>
+            <span class="card-top"><strong>English — Ethan</strong><span class="badge ok">Available</span></span>
+            <span class="sub">Fish Audio — clear, natural documentary voice.</span>
+          </button>
+          <button type="button" class="card-opt disabled" disabled aria-disabled="true" data-coming-soon="hindi">
+            <span class="card-top"><strong>Hindi</strong><span class="badge soon">Coming soon</span></span>
+            <span class="sub">Hindi narration — jaldi aa raha hai.</span>
+          </button>
+          <button type="button" class="card-opt disabled" disabled aria-disabled="true" data-coming-soon="more">
+            <span class="card-top"><strong>More languages</strong><span class="badge soon">Coming soon</span></span>
+            <span class="sub">Urdu, Spanish &amp; more — coming soon.</span>
+          </button>
+        </div>
+
+        <details class="advanced" id="advBox">
+          <summary>Advanced options (optional)</summary>
+          <div class="adv-grid">
+            <label class="field" for="advPlatform">
+              <span>Platform</span>
+              <select id="advPlatform">
+                <option value="">Auto (YouTube)</option>
+                <option value="YouTube">YouTube</option>
+                <option value="Instagram">Instagram</option>
+                <option value="TikTok">TikTok</option>
               </select>
-            </div>
-            <div>
-              <label for="planModel">Model (optional)</label>
-              <input id="planModel" placeholder="provider model id" />
-            </div>
+            </label>
+            <label class="field" for="advSeoLanguage">
+              <span>SEO language</span>
+              <select id="advSeoLanguage">
+                <option value="English" selected>English</option>
+                <option value="Hindi">Hindi</option>
+              </select>
+            </label>
+            <label class="field" for="advTone">
+              <span>Tone (optional)</span>
+              <input id="advTone" placeholder="e.g. cinematic, witty" />
+            </label>
+            <label class="field" for="advProvider">
+              <span>AI provider</span>
+              <select id="advProvider">
+                <option value="">Auto (default)</option>
+              </select>
+            </label>
+            <label class="field" for="advModel">
+              <span>Model (optional)</span>
+              <input id="advModel" placeholder="provider model id" />
+            </label>
           </div>
-          <label for="planTone">Tone / language (optional)</label>
-          <input id="planTone" placeholder="e.g. cinematic, English" />
-          <div class="row" style="margin-top:10px;">
-            <button id="generatePlanBtn">Generate Plan</button>
-            <button id="loadPlansBtn" class="secondary">Load Plans</button>
-          </div>
-          <div id="generateOut" class="status"></div>
-        </div>
+          <p class="small muted" id="providerMeta" style="padding: 0 16px 14px; margin: 0;"></p>
+        </details>
+
+        <div class="error-box" id="providerWarn" hidden></div>
+        <div class="error-box err" id="genError" hidden></div>
       </div>
-      <div class="grid">
-        <div>
-          <div class="tag">Plan Output</div>
-          <div id="planOut" class="muted">No plan generated yet.</div>
-        </div>
-        <div>
-          <div class="tag">Recent Plans</div>
-          <div id="plansOut" class="muted">Load plans to view.</div>
-        </div>
+
+      <div class="step-error" id="stepError" hidden></div>
+
+      <div class="step-nav">
+        <button type="button" id="backBtn" class="btn ghost" disabled>&larr; Back</button>
+        <button type="button" id="nextBtn" class="btn primary">Next &rarr;</button>
       </div>
     </section>
 
-    <div class="grid">
-      <section class="card">
-        <div class="tag">Create Job</div>
-        <h2>Create Control-Plane Job</h2>
-        <label for="jobType">Job type</label>
-        <input id="jobType" value="render" />
-        <div class="row">
-          <div>
-            <label for="jobRetries">Max retries</label>
-            <input id="jobRetries" type="number" min="0" value="2" />
-          </div>
-          <div>
-            <label for="ghRef">GitHub ref</label>
-            <input id="ghRef" value="master" />
-          </div>
+    <!-- ============ RESULT ============ -->
+    <section class="panel" id="resultView" hidden aria-label="Generated content plan">
+      <div class="result-head">
+        <div style="min-width:0;">
+          <div class="kicker">Content plan ready</div>
+          <h2 id="resultTitle">—</h2>
+          <div class="result-meta" id="resultMeta"></div>
         </div>
-        <label for="ghRepo">GitHub repo (owner/name, optional)</label>
-        <input id="ghRepo" placeholder="asu-dev-ai/storyforge" />
-        <label for="ghWorkflow">GitHub workflow file/name (optional)</label>
-        <input id="ghWorkflow" placeholder="factory-render.yml" />
-        <label><input id="ghDispatch" type="checkbox" style="width:auto;margin-right:8px;" />Dispatch GitHub workflow on create (requires Worker <code>GITHUB_TOKEN</code>)</label>
-        <label for="jobPayload">Payload JSON (control-plane metadata)</label>
-        <textarea id="jobPayload"></textarea>
-        <div class="row" style="margin-top:10px;">
-          <button id="createBtn">Create Job</button>
+        <div class="result-actions">
+          <button type="button" class="btn ghost" id="copyBtn">Copy</button>
+          <button type="button" class="btn ghost" id="downloadBtn">Download JSON</button>
+          <button type="button" class="btn primary" id="renderBtn">Send to Render</button>
+          <button type="button" class="btn ghost" id="editBtn">&larr; Edit inputs</button>
         </div>
-        <div id="createOut" class="status"></div>
-      </section>
+      </div>
 
-      <section class="card">
-        <div class="tag">Jobs</div>
-        <h2>Recent Jobs</h2>
-        <div id="jobsOut" class="muted">Loading...</div>
-      </section>
-    </div>
+      <div class="render-log" id="renderLog" hidden></div>
 
-    <div class="grid">
-      <section class="card">
-        <div class="tag">Repo</div>
-        <p><a href="https://github.com/asu-dev-ai/storyforge" target="_blank" rel="noopener">asu-dev-ai/storyforge</a></p>
-        <p class="muted">Static frontend deploys via <code>.github/workflows/deploy-cloudflare-pages.yml</code>. Worker deploys via <code>.github/workflows/deploy-cloudflare-worker.yml</code>.</p>
-      </section>
-      <section class="card">
-        <div class="tag">Local commands</div>
-        <pre>cd cf-worker
-npm install
-npm run check
-npm run dev
+      <div class="tabs" id="resultTabs" role="tablist" aria-label="Plan sections">
+        <button type="button" class="tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+        <button type="button" class="tab" role="tab" data-tab="script" aria-selected="false">Script</button>
+        <button type="button" class="tab" role="tab" data-tab="scenes" aria-selected="false">Scenes</button>
+        <button type="button" class="tab" role="tab" data-tab="seo" aria-selected="false">SEO</button>
+        <button type="button" class="tab" role="tab" data-tab="voice" aria-selected="false">Voiceover</button>
+        <button type="button" class="tab" role="tab" data-tab="thumb" aria-selected="false">Thumbnail</button>
+        <button type="button" class="tab" role="tab" data-tab="raw" aria-selected="false">JSON</button>
+      </div>
+      <div class="tab-panels" id="tabPanels" role="tabpanel"></div>
+    </section>
 
-# frontend is static
-# open frontend/index.html or serve it locally</pre>
-      </section>
-      <section class="card">
-        <div class="tag">Honest limits</div>
-        <ul>
-          <li class="ok">Worker: API/control plane, job metadata, GitHub hooks/dispatch</li>
-          <li class="warn">Worker: no Skia/ffmpeg/Manim heavy rendering</li>
-          <li class="warn">In-memory store fallback is ephemeral; configure KV for persistence</li>
-          <li class="warn">GitHub dispatch requires token/permissions; webhook signature optional but recommended</li>
-        </ul>
-      </section>
-    </div>
+    <footer class="site-foot">
+      Storyforge — plan runs on the Cloudflare Worker control plane, heavy render runs on GitHub Actions.<br />
+      Frontend: Cloudflare Pages (static, no build step).
+    </footer>
+  </main>
 
-    <footer>Storyforge. No generative image/video models. Frontend: Cloudflare Pages. Control plane: Cloudflare Worker. Rendering: external/GitHub Actions runners.</footer>
+  <!-- ============ BOTTOM BAR ============ -->
+  <div class="bottombar">
+    <button type="button" class="bar-item" id="healthBtn" aria-haspopup="dialog" aria-expanded="false" title="Worker health">
+      <span class="dot" id="healthDot"></span>
+      <span id="healthText">Checking API&hellip;</span>
+    </button>
+    <button type="button" class="bar-item" id="plansBtn" aria-haspopup="dialog" aria-expanded="false">
+      Recent plans <span class="badge" id="plansCount">&ndash;</span>
+    </button>
+    <span class="bar-item" id="apiMode" title="API base in use">same-origin /api/*</span>
+    <button type="button" class="bar-item icon" id="settingsBtn" aria-haspopup="dialog" aria-expanded="false" title="Settings" aria-label="Settings">&#9881;</button>
   </div>
+
+  <!-- Health popover -->
+  <div class="popover" id="healthPopover" hidden role="dialog" aria-label="Worker health details">
+    <div class="pop-head">
+      <span>Worker health</span>
+      <button type="button" class="btn ghost" id="healthRefresh">Refresh</button>
+    </div>
+    <div class="pop-body" id="healthDetail"><span class="muted">Loading&hellip;</span></div>
+  </div>
+
+  <!-- Recent plans popover -->
+  <div class="popover right" id="plansPopover" hidden role="dialog" aria-label="Recent plans">
+    <div class="pop-head">
+      <span>Recent plans</span>
+      <button type="button" class="btn ghost" id="plansRefresh">Refresh</button>
+    </div>
+    <div class="pop-body" id="plansList"><span class="muted">Loading&hellip;</span></div>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h3 id="settingsTitle">API settings</h3>
+      <p class="hint">Default is same-origin <code>/api/*</code> (Cloudflare Pages Function proxy). Cross-origin Worker base URL bhi set kar sakte ho — saved in this browser (localStorage).</p>
+      <label class="field" for="apiBaseInput">
+        <span>Worker API base URL (empty = same-origin /api/*)</span>
+        <input id="apiBaseInput" placeholder="https://storyforge-control-plane.&lt;account&gt;.workers.dev" />
+      </label>
+      <p class="small muted">Tip: URL param bhi chalta hai — <code>?api=https://your-worker.workers.dev</code>.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" id="saveApiBase">Save</button>
+        <button type="button" class="btn ghost" id="resetApiBase">Use same origin</button>
+        <button type="button" class="btn ghost" id="closeSettings">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="./app.js"></script>
 </body>
 </html>

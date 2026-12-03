@@ -1,0 +1,157 @@
+name: Render Content Plan
+
+# End-to-end render leg of the control-plane flow:
+#   Cloudflare Worker (prompt-engine plan) -> content/plans/<id>.json committed to the repo
+#   -> this workflow converts the plan to a documentary_factory project, renders it with
+#   Skia + ffmpeg (model-free), uploads artifact final-video-<job_id>, and posts the job
+#   status back to the Worker (best-effort).
+#
+# NOTE on inputs: the Worker's dispatch helper always sends job_id and job_type, plus
+# plan_path and worker_url for this workflow. GitHub rejects inputs a workflow does not
+# declare (422 "Unexpected inputs provided"), so all four must stay declared here.
+
+on:
+  workflow_dispatch:
+    inputs:
+      plan_path:
+        description: "Repo-relative path to the content plan JSON (e.g. content/plans/<id>.json)"
+        required: true
+        type: string
+      job_id:
+        description: "Control-plane job id; used for the artifact name and status callback"
+        required: true
+        type: string
+      worker_url:
+        description: "Optional control-plane base URL for the status callback (e.g. https://storyforge-control-plane.<account>.workers.dev)"
+        required: false
+        default: ""
+        type: string
+      job_type:
+        description: "Sent by the control plane; unused here but declared so its dispatch payload validates"
+        required: false
+        default: "render"
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PLAN_PATH: ${{ inputs.plan_path }}
+      JOB_ID: ${{ inputs.job_id }}
+      WORKER_URL: ${{ inputs.worker_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sanitize identifiers
+        id: sanitize
+        run: |
+          SAFE_JOB_ID="$(printf '%s' "$JOB_ID" | tr -c 'A-Za-z0-9_-' '-' | sed 's/-*$//')"
+          if [ -z "$SAFE_JOB_ID" ]; then SAFE_JOB_ID="job"; fi
+          echo "job_id=$SAFE_JOB_ID" >> "$GITHUB_OUTPUT"
+          echo "artifact=final-video-$SAFE_JOB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libegl1 libgl1 libgles2 libfontconfig1 libglib2.0-0
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install skia-python pillow numpy soundfile opencv-python-headless
+
+      - name: Check plan file
+        run: |
+          if [ -z "$PLAN_PATH" ]; then
+            echo "plan_path input is required"
+            exit 1
+          fi
+          if [ ! -f "$PLAN_PATH" ]; then
+            echo "Plan file not found in repo: $PLAN_PATH"
+            exit 1
+          fi
+          echo "Rendering plan: $PLAN_PATH"
+
+      - name: Report running status (best-effort)
+        env:
+          STATUS: running
+        run: bash .github/scripts/report_job_status.sh
+
+      - name: Convert plan -> documentary_factory project
+        run: |
+          python -m documentary_factory.integration.plan_to_project \
+            --plan "$PLAN_PATH" \
+            --out build/content_plan_project.json
+
+      - name: Render (model-free Skia + ffmpeg)
+        id: render
+        run: |
+          python -m documentary_factory.integration.render_project \
+            --project build/content_plan_project.json \
+            --output-dir render_output \
+            --report render_output/content_plan_report.json
+
+      - name: Read render report
+        id: report
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          import pathlib
+          import sys
+
+          report_path = pathlib.Path("render_output/content_plan_report.json")
+          qa_passed, output_video, output_srt = "", "", ""
+          if report_path.exists():
+              try:
+                  report = json.loads(report_path.read_text(encoding="utf-8"))
+                  qa_passed = str(bool((report.get("qa") or {}).get("passed"))).lower()
+                  output_video = str(report.get("output_video") or "")
+                  output_srt = str(report.get("output_srt") or "")
+              except Exception as exc:  # noqa: BLE001 - report must never break the job
+                  print(f"report parse failed: {exc}", file=sys.stderr)
+          else:
+              print("render report missing", file=sys.stderr)
+
+          def relative(path: str) -> str:
+              # report stores absolute runner paths; keep a repo-relative one
+              normalized = path.replace("\\", "/")
+              index = normalized.find("render_output/")
+              return normalized[index:] if index >= 0 else path
+
+          output_video = relative(output_video)
+          output_srt = relative(output_srt)
+          print(f"qa_passed={qa_passed}")
+          print(f"output_video={output_video}")
+          print(f"output_srt={output_srt}")
+          PY
+
+      - name: Upload final video artifact
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.sanitize.outputs.artifact }}
+          path: |
+            render_output/content_plan.mp4
+            render_output/content_plan.srt
+            render_output/content_plan_report.json
+          if-no-files-found: error
+
+      - name: Report final status to control plane (best-effort)
+        if: always()
+        env:
+          STATUS: ${{ steps.render.outcome == 'success' && steps.upload.outcome == 'success' && 'completed' || 'failed' }}
+          QA_PASSED: ${{ steps.report.outputs.qa_passed }}
+          OUTPUT_VIDEO: ${{ steps.report.outputs.output_video }}
+          ARTIFACT_NAME: ${{ steps.sanitize.outputs.artifact }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ERROR_MESSAGE: "${{ (steps.render.outcome != 'success' && format('render step outcome={0}', steps.render.outcome)) || (steps.upload.outcome != 'success' && format('upload step outcome={0}', steps.upload.outcome)) || '' }}"
+        run: bash .github/scripts/report_job_status.sh

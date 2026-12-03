@@ -1,0 +1,103 @@
+{
+  "id": "plan_sample00000001",
+  "status": "committed",
+  "created_at": "2026-12-03T00:00:00.000Z",
+  "updated_at": "2026-12-03T00:00:00.000Z",
+  "input": {
+    "idea": "How a written content plan becomes a rendered video",
+    "audience": "creators who want a repeatable pipeline",
+    "duration": "24 seconds",
+    "platform": "YouTube",
+    "tone": "clear, practical, credible",
+    "language": "English",
+    "goal": "explain the pipeline without overclaiming",
+    "callToAction": "Try the pipeline with your own plan",
+    "provider": "sample",
+    "model": "fixture (no model was called)"
+  },
+  "provider": {
+    "name": "sample",
+    "model": "fixture (no model was called)"
+  },
+  "plan": {
+    "idea_summary": "A short walkthrough of how a plan JSON produced by the control plane is converted into a project file and rendered by a model-free pipeline.",
+    "angle": "Show the real handoff points between the Cloudflare control plane, the plan file, and the GitHub Actions renderer instead of describing a black box.",
+    "target_audience": "creators who want a repeatable pipeline",
+    "hook": "Your plan is already a render job: one JSON file, one workflow dispatch, one video.",
+    "title_options": [
+      "From Content Plan JSON to Rendered Video",
+      "The Plan -> Render -> Status Loop, Explained",
+      "How Control-Plane Plans Become Actual Videos"
+    ],
+    "thumbnail_prompt": "Split frame: a JSON document on the left, a video timeline on the right, clean editorial style, 16:9",
+    "script": "Start with a content plan. The control plane stores it and commits it to the repository as JSON. A workflow dispatch hands that file to the renderer. The renderer converts the plan into a project, draws each scene with Skia, encodes with ffmpeg, and reports the result back to the control plane.",
+    "scenes": [
+      {
+        "id": "scene_01",
+        "index": 1,
+        "title": "The plan file",
+        "duration_seconds": 8,
+        "narration": "Everything starts with a content plan: scenes, narration, durations and SEO, stored as one JSON file in the repository.",
+        "visual_prompt": "A JSON document open in a code editor on a desk in a small office",
+        "image_prompt": "A JSON document open in a code editor on a desk in a small office, clean editorial illustration, 16:9",
+        "motion_camera": "slow push-in",
+        "sfx_music_cue": "subtle ambient bed",
+        "on_screen_text": "Plan JSON",
+        "voiceover_notes": "Calm, declarative delivery"
+      },
+      {
+        "id": "scene_02",
+        "index": 2,
+        "title": "Dispatch and render",
+        "duration_seconds": 8,
+        "narration": "A workflow dispatch triggers the renderer, which validates the converted project and draws every scene without any generative model.",
+        "visual_prompt": "Infographic showing a workflow checklist with stages for convert, validate and render",
+        "image_prompt": "Infographic showing a workflow checklist with stages for convert, validate and render, clean editorial illustration, 16:9",
+        "motion_camera": "slow push-in",
+        "sfx_music_cue": "soft transition swell",
+        "on_screen_text": "Convert -> Validate -> Render",
+        "voiceover_notes": "Slightly faster pacing"
+      },
+      {
+        "id": "scene_03",
+        "index": 3,
+        "title": "Status returns",
+        "duration_seconds": 8,
+        "narration": "When the render finishes, the workflow posts the job status back to the control plane, so the job record ends in a truthful state.",
+        "visual_prompt": "A team in an office reviewing a status board with queued, running and completed states",
+        "image_prompt": "A team in an office reviewing a status board with queued, running and completed states, clean editorial illustration, 16:9",
+        "motion_camera": "slow push-in",
+        "sfx_music_cue": "subtle ambient bed",
+        "on_screen_text": "Status callback",
+        "voiceover_notes": "Confident close"
+      }
+    ],
+    "seo": {
+      "title": "From Content Plan JSON to Rendered Video",
+      "description": "A short, honest walkthrough of the plan -> GitHub render -> status callback loop, including what the pipeline does and does not do.",
+      "tags": ["content pipeline", "github actions", "video rendering", "control plane"],
+      "hashtags": ["#contentpipeline", "#githubactions", "#videorendering"],
+      "chapters": [
+        { "time": "00:00", "title": "The plan file" },
+        { "time": "00:08", "title": "Dispatch and render" },
+        { "time": "00:16", "title": "Status returns" }
+      ]
+    },
+    "voiceover_script": "Everything starts with a content plan: scenes, narration, durations and SEO, stored as one JSON file in the repository. A workflow dispatch triggers the renderer, which validates the converted project and draws every scene without any generative model. When the render finishes, the workflow posts the job status back to the control plane, so the job record ends in a truthful state.",
+    "music_sfx_notes": "One soft whoosh at the start of each scene; no music bed is committed to the repository.",
+    "captions": [
+      "One JSON file holds scenes, narration and durations",
+      "The renderer converts, validates and draws every scene",
+      "The workflow reports the real status back to the control plane"
+    ],
+    "generation_meta": {
+      "provider_agnostic": true,
+      "sample_fixture": true,
+      "assumptions": "Hand-written fixture. No model was called to produce it; it only mirrors the schema in cf-worker/src/prompt-engine.ts so converters and workflows can be tested offline."
+    }
+  },
+  "metadata": {
+    "fixture": true,
+    "note": "Sample content plan used to smoke-test plan_to_project.py and render-content-plan.yml. Not generated by an AI provider."
+  }
+}

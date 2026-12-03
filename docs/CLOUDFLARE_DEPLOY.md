@@ -48,7 +48,7 @@ Endpoints:
 - `POST /api/jobs/:id/retry` - retry failed/cancelled/completed job within retry budget
 - `POST /api/jobs/:id/status` - authenticated/manual status update
 - `POST /api/jobs/:id/dispatch` - trigger GitHub workflow dispatch for a job
-- `POST /api/jobs/:id/render-dispatch` - dispatch GitHub workflow/repo action for heavy render
+- `POST /api/jobs/:id/render-dispatch` - dispatch GitHub workflow/repo action for heavy render; adds `plan_path`/`job_id`/`worker_url` inputs when resolvable
 - `POST /api/generate/plan` - idea -> full content plan JSON (AI provider required)
 - `POST /api/generate/scene-assets` - scene prompts -> image/audio/video requests; prompts+TODOs if media APIs missing
 - `GET /api/plans` - list generated plans
@@ -153,6 +153,7 @@ Non-secret vars in `wrangler.toml` / dashboard:
 - `CORS_ORIGIN` - CORS origin, default `*`
 - `GITHUB_REPO` - default `owner/repo`, e.g. `asu-dev-ai/storyforge`
 - `GITHUB_WORKFLOW` - default workflow file/name for dispatch, e.g. `factory-render.yml`
+- `WORKER_URL` - public base URL of this Worker; default status-callback target for `render-dispatch`
 - `AI_PROVIDER` - `openrouter` | `nvidia` | `workers-ai` | `openai-compatible`
 - `AI_MODEL` - default model override
 - `OPENROUTER_BASE_URL` - default `https://openrouter.ai/api/v1`
@@ -170,7 +171,7 @@ Requirements:
 - Worker secret `GITHUB_TOKEN` with Actions workflow dispatch permission for the target repo.
 - `GITHUB_REPO` and workflow file configured (or passed in request).
 
-The target workflow should accept `job_id` and `job_type` inputs.
+The target workflow should accept `job_id` and `job_type` inputs. `POST /api/jobs/:id/render-dispatch` additionally sends `plan_path` and `worker_url` when they can be resolved, so a render workflow must declare all four (GitHub rejects undeclared inputs with 422). See section 6.
 
 ### B) Worker -> GitHub (commit generated plan)
 
@@ -191,7 +192,79 @@ Two supported patterns:
    - Store `API_AUTH_TOKEN` as a GitHub Actions secret.
    - Workflow step calls Worker with Bearer token and status payload.
 
-## 6) Frontend <-> Worker connection
+## 6) Plan -> GitHub render -> status callback
+
+Exact end-to-end flow: the Worker plans, GitHub Actions renders, the status returns to the Worker.
+
+```
+POST /api/generate/plan            -> ContentPlan stored in KV
+POST /api/github/commit-plan       -> content/plans/<plan_id>.json committed to the repo
+POST /api/jobs                     -> job record (status: queued)
+POST /api/jobs/<id>/render-dispatch-> GitHub workflow_dispatch(render-content-plan.yml)
+GitHub Actions                     -> plan_to_project -> render_project -> artifact final-video-<id>
+GitHub Actions                     -> POST <worker_url>/api/jobs/<id>/status  (best effort)
+Worker KV                          <- job status updated
+```
+
+### 1) Inputs the dispatch sends
+
+`POST /api/jobs/<id>/render-dispatch` accepts an optional body:
+
+```json
+{ "plan_path": "content/plans/plan_....json", "worker_url": "https://storyforge-control-plane.<account>.workers.dev" }
+```
+
+| Input | Resolution order | When missing |
+|---|---|---|
+| `plan_path` | request body -> `job.payload.plan_path` -> `content/plans/<plan_id>.json` (plan id from body or `job.metadata.plan_id`) | input omitted from the dispatch |
+| `worker_url` | request body -> `WORKER_URL` var in `wrangler.toml` | input omitted; workflow skips the callback |
+| `job_id` | job id (always sent) | - |
+| `job_type` | job type (always sent) | - |
+
+On success the job becomes `queued` and KV metadata records `plan_path`, `worker_url`, `dispatch_inputs`, `dispatched_at`; on failure the endpoint answers HTTP 502 with `metadata.render_dispatch_error`. The response also echoes the exact `inputs` that were sent.
+
+Target the plan renderer by passing `{"workflow": "render-content-plan.yml"}` (or by setting `GITHUB_WORKFLOW`); without it the dispatch falls back to `factory-render.yml`. `ref` defaults to `master`.
+
+> **GitHub rejects inputs a workflow does not declare** (422 `Unexpected inputs provided`). `.github/workflows/render-content-plan.yml` declares `plan_path`, `job_id`, `job_type` and `worker_url`. Any other target workflow must declare them too, or the dispatch fails.
+
+### 2) What the workflow does
+
+`.github/workflows/render-content-plan.yml` (`workflow_dispatch` inputs: `plan_path`, `job_id`, `worker_url`, `job_type`):
+
+1. Checkout + Python 3.11.
+2. Install `ffmpeg libegl1 libgl1 libgles2 libfontconfig1 libglib2.0-0` and `skia-python pillow numpy soundfile opencv-python-headless` (same set as `documentary-factory-demo.yml`).
+3. Fail fast if `plan_path` is empty or the file is not in the repo at the dispatched ref.
+4. `python -m documentary_factory.integration.plan_to_project --plan "$PLAN_PATH" --out build/content_plan_project.json` - maps `scenes[]` (`id`, `duration_seconds`, `narration`, `on_screen_text`, `visual_prompt`, `sfx_music_cue`) plus `seo`/`captions` into a SceneSpec project, fills defaults for missing fields (recorded in `metadata.conversion_notes`), and validates the result with `documentary_factory.core.validate` before writing.
+5. `python -m documentary_factory.integration.render_project --project build/content_plan_project.json --output-dir render_output --report render_output/content_plan_report.json` - model-free Skia + ffmpeg render with SRT subtitles and QA gates.
+6. Upload artifact **`final-video-<job_id>`** = `render_output/content_plan.mp4`, `content_plan.srt`, `content_plan_report.json` (`if-no-files-found: error`).
+7. Best-effort callbacks through `.github/scripts/report_job_status.sh`: `{"status":"running"}` before converting, then (always, even on failure) `{"status":"completed"}` or `{"status":"failed"}` with `github.run_id`/`run_url` and `metadata` (`artifact`, `plan_path`, `output_video`, `qa_passed`).
+
+### 3) What the Worker stores
+
+`POST /api/jobs/:id/status` merges the callback into the KV job record: `status`, `started_at`/`finished_at`, `error`, `github.run_id`/`run_url`, and `metadata`. Set `API_AUTH_TOKEN` on the Worker **and** as a GitHub Actions secret of the same name; otherwise the callback gets 401 (tolerated, see below).
+
+### 4) Manual smoke test (no AI provider needed)
+
+Uses the committed fixture `content/plans/sample-plan.json`:
+
+```bash
+gh workflow run render-content-plan.yml --ref master \
+  -f plan_path=content/plans/sample-plan.json \
+  -f job_id=job_local_smoke \
+  -f worker_url=https://storyforge-control-plane.asifaliasmr05.workers.dev
+```
+
+### Honest limits
+
+- **Same ref**: the plan must be committed on the branch the Worker dispatches (default `master`); otherwise the run fails at "Check plan file".
+- **No callback configuration = no callback**: without `worker_url`/`WORKER_URL` nothing is posted and the job stays `queued` until a webhook or a manual status update.
+- **The callback is best effort** and never changes the workflow result: 401 (token missing/mismatched), 404 (job id not in storage, e.g. the in-memory store restarted between dispatch and callback) and network errors are logged and tolerated by `report_job_status.sh`.
+- **The render is model-free**: no TTS, image or music generation. `narration` becomes a burned-in caption plus SRT; audio is silence plus synthetic SFX cues. There is no voice-over track.
+- **`qa_passed` is measured**, taken from the QA report (duration, resolution, black-frame, contrast). A missing report yields an empty value, never `true`.
+- **Dispatch does not execute anything by itself** - GitHub runs the workflow only if the file exists on the dispatched ref, and heavy rendering still depends on GitHub-hosted runner time (60-minute job timeout here).
+- **Converter vs renderer dependencies differ**: `plan_to_project` needs only the stdlib + `documentary_factory.core`; `render_project` needs Skia/ffmpeg/OpenCV.
+
+## 7) Frontend <-> Worker connection
 
 `frontend/app.js` supports a configurable API base URL:
 - Empty base URL = same-origin `/api/*` (useful behind Pages/Worker routing/proxy)
@@ -201,7 +274,7 @@ Config can be set in UI, saved in localStorage, or passed as `?api=https://...`.
 
 The frontend now includes a "Generate Plan" form that calls `POST /api/generate/plan` and renders plan sections/JSON.
 
-## 7) Limitations / honesty
+## 8) Limitations / honesty
 
 - **No heavy rendering on Worker**. Skia/Pillow/FFmpeg/Manim/OpenCV rendering is too heavy for Worker runtime; Worker stores job/plan metadata and orchestrates status/dispatch.
 - **No fake media generation**. `POST /api/generate/scene-assets` returns prompts and provider TODOs when image/audio API keys are not configured.
