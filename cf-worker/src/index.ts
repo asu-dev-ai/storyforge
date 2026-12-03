@@ -12,6 +12,17 @@ import {
 } from "./github";
 import { buildFullPlanPrompt, buildSceneAssetPrompt, seoLimitsFor, type PlanInput } from "./prompt-engine";
 import { getPlanStore } from "./plan-store";
+import {
+  ARTIFACT_KEY_PREFIX,
+  baseName,
+  contentTypeFor,
+  getArtifact,
+  isSafeKey,
+  isSafeSegment,
+  isStorageConfigured,
+  listArtifacts,
+  putArtifact,
+} from "./artifacts";
 import { getStore, storageWarning } from "./store";
 import { VOICEOVER_PROVIDERS, normalizeVoiceover, voiceoverProvidersSummary } from "./voiceover";
 import type { AspectRatio, ContentPlan, Env, JobRecord, JobStatus, ScenePlan, SeoPackage, StyleMode } from "./types";
@@ -25,7 +36,7 @@ app.use("*", async (c, next) => {
   const mw = cors({
     origin,
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowHeaders: ["Content-Type", "Authorization", "X-GitHub-Event", "X-Hub-Signature-256"],
+    allowHeaders: ["Content-Type", "Authorization", "X-GitHub-Event", "X-Hub-Signature-256", "X-Storyforge-Token"],
     maxAge: 86400,
   });
   return mw(c, next);
@@ -339,10 +350,23 @@ app.get("/api/voiceover/providers", (c) => {
   return c.json(VOICEOVER_PROVIDERS);
 });
 
+/**
+ * List jobs newest-first. `limit` query: default 20, max 100.
+ * Degrades to an empty list (never 5xx) if the KV job index is missing or
+ * corrupt — the frontend then shows its friendly empty state.
+ */
 app.get("/api/jobs", async (c) => {
-  const { store } = getStore(c.env);
-  const jobs = await store.list();
-  return c.json({ items: jobs.map(sanitizeJob), count: jobs.length });
+  try {
+    const { store } = getStore(c.env);
+    const raw = Number(c.req.query("limit"));
+    const limit = Number.isFinite(raw) && raw >= 1 ? Math.min(100, Math.floor(raw)) : 20;
+    const jobs = await store.list();
+    const items = jobs.slice(0, limit).map(sanitizeJob);
+    return c.json({ items, count: items.length });
+  } catch (err) {
+    console.error("GET /api/jobs list failed, degrading to empty items", err);
+    return c.json({ items: [], count: 0 });
+  }
 });
 
 app.post("/api/jobs", async (c) => {
@@ -404,6 +428,48 @@ app.get("/api/jobs/:id", async (c) => {
   return c.json({ job: sanitizeJob(job) });
 });
 
+/**
+ * Best-effort cancellation of the GitHub Actions run behind a job
+ * (`POST /repos/:owner/:repo/actions/runs/:run_id/cancel`).
+ * Never throws; returns an error descriptor when the call fails so the caller
+ * can record it in job metadata instead of failing the endpoint.
+ */
+async function cancelGitHubRun(
+  env: Env,
+  job: JobRecord,
+): Promise<{ attempted: boolean; ok?: boolean; status?: number; error?: unknown }> {
+  const runId = job.github?.run_id ?? (job.metadata?.github as { run_id?: number } | undefined)?.run_id;
+  const token = env.GITHUB_TOKEN;
+  const repo = job.github?.repo || env.GITHUB_REPO;
+  if (!runId || !token || !repo) return { attempted: false };
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${repo}/actions/runs/${encodeURIComponent(String(runId))}/cancel`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+          "User-Agent": "storyforge-cf-worker",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      },
+    );
+    if (res.ok) return { attempted: true, ok: true, status: res.status };
+    const text = await res.text().catch(() => "");
+    let body: unknown = text;
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      // keep raw text
+    }
+    return { attempted: true, ok: false, status: res.status, error: body };
+  } catch (err) {
+    return { attempted: true, ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 app.post("/api/jobs/:id/retry", async (c) => {
   const auth = requireAuth(c);
   if (auth) return auth;
@@ -424,6 +490,114 @@ app.post("/api/jobs/:id/retry", async (c) => {
   job.updated_at = new Date().toISOString();
   const saved = await store.save(job);
   return c.json({ job: sanitizeJob(saved), retried: true });
+});
+
+/**
+ * Cancel a queued/running job. Sets status `cancelled` (+ `cancelled_at`,
+ * `updated_at`) and, best effort, cancels the linked GitHub Actions run.
+ * GitHub failures are recorded as `metadata.cancel_dispatch_error` and never
+ * fail the endpoint.
+ */
+app.post("/api/jobs/:id/cancel", async (c) => {
+  const auth = requireAuth(c);
+  if (auth) return auth;
+  const { store } = getStore(c.env);
+  const job = await store.get(c.req.param("id"));
+  if (!job) return jsonError(c, 404, "Job not found");
+  if (job.status !== "queued" && job.status !== "running") {
+    return jsonError(c, 409, `Job in status '${job.status}' cannot be cancelled`, { job: sanitizeJob(job) });
+  }
+  const now = new Date().toISOString();
+  job.status = "cancelled";
+  job.cancelled_at = now;
+  job.finished_at = now;
+  job.updated_at = now;
+
+  const gh = await cancelGitHubRun(c.env, job);
+  if (gh.attempted) {
+    job.metadata = gh.ok
+      ? { ...(job.metadata || {}), cancel_dispatched: true }
+      : { ...(job.metadata || {}), cancel_dispatch_error: gh.error, cancel_dispatch_status: gh.status };
+  }
+
+  const saved = await store.save(job);
+  return c.json({ ok: true, job: sanitizeJob(saved) });
+});
+
+/**
+ * Re-queue a failed/cancelled/queued job. Clears `error`, sets `resumed_at`
+ * and increments `metadata.resume_count`. Render jobs (type `render`, or any
+ * job with resolvable plan info) additionally re-dispatch the GitHub workflow
+ * with the same inputs as `/render-dispatch`; dispatch failures never fail the
+ * endpoint and are recorded as `metadata.dispatch_error`.
+ */
+app.post("/api/jobs/:id/resume", async (c) => {
+  const auth = requireAuth(c);
+  if (auth) return auth;
+  const { store } = getStore(c.env);
+  const job = await store.get(c.req.param("id"));
+  if (!job) return jsonError(c, 404, "Job not found");
+  if (job.status !== "failed" && job.status !== "cancelled" && job.status !== "queued") {
+    return jsonError(c, 409, `Job in status '${job.status}' cannot be resumed`, { job: sanitizeJob(job) });
+  }
+  let body: any = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    body = {};
+  }
+
+  const now = new Date().toISOString();
+  const metadata: Record<string, unknown> = { ...(job.metadata || {}) };
+  const prevCount = typeof metadata.resume_count === "number" && Number.isFinite(metadata.resume_count) ? metadata.resume_count : 0;
+  metadata.resume_count = prevCount + 1;
+  metadata.resumed_at = now;
+  delete metadata.dispatch_error;
+  delete metadata.cancel_dispatch_error;
+
+  job.status = "queued";
+  job.error = null;
+  job.resumed_at = now;
+  job.updated_at = now;
+  job.started_at = undefined;
+  job.finished_at = undefined;
+  job.cancelled_at = undefined;
+  job.metadata = metadata;
+
+  const planPath = resolveRenderPlanPath(body, job);
+  const isRenderJob = job.type === "render" || Boolean(planPath);
+  if (isRenderJob) {
+    try {
+      const workerUrl = asString(body.worker_url ?? body.workerUrl, asString(c.env.WORKER_URL));
+      const dispatch = await dispatchGitHubWorkflow(c.env, job, {
+        repo: typeof body.repo === "string" ? body.repo : undefined,
+        workflow: typeof body.workflow === "string" ? body.workflow : undefined,
+        ref: typeof body.ref === "string" ? body.ref : undefined,
+        inputs: {
+          plan_path: planPath,
+          worker_url: workerUrl,
+        },
+      });
+      job.github = { ...(job.github || {}), dispatch_response: dispatch.body };
+      job.metadata = {
+        ...(job.metadata || {}),
+        last_resume_dispatch_status: dispatch.status,
+        last_resume_dispatch_ok: dispatch.ok,
+        resumed_dispatched_at: now,
+        ...(dispatch.ok ? {} : { dispatch_error: dispatch.body }),
+        ...(dispatch.request ? { dispatch_inputs: dispatch.request.inputs } : {}),
+      };
+    } catch (err) {
+      // Network/unexpected error — still return ok:true with the honest error recorded.
+      job.metadata = {
+        ...(job.metadata || {}),
+        dispatch_error: err instanceof Error ? err.message : String(err),
+      };
+    }
+  }
+
+  const saved = await store.save(job);
+  return c.json({ ok: true, job: sanitizeJob(saved) });
 });
 
 app.post("/api/jobs/:id/status", async (c) => {
@@ -725,6 +899,102 @@ app.get("/api/plans/:id", async (c) => {
   const plan = await store.get(c.req.param("id"));
   if (!plan) return jsonError(c, 404, "Plan not found");
   return c.json({ plan });
+});
+
+/* ============================================================================
+ * Artifacts (R2 storage, not bound yet — auto-detected via env.ASSETS)
+ *
+ * Key convention: plans/<plan_id>/<filename>
+ *   - GET  /api/artifacts?plan_id=...      list objects under that prefix
+ *   - GET  /api/artifacts/download?key=... stream one object (attachment)
+ *   - POST /api/artifacts/:plan_id?name=... upload (GitHub Actions pipeline)
+ *
+ * Without the R2 binding the list answers 200 {items:[]} so the frontend's
+ * empty state shows; download/upload answer 404 storage_not_configured.
+ * ============================================================================ */
+
+app.get("/api/artifacts", async (c) => {
+  const planId = c.req.query("plan_id");
+  if (!planId) return jsonError(c, 400, "Missing required query parameter: plan_id");
+  if (!isSafeSegment(planId)) return jsonError(c, 400, "Invalid plan_id");
+  if (!isStorageConfigured(c.env)) return c.json({ items: [] });
+  const items = await listArtifacts(c.env, planId);
+  return c.json({ items });
+});
+
+app.get("/api/artifacts/download", async (c) => {
+  if (!isStorageConfigured(c.env)) return jsonError(c, 404, "storage_not_configured");
+  const key = c.req.query("key");
+  if (!key || !isSafeKey(key)) {
+    return jsonError(c, 400, "invalid_key", { hint: `key must start with ${ARTIFACT_KEY_PREFIX} and contain no '..' segments` });
+  }
+  const obj = await getArtifact(c.env, key);
+  if (!obj) return jsonError(c, 404, "not_found");
+  const filename = baseName(key).replace(/["\\\r\n\u0000-\u001f]/g, "_") || "download";
+  const headers: Record<string, string> = {
+    "Content-Type": obj.httpMetadata?.contentType || contentTypeFor(filename),
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Content-Length": String(obj.size),
+    "Cache-Control": "public, max-age=3600",
+  };
+  return new Response(obj.body, { headers });
+});
+
+/**
+ * Upload one artifact for a plan (used by the GitHub Actions render workflow).
+ * Multipart field `file` (filename used as the object name) or raw body with
+ * `?name=<filename>`. Auth: rejected with 404 storage_not_configured when R2 is
+ * not bound; when `ARTIFACT_UPLOAD_TOKEN` is set the caller must send header
+ * `x-storyforge-token` with the same value (when unset the endpoint accepts
+ * any caller — set the secret before exposing this publicly).
+ */
+app.post("/api/artifacts/:plan_id", async (c) => {
+  if (!isStorageConfigured(c.env)) return jsonError(c, 404, "storage_not_configured");
+  const planId = c.req.param("plan_id");
+  if (!isSafeSegment(planId)) return jsonError(c, 400, "invalid_plan_id");
+
+  const requiredToken = c.env.ARTIFACT_UPLOAD_TOKEN;
+  if (requiredToken) {
+    const provided = c.req.header("x-storyforge-token") || "";
+    if (provided !== requiredToken) {
+      return jsonError(c, 401, "unauthorized", { hint: "Send header x-storyforge-token: <ARTIFACT_UPLOAD_TOKEN>" });
+    }
+  }
+
+  const contentTypeHeader = c.req.header("content-type") || "";
+  let name = asString(c.req.query("name"));
+  let body: ReadableStream | ArrayBuffer | string | Blob | null = null;
+  let uploadType = "";
+
+  if (contentTypeHeader.startsWith("multipart/form-data")) {
+    const parsed = await c.req.parseBody();
+    const entry = Object.values(parsed).find((v) => typeof v !== "string") as File | undefined;
+    if (entry) {
+      body = entry;
+      name = name || entry.name;
+      uploadType = entry.type || "";
+    } else {
+      const text = Object.values(parsed).find((v) => typeof v === "string");
+      if (typeof text === "string") body = text;
+    }
+  } else {
+    body = c.req.raw.body; // raw stream, e.g. POST /api/artifacts/plan_x?name=final.mp4
+    uploadType = contentTypeHeader;
+  }
+
+  if (!name) {
+    return jsonError(c, 400, "missing_name", { hint: "Pass ?name=<filename> or a multipart field named 'file' with a filename" });
+  }
+  if (body == null) return jsonError(c, 400, "empty_body");
+
+  try {
+    const result = await putArtifact(c.env, planId, name, body, uploadType || undefined);
+    if ("error" in result) return jsonError(c, 400, result.error);
+    return c.json({ ok: true, artifact: result }, 201);
+  } catch (err) {
+    console.error("POST /api/artifacts upload failed", err);
+    return jsonError(c, 500, "upload_failed", { message: err instanceof Error ? err.message : String(err) });
+  }
 });
 
 app.post("/api/github/commit-plan", async (c) => {

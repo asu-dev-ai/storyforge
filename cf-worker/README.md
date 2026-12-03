@@ -12,9 +12,11 @@ This Worker is a **control-plane API** for Storyforge. It stores job and content
 | GET | `/api/templates` | no | Embedded template summaries |
 | GET | `/api/voiceover/providers` | no | Static voiceover provider list (no secrets) |
 | POST | `/api/jobs` | optional | Create job (`type`, `payload`, `max_retries`, optional `github`, `dispatch`) |
-| GET | `/api/jobs` | no | List jobs |
+| GET | `/api/jobs` | no | List jobs, newest-first; `?limit=` (default 20, max 100) → `{ items: [...] }` |
 | GET | `/api/jobs/:id` | no | Get job details |
 | POST | `/api/jobs/:id/retry` | optional | Retry failed/cancelled/completed job |
+| POST | `/api/jobs/:id/cancel` | optional | Cancel `queued`/`running` job → `{ ok, job }` (404 unknown, 409 otherwise); best-effort GitHub run cancel |
+| POST | `/api/jobs/:id/resume` | optional | Re-queue `failed`/`cancelled`/`queued` job → `{ ok, job }` (404 unknown, 409 for running/completed); re-dispatches render workflow |
 | POST | `/api/jobs/:id/status` | optional | Manual/status callback update |
 | POST | `/api/jobs/:id/dispatch` | optional | Trigger GitHub `workflow_dispatch` for job |
 | POST | `/api/jobs/:id/render-dispatch` | optional | Dispatch render workflow with `plan_path`/`job_id`/`worker_url` inputs |
@@ -22,6 +24,9 @@ This Worker is a **control-plane API** for Storyforge. It stores job and content
 | POST | `/api/generate/scene-assets` | optional | Build scene image/audio/video requests; prompts+TODOs if media APIs missing |
 | GET | `/api/plans` | no | List generated plans |
 | GET | `/api/plans/:id` | no | Get generated plan |
+| GET | `/api/artifacts?plan_id=` | no | List plan artifacts → `{ items: [...] }` (200 `{items:[]}` until R2 is bound) |
+| GET | `/api/artifacts/download?key=` | no | Stream one artifact as an attachment (404 `storage_not_configured` without R2) |
+| POST | `/api/artifacts/:plan_id` | token | Upload artifact for a plan (`?name=<file>` raw body or multipart `file`; 404 `storage_not_configured` without R2) |
 | POST | `/api/github/commit-plan` | optional | Commit generated plan JSON to GitHub repo path |
 | GET | `/api/github/status` | no | Safe GitHub config/capability status (no secrets) |
 | POST | `/api/github/webhook` | signature | Receive GitHub webhook; optional HMAC verification |
@@ -155,6 +160,60 @@ Prompt-side behavior (`src/prompt-engine.ts`):
 
 If `IMAGE_API_KEY`/`AUDIO_API_KEY` (or base URLs) are not configured, response includes `prompt_only` requests and provider TODOs. No fake media is generated.
 
+## Job cancel / resume
+
+`POST /api/jobs/<job_id>/cancel` — allowed from `queued` or `running`; sets `status: "cancelled"`, `cancelled_at`, `finished_at`, `updated_at`. Best effort: if the job has `github.run_id` (set by webhook/status callback) and `GITHUB_TOKEN` is configured, the Worker also calls `POST /repos/:owner/:repo/actions/runs/<run_id>/cancel`; GitHub errors are recorded as `metadata.cancel_dispatch_error` and **never** fail the endpoint. `404` unknown id, `409` when the job is already completed/failed/cancelled.
+
+`POST /api/jobs/<job_id>/resume` — allowed from `failed`, `cancelled` or `queued`; sets `status: "queued"`, clears `error`, sets `resumed_at`, increments `metadata.resume_count`. For render jobs (`type: "render"` or any job with resolvable plan info) it re-dispatches the GitHub workflow with the same inputs as `/render-dispatch` (`plan_path`, `job_id`, `worker_url`, `job_type`). Dispatch failures are recorded as `metadata.dispatch_error` while the endpoint still answers `{ "ok": true, "job": ... }`. `404` unknown id, `409` when running/completed.
+
+`GET /api/jobs?limit=20` — newest-first; `limit` defaults to 20 and is clamped to 100. If the KV job index is missing/corrupt the endpoint degrades to `{ "items": [] }` instead of erroring.
+
+## Artifacts (R2 storage)
+
+Storage is optional and **not enabled yet** — the R2 bucket does not exist, so `wrangler.toml` has no `[[r2_buckets]]` binding. The routes auto-detect the `env.ASSETS` binding and degrade:
+
+| Route | Without R2 binding | With R2 binding |
+|---|---|---|
+| `GET /api/artifacts?plan_id=<id>` | `200 { "items": [] }` (frontend shows its empty state) | lists `plans/<plan_id>/` |
+| `GET /api/artifacts/download?key=` | `404 { "error": "storage_not_configured" }` | streams the object as an attachment |
+| `POST /api/artifacts/:plan_id` | `404 { "error": "storage_not_configured" }` | stores the object under `plans/<plan_id>/` |
+
+**Key convention:** `plans/<plan_id>/<filename>` — flat per plan, no sub-directories (uploads are flattened to the basename).
+
+**List item shape** (consumed by the frontend):
+
+```json
+{
+  "key": "plans/plan_abc123/final.mp4",
+  "type": "video",
+  "name": "final.mp4",
+  "size": 12345678,
+  "content_type": "video/mp4",
+  "url": "/api/artifacts/download?key=plans%2Fplan_abc123%2Ffinal.mp4",
+  "created_at": "2026-01-01T00:00:00.000Z"
+}
+```
+
+`type` is inferred from the extension: `mp4/webm/mov` → video; `png/jpg/jpeg/webp/gif` → image; `mp3/wav/ogg/m4a/flac` → audio; everything else → other.
+
+**Download** validates the key (must start with `plans/`, no `..`/separators/control characters) and responds with `Content-Type` (from stored metadata or the extension), `Content-Disposition: attachment; filename="..."`, `Content-Length` and a small `Cache-Control`.
+
+**Upload** (for the GitHub Actions render workflow later): raw body with `?name=final.mp4`, or `multipart/form-data` with a `file` field (its filename is used when `?name=` is omitted). Auth: rejected outright without the R2 binding; if the optional Worker secret `ARTIFACT_UPLOAD_TOKEN` is set, the caller must send header `x-storyforge-token: <token>` (401 otherwise). If the secret is unset the endpoint accepts any caller — **set `ARTIFACT_UPLOAD_TOKEN` before exposing the Worker publicly**. It is not synced by the deploy workflow yet (add `wrangler secret put ARTIFACT_UPLOAD_TOKEN` manually, or add it to the sync list once the repo secret exists).
+
+### Enabling R2 later
+
+1. Create the bucket: `npx wrangler r2 bucket create storyforge-assets`.
+2. Add to `cf-worker/wrangler.toml`:
+
+   ```toml
+   [[r2_buckets]]
+   binding = "ASSETS"
+   bucket_name = "storyforge-assets"
+   ```
+
+3. `npm run deploy` (or push to `master`). The code auto-detects the binding — no route changes needed; list/download/upload switch on immediately.
+4. Optionally set `ARTIFACT_UPLOAD_TOKEN` (`npx wrangler secret put ARTIFACT_UPLOAD_TOKEN`) and reuse the same value as the `x-storyforge-token` header in the render workflow.
+
 ## GitHub plan commit
 
 `POST /api/github/commit-plan`
@@ -237,9 +296,11 @@ Secrets (`wrangler secret put ...`, never commit):
 - `AI_API_KEY` - generic OpenAI-compatible API key
 - `IMAGE_API_KEY` - optional external image generation key
 - `AUDIO_API_KEY` - optional external audio/TTS generation key
+- `ARTIFACT_UPLOAD_TOKEN` - optional; when set, `POST /api/artifacts/:plan_id` requires header `x-storyforge-token` with this value
 
 Optional binding:
 - `AI` - Cloudflare Workers AI binding (`[ai] binding = "AI"`) for `AI_PROVIDER=workers-ai`
+- `ASSETS` - R2 bucket binding (`[[r2_buckets]] binding = "ASSETS"`) for artifacts; not bound yet (see **Artifacts (R2 storage)** above)
 
 ## Local dev
 
@@ -271,7 +332,7 @@ Copy `.dev.vars.example` to `.dev.vars` for local secrets/vars (never commit). W
 npm run deploy
 ```
 
-CI deploy: `.github/workflows/deploy-cloudflare-worker.yml` uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets.
+CI deploy: `.github/workflows/deploy-cloudflare-worker.yml` uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets, runs `npm run check`, then `wrangler deploy`. It also syncs existing repo secrets to Worker secrets with the `if [ -n ... ]` guard (missing secrets are skipped): `OPENROUTER_API_KEY`, `AI_API_KEY`, and `GH_REPO_TOKEN` → Worker secret `GITHUB_TOKEN` (used for workflow dispatch, plan commits, and the best-effort run cancel in `POST /api/jobs/:id/cancel`).
 
 ## Limitations
 

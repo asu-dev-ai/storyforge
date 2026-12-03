@@ -32,6 +32,8 @@ function asJob(input: Partial<JobRecord>): JobRecord {
     updated_at: typeof input.updated_at === "string" ? input.updated_at : now,
     started_at: typeof input.started_at === "string" ? input.started_at : undefined,
     finished_at: typeof input.finished_at === "string" ? input.finished_at : undefined,
+    cancelled_at: typeof input.cancelled_at === "string" ? input.cancelled_at : undefined,
+    resumed_at: typeof input.resumed_at === "string" ? input.resumed_at : undefined,
     error: input.error == null ? null : String(input.error),
     attempts: Number.isFinite(input.attempts) ? Number(input.attempts) : 0,
     max_retries: Number.isFinite(input.max_retries) ? Number(input.max_retries) : 2,

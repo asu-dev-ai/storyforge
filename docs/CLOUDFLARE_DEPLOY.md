@@ -43,9 +43,11 @@ Endpoints:
 - `GET /api/health` - health, storage mode, GitHub/AI config presence, limitations
 - `GET /api/templates` - embedded template summary
 - `POST /api/jobs` - create job metadata
-- `GET /api/jobs` - list jobs
+- `GET /api/jobs` - list jobs, newest-first (`?limit=` default 20, max 100)
 - `GET /api/jobs/:id` - get job
 - `POST /api/jobs/:id/retry` - retry failed/cancelled/completed job within retry budget
+- `POST /api/jobs/:id/cancel` - cancel a queued/running job (`{ok, job}`); best-effort GitHub run cancel
+- `POST /api/jobs/:id/resume` - re-queue a failed/cancelled/queued job (`{ok, job}`); re-dispatches the render workflow
 - `POST /api/jobs/:id/status` - authenticated/manual status update
 - `POST /api/jobs/:id/dispatch` - trigger GitHub workflow dispatch for a job
 - `POST /api/jobs/:id/render-dispatch` - dispatch GitHub workflow/repo action for heavy render; adds `plan_path`/`job_id`/`worker_url` inputs when resolvable
@@ -53,6 +55,9 @@ Endpoints:
 - `POST /api/generate/scene-assets` - scene prompts -> image/audio/video requests; prompts+TODOs if media APIs missing
 - `GET /api/plans` - list generated plans
 - `GET /api/plans/:id` - get generated plan
+- `GET /api/artifacts?plan_id=...` - list plan artifacts (empty list until R2 is bound)
+- `GET /api/artifacts/download?key=...` - stream one artifact as an attachment
+- `POST /api/artifacts/:plan_id` - upload an artifact (for the GitHub Actions render pipeline)
 - `POST /api/github/commit-plan` - commit generated plan JSON to repo path via GitHub Contents API
 - `GET /api/github/status` - safe GitHub config/capability status (no secrets)
 - `POST /api/github/webhook` - receive GitHub webhook/status updates (optional signature verification)
@@ -114,6 +119,28 @@ For `AI_PROVIDER=workers-ai`, add an AI binding in `wrangler.toml`:
 binding = "AI"
 ```
 
+### Artifacts (R2)
+
+Key convention: **`plans/<plan_id>/<filename>`**. The routes auto-detect an `env.ASSETS` (R2) binding, which is **not configured yet** — the bucket does not exist.
+
+**Works now (no binding):**
+- `GET /api/artifacts?plan_id=...` answers `200 { "items": [] }` so the frontend shows its friendly empty state.
+- `GET /api/artifacts/download?key=...` and `POST /api/artifacts/:plan_id` answer `404 { "error": "storage_not_configured" }`.
+
+**Turns on after the bucket exists:**
+1. `npx wrangler r2 bucket create storyforge-assets`
+2. Add to `cf-worker/wrangler.toml` and redeploy (`npm run deploy` or push to `master`):
+
+   ```toml
+   [[r2_buckets]]
+   binding = "ASSETS"
+   bucket_name = "storyforge-assets"
+   ```
+
+- The list route then returns objects under `plans/<plan_id>/` as `{ key, type, name, size, content_type, url, created_at }` (`type` inferred from the extension; `url` points at `/api/artifacts/download?key=...`).
+- The download route streams the object with `Content-Type`, `Content-Disposition: attachment` and `Content-Length`, validating the key (must start with `plans/`, no `..`).
+- The upload route stores raw bodies (`?name=final.mp4`) or multipart `file` fields. Set the optional Worker secret `ARTIFACT_UPLOAD_TOKEN` to require header `x-storyforge-token` (not synced by the deploy workflow yet — `npx wrangler secret put ARTIFACT_UPLOAD_TOKEN` manually); with no secret set the endpoint accepts any caller, so set it before exposing the Worker.
+
 ### D1 (optional alternative)
 
 A D1 binding example is included in `wrangler.toml` comments. The current implementation uses KV/in-memory; D1 would require a small store implementation and schema migration.
@@ -147,6 +174,7 @@ npx wrangler secret put AUDIO_API_KEY
 | `AI_API_KEY` | for generic OpenAI-compatible | Generic provider API key (used with `AI_BASE_URL`) |
 | `IMAGE_API_KEY` | optional | External image generation provider key; if missing, scene-assets returns prompts/TODOs |
 | `AUDIO_API_KEY` | optional | External audio/TTS provider key; if missing, scene-assets returns prompts/TODOs |
+| `ARTIFACT_UPLOAD_TOKEN` | optional | When set, `POST /api/artifacts/:plan_id` requires header `x-storyforge-token`; not synced by the deploy workflow yet (set manually with `wrangler secret put`) |
 
 Non-secret vars in `wrangler.toml` / dashboard:
 - `ENVIRONMENT` - environment label

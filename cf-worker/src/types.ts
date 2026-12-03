@@ -9,6 +9,10 @@ export interface JobRecord {
   updated_at: string;
   started_at?: string;
   finished_at?: string;
+  /** Set by POST /api/jobs/:id/cancel when the job is cancelled. */
+  cancelled_at?: string;
+  /** Set by POST /api/jobs/:id/resume each time the job is re-queued. */
+  resumed_at?: string;
   error?: string | null;
   attempts: number;
   max_retries: number;
@@ -27,6 +31,13 @@ export interface JobRecord {
 
 export interface Env {
   JOBS_KV?: KVNamespace;
+  /**
+   * R2 bucket binding for render artifacts (`GET/POST /api/artifacts`).
+   * NOT declared in wrangler.toml yet (bucket does not exist); all artifact
+   * routes degrade gracefully when the binding is missing. Add later with
+   * `[[r2_buckets]] binding = "ASSETS"` — the code auto-detects it.
+   */
+  ASSETS?: R2Bucket;
   AI?: Ai;
   ENVIRONMENT?: string;
   CORS_ORIGIN?: string;
@@ -37,6 +48,12 @@ export interface Env {
   /** Public base URL of this Worker, used as the default status-callback target. */
   WORKER_URL?: string;
   API_AUTH_TOKEN?: string;
+  /**
+   * Optional upload token for `POST /api/artifacts/:plan_id` (header
+   * `x-storyforge-token`). When unset the upload endpoint accepts any caller —
+   * only safe because uploads are also rejected unless the R2 binding exists.
+   */
+  ARTIFACT_UPLOAD_TOKEN?: string;
   // AI provider config (secrets via `wrangler secret put`)
   AI_PROVIDER?: string; // openrouter | nvidia | workers-ai | openai-compatible
   OPENROUTER_API_KEY?: string;
